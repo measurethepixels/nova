@@ -1,0 +1,7 @@
+requires 1.4.0
+set32bits
+cd /tmp/dspx_followup/ngc281_siril_H1_20261127-012833/lights
+convert light -out=/tmp/dspx_followup/ngc281_siril_H1_20261127-012833/siril/work
+cd /tmp/dspx_followup/ngc281_siril_H1_20261127-012833/siril/work
+register light -drizzle -scale=1 -pixfrac=1.0 -kernel=square
+stack r_light rej g 0.3 0.05 -rejmaps -norm=addscale -output_norm -32b -out=/tmp/dspx_followup/ngc281_siril_H1_20261127-012833/siril/master_siril_drz1_gesdt

@@ -1,0 +1,83 @@
+{
+ "script_sha256": "2a65da44eeb82beb7239aae85087d489225ff4d701b80a0a0fa04080c3efe5c8",
+ "params": {
+  "EDGE_PX": 64,
+  "STAR_SIGMA": 10.0,
+  "CORE_K": 1.5,
+  "ANNULUS_K": 4.0,
+  "SUBJECT_SMOOTH": 8.0,
+  "SUBJECT_K": 5.0,
+  "SUBJECT_MIN_PX": 8000,
+  "EXTENDED_K": 4.0,
+  "BRIGHT_PCT": 99.95
+ },
+ "sep_version": "1.4.1",
+ "targets": {
+  "m51": {
+   "input": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/cohort/m51/m51_siril_B_20261121-005025/result.fit",
+   "input_sha256": "c18a2eb9131191ff236e6205dbdf2f4bf5c66c60909177a4146b07a43f02db52",
+   "shape": [
+    1920,
+    1080
+   ],
+   "n_stars": 302,
+   "n_extended_excluded": 5,
+   "n_bright_components": 79,
+   "median_fwhm_px": 2.5392479647167088,
+   "subject_threshold": {
+    "sky_median": 0.0034312448172522814,
+    "sky_sigma": 1.531936713701159e-05
+   },
+   "pixels": {
+    "edge": 367616,
+    "star_core": 16422,
+    "star_annulus": 90606,
+    "subject": 38687,
+    "sky": 1560268,
+    "coverage": 2073599
+   },
+   "npz_sha256": "d95eb287f99d7430a69b868d8392f730b1a45f6da26d1678ab6ceec4270bda01",
+   "array_sha256": {
+    "edge": "b7078c498c5459377cc163596516905a3fcdb34108fa4b258cadb38838aca3e9",
+    "star_core": "6ac23ada61907c99848cea8012961f6c962e8cde0ca0d3a2760e0390702f2547",
+    "star_annulus": "5b1fd4564cddc5d487740109aef29067f44819c221503dadf72fb1045fcb16b3",
+    "subject": "72e0569c4a7568b71457422b05660d6df4d86511b514214c97ee5916935d2444",
+    "sky": "27d3901d06f875d16927a74a4926fdf2f0a87a04120850ca9b76bf0459d5b93b",
+    "coverage": "5ab056976213c147cf0becc18fddc1ef4591a1b1f2efe0d41cfe61d26ff9dd85"
+   }
+  },
+  "ngc281": {
+   "input": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/cohort/ngc281/ngc281_siril_B_20261121-020825/result.fit",
+   "input_sha256": "a4013fe2b9c287278cffeeaa6bc9b5c9a169dd116709338636e6399a6b452da1",
+   "shape": [
+    1920,
+    1080
+   ],
+   "n_stars": 1128,
+   "n_extended_excluded": 0,
+   "n_bright_components": 86,
+   "median_fwhm_px": 2.3592834994967458,
+   "subject_threshold": {
+    "sky_median": 0.0010905131606244285,
+    "sky_sigma": 1.6808830970519624e-05
+   },
+   "pixels": {
+    "edge": 367615,
+    "star_core": 48074,
+    "star_annulus": 266780,
+    "subject": 81780,
+    "sky": 1309350,
+    "coverage": 2073599
+   },
+   "npz_sha256": "cb9ea43f10eac07c6834947c782426be51ca8af6e84ae6cd23fc670bd3e26988",
+   "array_sha256": {
+    "edge": "5271b90531299f25f9b29f2a375687dff740c33afb9474f4070fe31d0a54182c",
+    "star_core": "159efc258eefa58730a7ddcdba02190dbf3513d3060e5b5eaa2b8292c5ca55ad",
+    "star_annulus": "6256fa359a87e31ef36b16b5405037c5e2fba48d876218f80904697d9526313f",
+    "subject": "66e4df93bb85affe8a1e01ada1446bd8d0c7407cec4161fbec7ccdad2325b37e",
+    "sky": "9ea2e090fe96236b65761b856360c2e863ccd8a57794a457bdc3f431e141d66d",
+    "coverage": "acb5b017d9097f16963f70d97a6562b65e5edf111d0a50a3b80763adefd30db2"
+   }
+  }
+ }
+}

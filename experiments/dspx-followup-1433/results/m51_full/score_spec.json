@@ -1,0 +1,15 @@
+{
+ "round": "followup1433_m51_full",
+ "ref": "siril",
+ "n": {
+  "dspx": 1041,
+  "siril": 1041,
+  "wbpp": 1041
+ },
+ "outputs": {
+  "dspx": "/tmp/dspx_followup/m51_dspx_full_20261126-160314/lights/DSPX/masterLight_IRCUT_10s_bin1_1041frames_drizzle1x.xisf",
+  "siril": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/m51/m51_siril_full_20261126-230505/master_siril_drz1_gesdt.fit",
+  "wbpp": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/m51/m51_wbpp_full_20261126-181331/masterLight_BIN-1_1080x1920_EXPOSURE-10.00s_FILTER-IRCUT_RGB_drizzle_1x.xisf"
+ },
+ "out": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/scoring/m51_full"
+}

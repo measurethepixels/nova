@@ -1,0 +1,1881 @@
+{
+ "run": "m51_siril_nodrz_full_20261127-014901",
+ "target": "m51",
+ "engine": "siril",
+ "part": "full",
+ "runner_sha256": "9947bbf60e2381b0e15153f219466e2f25c0aba905cf01a772a1821e55cfa7f4",
+ "list": "/tmp/claude-1000/-home-PROJECT/2c4d0c76-02ae-44d9-839c-630fbc38e04e/scratchpad/wt1433/docs/analysis/dspx-exp/m51_roundB.txt",
+ "list_sha256": "b81ae7db35fb2f68df8a5b8c936923696ef5080dea59a0e796f8f22073221e83",
+ "idle_attempts": [
+  {
+   "queue_count": 0,
+   "stack_running": [],
+   "autoprocess_jobs": [
+    {
+     "target": "M 35",
+     "phase": "done",
+     "started_at": 1795727044.8435562,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack",
+     "elapsed": 18029.499890565872,
+     "steps_applied": [
+      "crop",
+      "cosmetic_correction",
+      "color_calibration",
+      "deconvolution[bxt_globular]",
+      "denoise_linear[nxt_strong]",
+      "star_sharpen[bxt_correct_only]",
+      "stretch[stat_globular]"
+     ],
+     "final_scores": {
+      "overall": 6.6,
+      "noise": 7.3,
+      "gradient": 7.5,
+      "star_roundness": 7.2,
+      "stretch_quality": 6.8,
+      "color_balance": 5.6,
+      "issues": [
+       "Measured sky has a green cast (G/R=1.25), so the background is not neutral",
+       "NGC 2158 sits at the extreme right edge and is cropped, so it is not framed with margin",
+       "Bright M 35 blue stars have enlarged, soft halos and show a saturated blue-violet bias",
+       "Many bright members are close to clipping to white or blue disks with little color variation in the cores",
+       "The blue-white versus yellow-orange age contrast is only partly visible because NGC 2158 is mostly out of frame",
+       "Slight chromatic fringing and noise in faint stars near the edges"
+      ],
+      "suggestions": [
+       "Run SCNR green or background neutralization to remove the green cast, targeting R\u2248G\u2248B in the sky",
+       "Reframe or mosaic so NGC 2158 is fully included with margin",
+       "Use a mild star-reduction or halo-control step on the brightest stars to tighten them, keeping the effect subtle",
+       "Rebalance the color calibration (SPCC) to reduce the blue-violet dominance and keep the golden giants visible",
+       "Protect star cores from clipping by applying a gentle highlight compression"
+      ],
+      "raw_response": "{\"overall\":6.6,\"noise\":7.3,\"gradient\":7.5,\"star_roundness\":7.2,\"stretch_quality\":6.8,\"color_balance\":5.6,\"issues\":[\"Measured sky has a green cast (G/R=1.25), so the background is not neutral\",\"NGC 2158 sits at the extreme right edge and is cropped, so it is not framed with margin\",\"Bright M 35 blue stars have enlarged, soft halos and show a saturated blue-violet bias\",\"Many bright members are close to clipping to white or blue disks with little color variation in the cores\",\"The blue-white versus yellow-orange age contrast is only partly visible because NGC 2158 is mostly out of frame\",\"Slight chromatic fringing and noise in faint stars near the edges\"],\"suggestions\":[\"Run SCNR green or background neutralization to remove the green cast, targeting R\u2248G\u2248B in the sky\",\"Reframe or mosaic so NGC 2158 is fully included with margin\",\"Use a mild star-reduction or halo-control step on the brightest stars to tighten them, keeping the effect subtle\",\"Rebalance the color calibration (SPCC) to reduce the blue-violet dominance and keep the golden giants visible\",\"Protect star cores from clipping by applying a gentle highlight compression\"]}",
+      "input_tokens": 4329,
+      "output_tokens": 426,
+      "_source": "physics",
+      "publication_eligibility": {
+       "schema": "publication-eligibility/1",
+       "eligible": true,
+       "reasons": [],
+       "star_lineage": []
+      }
+     },
+     "report_grade": {
+      "schema_version": 1,
+      "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+      "stage": "delivered_final",
+      "status": "available",
+      "overall": 7.1,
+      "dimensions": {
+       "stretch_quality": {
+        "value": 7.2,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": ""
+       },
+       "color_balance": {
+        "value": 4.2,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": ""
+       },
+       "noise": {
+        "value": 10.0,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": ""
+       },
+       "star_roundness": {
+        "value": 8.1,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": ""
+       },
+       "gradient": {
+        "value": null,
+        "status": "unavailable",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": "not measured on final; sky placement is not a fitted spatial gradient"
+       },
+       "dynamic_range": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       },
+       "detail_level": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       }
+      },
+      "nominal_weights": {
+       "stretch_quality": 0.35,
+       "color_balance": 0.2,
+       "noise": 0.15,
+       "star_roundness": 0.15
+      },
+      "overall_contributors": {
+       "stretch_quality": 0.4117647058823529,
+       "color_balance": 0.23529411764705885,
+       "noise": 0.17647058823529413,
+       "star_roundness": 0.17647058823529413
+      },
+      "coverage": 1.0,
+      "minimum_coverage": 0.7,
+      "required_contributors": [
+       "stretch_quality",
+       "noise"
+      ],
+      "diagnostics": {
+       "sky_placement": {
+        "value": 8.5,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": ""
+       }
+      },
+      "visual": {
+       "status": "available",
+       "dimensions": {
+        "overall": {
+         "value": 6.6,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+         "reason": ""
+        },
+        "noise": {
+         "value": 7.3,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+         "reason": ""
+        },
+        "gradient": {
+         "value": 7.5,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+         "reason": ""
+        },
+        "star_roundness": {
+         "value": 7.2,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+         "reason": ""
+        },
+        "stretch_quality": {
+         "value": 6.8,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+         "reason": ""
+        },
+        "color_balance": {
+         "value": 5.6,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+         "reason": ""
+        }
+       },
+       "reason": "",
+       "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+       "source": "visual_eval"
+      },
+      "scale": "report-physics-nl/1; separate from legacy control and visual scales"
+     }
+    },
+    {
+     "target": "M 36",
+     "phase": "done",
+     "started_at": 1795727402.0575264,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack",
+     "elapsed": 17985.986478567123,
+     "steps_applied": [
+      "crop",
+      "cosmetic_correction",
+      "background_extraction[graxpert_sub]",
+      "color_calibration",
+      "deconvolution[bxt_globular]",
+      "denoise_linear[nxt_strong]",
+      "star_sharpen[bxt_correct_only]",
+      "stretch[stat_globular]",
+      "background_neutralize"
+     ],
+     "final_scores": {
+      "overall": 7.4,
+      "noise": 8.0,
+      "gradient": 8.0,
+      "star_roundness": 7.5,
+      "stretch_quality": 7.5,
+      "color_balance": 7.3,
+      "issues": [
+       "Brighter blue-white members show slightly bloated, soft halos that tilt toward violet/purple",
+       "Faint field stars are very dense, so the cluster identity is somewhat diluted against the Milky Way background",
+       "A faint warm glow in the bottom-left corner suggests a mild residual gradient or vignetting",
+       "Colour is slightly over-saturated blue-violet on the bright stars, with some chromatic fringing on small stars"
+      ],
+      "suggestions": [
+       "Apply gentle star-halo reduction or a slight highlight-protected desaturation on the brightest blue stars to bring them back toward neutral blue-white",
+       "Check the bottom-left corner and flatten it with a light background extraction",
+       "No further stretching is needed; the background is in band and the sky is neutral",
+       "If anything, use a very mild star-size reduction to improve central cluster separation, keeping the effect subtle"
+      ],
+      "raw_response": "{\"overall\":7.4,\"noise\":8.0,\"gradient\":8.0,\"star_roundness\":7.5,\"stretch_quality\":7.5,\"color_balance\":7.3,\"issues\":[\"Brighter blue-white members show slightly bloated, soft halos that tilt toward violet/purple\",\"Faint field stars are very dense, so the cluster identity is somewhat diluted against the Milky Way background\",\"A faint warm glow in the bottom-left corner suggests a mild residual gradient or vignetting\",\"Colour is slightly over-saturated blue-violet on the bright stars, with some chromatic fringing on small stars\"],\"suggestions\":[\"Apply gentle star-halo reduction or a slight highlight-protected desaturation on the brightest blue stars to bring them back toward neutral blue-white\",\"Check the bottom-left corner and flatten it with a light background extraction\",\"No further stretching is needed; the background is in band and the sky is neutral\",\"If anything, use a very mild star-size reduction to improve central cluster separation, keeping the effect subtle\"]}",
+      "input_tokens": 3876,
+      "output_tokens": 347,
+      "_source": "physics",
+      "publication_eligibility": {
+       "schema": "publication-eligibility/1",
+       "eligible": true,
+       "reasons": [],
+       "star_lineage": []
+      }
+     },
+     "report_grade": {
+      "schema_version": 1,
+      "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+      "stage": "delivered_final",
+      "status": "available",
+      "overall": 8.3,
+      "dimensions": {
+       "stretch_quality": {
+        "value": 7.2,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": ""
+       },
+       "color_balance": {
+        "value": 9.2,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": ""
+       },
+       "noise": {
+        "value": 10.0,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": ""
+       },
+       "star_roundness": {
+        "value": 8.1,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": ""
+       },
+       "gradient": {
+        "value": null,
+        "status": "unavailable",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": "not measured on final; sky placement is not a fitted spatial gradient"
+       },
+       "dynamic_range": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       },
+       "detail_level": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       }
+      },
+      "nominal_weights": {
+       "stretch_quality": 0.35,
+       "color_balance": 0.2,
+       "noise": 0.15,
+       "star_roundness": 0.15
+      },
+      "overall_contributors": {
+       "stretch_quality": 0.4117647058823529,
+       "color_balance": 0.23529411764705885,
+       "noise": 0.17647058823529413,
+       "star_roundness": 0.17647058823529413
+      },
+      "coverage": 1.0,
+      "minimum_coverage": 0.7,
+      "required_contributors": [
+       "stretch_quality",
+       "noise"
+      ],
+      "diagnostics": {
+       "sky_placement": {
+        "value": 8.5,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": ""
+       }
+      },
+      "visual": {
+       "status": "available",
+       "dimensions": {
+        "overall": {
+         "value": 7.4,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+         "reason": ""
+        },
+        "noise": {
+         "value": 8.0,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+         "reason": ""
+        },
+        "gradient": {
+         "value": 8.0,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+         "reason": ""
+        },
+        "star_roundness": {
+         "value": 7.5,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+         "reason": ""
+        },
+        "stretch_quality": {
+         "value": 7.5,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+         "reason": ""
+        },
+        "color_balance": {
+         "value": 7.3,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+         "reason": ""
+        }
+       },
+       "reason": "",
+       "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+       "source": "visual_eval"
+      },
+      "scale": "report-physics-nl/1; separate from legacy control and visual scales"
+     }
+    },
+    {
+     "target": "M 37",
+     "phase": "done",
+     "started_at": 1795727730.0733957,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack",
+     "elapsed": 17895.21065235138,
+     "steps_applied": [
+      "crop",
+      "cosmetic_correction",
+      "color_calibration",
+      "deconvolution[bxt_globular]",
+      "denoise_linear[nxt_strong]",
+      "star_sharpen[bxt_correct_only]",
+      "stretch[stat_globular]"
+     ],
+     "final_scores": {
+      "overall": 6.6,
+      "noise": 6.8,
+      "gradient": 7.5,
+      "star_roundness": 7.0,
+      "stretch_quality": 6.8,
+      "color_balance": 5.6,
+      "issues": [
+       "Measured sky carries a green cast (G/R\u22481.27), so the background is not neutral",
+       "Blue/violet saturation on the main-sequence stars is strong, and many stars look purple-tinted, which makes the field look color-biased",
+       "Warm red giants are present but muted; the core red giant does not stand out clearly against its neighbors",
+       "Bright stars have slightly bloated, saturated cores",
+       "The dense core is partly blended, with some loss of resolution",
+       "Faint, fine grain/noise is visible in the background between stars"
+      ],
+      "suggestions": [
+       "Apply SCNR green or a background neutralization to remove the green cast in the sky",
+       "Re-run SPCC or adjust color calibration to reduce the excessive blue/violet and recover warmer orange giants",
+       "Apply a gentle saturation S-curve targeted at the warm hues so the red giants stand out",
+       "Use mild star reduction or a gentler highlight stretch to tighten the bright star cores",
+       "Apply light chroma noise reduction to the background, keeping star fields intact"
+      ],
+      "raw_response": "{\"overall\":6.6,\"noise\":6.8,\"gradient\":7.5,\"star_roundness\":7.0,\"stretch_quality\":6.8,\"color_balance\":5.6,\"issues\":[\"Measured sky carries a green cast (G/R\u22481.27), so the background is not neutral\",\"Blue/violet saturation on the main-sequence stars is strong, and many stars look purple-tinted, which makes the field look color-biased\",\"Warm red giants are present but muted; the core red giant does not stand out clearly against its neighbors\",\"Bright stars have slightly bloated, saturated cores\",\"The dense core is partly blended, with some loss of resolution\",\"Faint, fine grain/noise is visible in the background between stars\"],\"suggestions\":[\"Apply SCNR green or a background neutralization to remove the green cast in the sky\",\"Re-run SPCC or adjust color calibration to reduce the excessive blue/violet and recover warmer orange giants\",\"Apply a gentle saturation S-curve targeted at the warm hues so the red giants stand out\",\"Use mild star reduction or a gentler highlight stretch to tighten the bright star cores\",\"Apply light chroma noise reduction to the background, keeping star fields intact\"]}",
+      "input_tokens": 4229,
+      "output_tokens": 396,
+      "_source": "physics",
+      "publication_eligibility": {
+       "schema": "publication-eligibility/1",
+       "eligible": true,
+       "reasons": [],
+       "star_lineage": []
+      }
+     },
+     "report_grade": {
+      "schema_version": 1,
+      "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+      "stage": "delivered_final",
+      "status": "available",
+      "overall": 6.8,
+      "dimensions": {
+       "stretch_quality": {
+        "value": 7.2,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": ""
+       },
+       "color_balance": {
+        "value": 3.0,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": ""
+       },
+       "noise": {
+        "value": 10.0,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": ""
+       },
+       "star_roundness": {
+        "value": 8.0,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": ""
+       },
+       "gradient": {
+        "value": null,
+        "status": "unavailable",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": "not measured on final; sky placement is not a fitted spatial gradient"
+       },
+       "dynamic_range": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       },
+       "detail_level": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       }
+      },
+      "nominal_weights": {
+       "stretch_quality": 0.35,
+       "color_balance": 0.2,
+       "noise": 0.15,
+       "star_roundness": 0.15
+      },
+      "overall_contributors": {
+       "stretch_quality": 0.4117647058823529,
+       "color_balance": 0.23529411764705885,
+       "noise": 0.17647058823529413,
+       "star_roundness": 0.17647058823529413
+      },
+      "coverage": 1.0,
+      "minimum_coverage": 0.7,
+      "required_contributors": [
+       "stretch_quality",
+       "noise"
+      ],
+      "diagnostics": {
+       "sky_placement": {
+        "value": 8.5,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": ""
+       }
+      },
+      "visual": {
+       "status": "available",
+       "dimensions": {
+        "overall": {
+         "value": 6.6,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+         "reason": ""
+        },
+        "noise": {
+         "value": 6.8,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+         "reason": ""
+        },
+        "gradient": {
+         "value": 7.5,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+         "reason": ""
+        },
+        "star_roundness": {
+         "value": 7.0,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+         "reason": ""
+        },
+        "stretch_quality": {
+         "value": 6.8,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+         "reason": ""
+        },
+        "color_balance": {
+         "value": 5.6,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+         "reason": ""
+        }
+       },
+       "reason": "",
+       "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+       "source": "visual_eval"
+      },
+      "scale": "report-physics-nl/1; separate from legacy control and visual scales"
+     }
+    },
+    {
+     "target": "NGC 281",
+     "phase": "done",
+     "started_at": 1795728053.7891128,
+     "workflow": "seestar_nebula",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack",
+     "elapsed": 17974.082396030426,
+     "steps_applied": [
+      "crop",
+      "cosmetic_correction",
+      "background_extraction",
+      "color_calibration",
+      "deconvolution",
+      "denoise_linear[nxt]",
+      "star_sharpen[bxt_correct_only]",
+      "remove_stars_linear",
+      "stretch[stat]",
+      "color_boost",
+      "curves[pi_curves]",
+      "stretch_stars",
+      "combine_stars_screen",
+      "halo_suppression",
+      "hdr_core_blend"
+     ],
+     "final_scores": {
+      "overall": 7.6,
+      "noise": 7.8,
+      "gradient": 8.3,
+      "star_roundness": 8.0,
+      "stretch_quality": 7.6,
+      "color_balance": 7.7,
+      "issues": [
+       "Nebula is fairly dim and low in contrast; the outer halo is barely visible",
+       "Bok globules near the cluster are small and only faintly resolved",
+       "Core has a slightly muted, pinkish-grey haze that reduces the crimson depth",
+       "Little visible OIII teal signal in the brighter emission regions"
+      ],
+      "suggestions": [
+       "Apply a slight local contrast boost to the nebula body to deepen the crimson in the mid-tones without raising the background",
+       "Gently increase saturation in the nebula only, keeping the dark lane and globule contrast intact",
+       "Keep star sizes under control to preserve the small Bok globules near the IC 1590 cluster"
+      ],
+      "raw_response": "{\"overall\":7.6,\"noise\":7.8,\"gradient\":8.3,\"star_roundness\":8.0,\"stretch_quality\":7.6,\"color_balance\":7.7,\"issues\":[\"Nebula is fairly dim and low in contrast; the outer halo is barely visible\",\"Bok globules near the cluster are small and only faintly resolved\",\"Core has a slightly muted, pinkish-grey haze that reduces the crimson depth\",\"Little visible OIII teal signal in the brighter emission regions\"],\"suggestions\":[\"Apply a slight local contrast boost to the nebula body to deepen the crimson in the mid-tones without raising the background\",\"Gently increase saturation in the nebula only, keeping the dark lane and globule contrast intact\",\"Keep star sizes under control to preserve the small Bok globules near the IC 1590 cluster\"],\"corrective\":null}",
+      "input_tokens": 4411,
+      "output_tokens": 285,
+      "_source": "physics_nl",
+      "corrective": null,
+      "publication_eligibility": {
+       "schema": "publication-eligibility/1",
+       "eligible": true,
+       "reasons": [],
+       "star_lineage": [
+        {
+         "stage": "star_stretch",
+         "source": "/mnt/nas_data/SeeStar/NGC 281/_processed/runs/20261126_212056_seestar_nebula/auto_stars.fit",
+         "output": "/mnt/nas_data/SeeStar/NGC 281/_processed/runs/20261126_212056_seestar_nebula/auto_stars_stretched.fit"
+        },
+        {
+         "stage": "star_stretch",
+         "source": "/mnt/nas_data/SeeStar/NGC 281/_processed/runs/20261126_212056_seestar_nebula/auto_stars.fit",
+         "output": "/mnt/nas_data/SeeStar/NGC 281/_processed/runs/20261126_212056_seestar_nebula/auto_stars_stretched.fit"
+        },
+        {
+         "stage": "star_combine",
+         "source": "/mnt/nas_data/SeeStar/NGC 281/_processed/runs/20261126_212056_seestar_nebula/auto_curves_forced.fit",
+         "output": "/mnt/nas_data/SeeStar/NGC 281/_processed/runs/20261126_212056_seestar_nebula/auto_combined.fit"
+        }
+       ]
+      }
+     },
+     "report_grade": {
+      "schema_version": 1,
+      "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+      "stage": "delivered_final",
+      "status": "available",
+      "overall": 7.1,
+      "dimensions": {
+       "stretch_quality": {
+        "value": 4.2,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": ""
+       },
+       "color_balance": {
+        "value": 9.4,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": ""
+       },
+       "noise": {
+        "value": 8.6,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": ""
+       },
+       "star_roundness": {
+        "value": 9.3,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": ""
+       },
+       "gradient": {
+        "value": null,
+        "status": "unavailable",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": "not measured on final; sky placement is not a fitted spatial gradient"
+       },
+       "dynamic_range": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       },
+       "detail_level": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       }
+      },
+      "nominal_weights": {
+       "stretch_quality": 0.35,
+       "color_balance": 0.2,
+       "noise": 0.15,
+       "star_roundness": 0.15
+      },
+      "overall_contributors": {
+       "stretch_quality": 0.4117647058823529,
+       "color_balance": 0.23529411764705885,
+       "noise": 0.17647058823529413,
+       "star_roundness": 0.17647058823529413
+      },
+      "coverage": 1.0,
+      "minimum_coverage": 0.7,
+      "required_contributors": [
+       "stretch_quality",
+       "noise"
+      ],
+      "diagnostics": {
+       "sky_placement": {
+        "value": 8.5,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": ""
+       }
+      },
+      "visual": {
+       "status": "available",
+       "dimensions": {
+        "overall": {
+         "value": 7.6,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+         "reason": ""
+        },
+        "noise": {
+         "value": 7.8,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+         "reason": ""
+        },
+        "gradient": {
+         "value": 8.3,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+         "reason": ""
+        },
+        "star_roundness": {
+         "value": 8.0,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+         "reason": ""
+        },
+        "stretch_quality": {
+         "value": 7.6,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+         "reason": ""
+        },
+        "color_balance": {
+         "value": 7.7,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+         "reason": ""
+        }
+       },
+       "reason": "",
+       "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+       "source": "visual_eval"
+      },
+      "scale": "report-physics-nl/1; separate from legacy control and visual scales"
+     }
+    }
+   ],
+   "autoprocess_terminal_listed": [
+    [
+     "M 35",
+     "done"
+    ],
+    [
+     "M 36",
+     "done"
+    ],
+    [
+     "M 37",
+     "done"
+    ],
+    [
+     "NGC 281",
+     "done"
+    ]
+   ],
+   "autoprocess_parked_at_crop": [],
+   "engine_procs": [],
+   "last_scan_start": "2026-11-27T01:03:56-07:00",
+   "last_scan_end": "2026-11-27T01:06:22-07:00",
+   "next_scan_due": "2026-11-27T02:03:55-07:00",
+   "vmstat_idle_mean": 93.2,
+   "vmstat_wa_mean": 0.33,
+   "d_state_nonkernel": [],
+   "loadavg": [
+    "2.14",
+    "3.55",
+    "3.75"
+   ],
+   "ok": false,
+   "problems": [
+    "1-min load > 2.0"
+   ],
+   "at": "2026-11-27T01:50:21.566084-07:00"
+  },
+  {
+   "queue_count": 0,
+   "stack_running": [],
+   "autoprocess_jobs": [
+    {
+     "target": "M 35",
+     "phase": "done",
+     "started_at": 1795727044.8435562,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack",
+     "elapsed": 18029.499890565872,
+     "steps_applied": [
+      "crop",
+      "cosmetic_correction",
+      "color_calibration",
+      "deconvolution[bxt_globular]",
+      "denoise_linear[nxt_strong]",
+      "star_sharpen[bxt_correct_only]",
+      "stretch[stat_globular]"
+     ],
+     "final_scores": {
+      "overall": 6.6,
+      "noise": 7.3,
+      "gradient": 7.5,
+      "star_roundness": 7.2,
+      "stretch_quality": 6.8,
+      "color_balance": 5.6,
+      "issues": [
+       "Measured sky has a green cast (G/R=1.25), so the background is not neutral",
+       "NGC 2158 sits at the extreme right edge and is cropped, so it is not framed with margin",
+       "Bright M 35 blue stars have enlarged, soft halos and show a saturated blue-violet bias",
+       "Many bright members are close to clipping to white or blue disks with little color variation in the cores",
+       "The blue-white versus yellow-orange age contrast is only partly visible because NGC 2158 is mostly out of frame",
+       "Slight chromatic fringing and noise in faint stars near the edges"
+      ],
+      "suggestions": [
+       "Run SCNR green or background neutralization to remove the green cast, targeting R\u2248G\u2248B in the sky",
+       "Reframe or mosaic so NGC 2158 is fully included with margin",
+       "Use a mild star-reduction or halo-control step on the brightest stars to tighten them, keeping the effect subtle",
+       "Rebalance the color calibration (SPCC) to reduce the blue-violet dominance and keep the golden giants visible",
+       "Protect star cores from clipping by applying a gentle highlight compression"
+      ],
+      "raw_response": "{\"overall\":6.6,\"noise\":7.3,\"gradient\":7.5,\"star_roundness\":7.2,\"stretch_quality\":6.8,\"color_balance\":5.6,\"issues\":[\"Measured sky has a green cast (G/R=1.25), so the background is not neutral\",\"NGC 2158 sits at the extreme right edge and is cropped, so it is not framed with margin\",\"Bright M 35 blue stars have enlarged, soft halos and show a saturated blue-violet bias\",\"Many bright members are close to clipping to white or blue disks with little color variation in the cores\",\"The blue-white versus yellow-orange age contrast is only partly visible because NGC 2158 is mostly out of frame\",\"Slight chromatic fringing and noise in faint stars near the edges\"],\"suggestions\":[\"Run SCNR green or background neutralization to remove the green cast, targeting R\u2248G\u2248B in the sky\",\"Reframe or mosaic so NGC 2158 is fully included with margin\",\"Use a mild star-reduction or halo-control step on the brightest stars to tighten them, keeping the effect subtle\",\"Rebalance the color calibration (SPCC) to reduce the blue-violet dominance and keep the golden giants visible\",\"Protect star cores from clipping by applying a gentle highlight compression\"]}",
+      "input_tokens": 4329,
+      "output_tokens": 426,
+      "_source": "physics",
+      "publication_eligibility": {
+       "schema": "publication-eligibility/1",
+       "eligible": true,
+       "reasons": [],
+       "star_lineage": []
+      }
+     },
+     "report_grade": {
+      "schema_version": 1,
+      "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+      "stage": "delivered_final",
+      "status": "available",
+      "overall": 7.1,
+      "dimensions": {
+       "stretch_quality": {
+        "value": 7.2,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": ""
+       },
+       "color_balance": {
+        "value": 4.2,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": ""
+       },
+       "noise": {
+        "value": 10.0,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": ""
+       },
+       "star_roundness": {
+        "value": 8.1,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": ""
+       },
+       "gradient": {
+        "value": null,
+        "status": "unavailable",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": "not measured on final; sky placement is not a fitted spatial gradient"
+       },
+       "dynamic_range": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       },
+       "detail_level": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       }
+      },
+      "nominal_weights": {
+       "stretch_quality": 0.35,
+       "color_balance": 0.2,
+       "noise": 0.15,
+       "star_roundness": 0.15
+      },
+      "overall_contributors": {
+       "stretch_quality": 0.4117647058823529,
+       "color_balance": 0.23529411764705885,
+       "noise": 0.17647058823529413,
+       "star_roundness": 0.17647058823529413
+      },
+      "coverage": 1.0,
+      "minimum_coverage": 0.7,
+      "required_contributors": [
+       "stretch_quality",
+       "noise"
+      ],
+      "diagnostics": {
+       "sky_placement": {
+        "value": 8.5,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+        "reason": ""
+       }
+      },
+      "visual": {
+       "status": "available",
+       "dimensions": {
+        "overall": {
+         "value": 6.6,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+         "reason": ""
+        },
+        "noise": {
+         "value": 7.3,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+         "reason": ""
+        },
+        "gradient": {
+         "value": 7.5,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+         "reason": ""
+        },
+        "star_roundness": {
+         "value": 7.2,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+         "reason": ""
+        },
+        "stretch_quality": {
+         "value": 6.8,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+         "reason": ""
+        },
+        "color_balance": {
+         "value": 5.6,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+         "reason": ""
+        }
+       },
+       "reason": "",
+       "artifact_sha256": "116a61d4cdee8c375d63413810f68bb5439f064ae3ca592ceff6c150491c461d",
+       "source": "visual_eval"
+      },
+      "scale": "report-physics-nl/1; separate from legacy control and visual scales"
+     }
+    },
+    {
+     "target": "M 36",
+     "phase": "done",
+     "started_at": 1795727402.0575264,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack",
+     "elapsed": 17985.986478567123,
+     "steps_applied": [
+      "crop",
+      "cosmetic_correction",
+      "background_extraction[graxpert_sub]",
+      "color_calibration",
+      "deconvolution[bxt_globular]",
+      "denoise_linear[nxt_strong]",
+      "star_sharpen[bxt_correct_only]",
+      "stretch[stat_globular]",
+      "background_neutralize"
+     ],
+     "final_scores": {
+      "overall": 7.4,
+      "noise": 8.0,
+      "gradient": 8.0,
+      "star_roundness": 7.5,
+      "stretch_quality": 7.5,
+      "color_balance": 7.3,
+      "issues": [
+       "Brighter blue-white members show slightly bloated, soft halos that tilt toward violet/purple",
+       "Faint field stars are very dense, so the cluster identity is somewhat diluted against the Milky Way background",
+       "A faint warm glow in the bottom-left corner suggests a mild residual gradient or vignetting",
+       "Colour is slightly over-saturated blue-violet on the bright stars, with some chromatic fringing on small stars"
+      ],
+      "suggestions": [
+       "Apply gentle star-halo reduction or a slight highlight-protected desaturation on the brightest blue stars to bring them back toward neutral blue-white",
+       "Check the bottom-left corner and flatten it with a light background extraction",
+       "No further stretching is needed; the background is in band and the sky is neutral",
+       "If anything, use a very mild star-size reduction to improve central cluster separation, keeping the effect subtle"
+      ],
+      "raw_response": "{\"overall\":7.4,\"noise\":8.0,\"gradient\":8.0,\"star_roundness\":7.5,\"stretch_quality\":7.5,\"color_balance\":7.3,\"issues\":[\"Brighter blue-white members show slightly bloated, soft halos that tilt toward violet/purple\",\"Faint field stars are very dense, so the cluster identity is somewhat diluted against the Milky Way background\",\"A faint warm glow in the bottom-left corner suggests a mild residual gradient or vignetting\",\"Colour is slightly over-saturated blue-violet on the bright stars, with some chromatic fringing on small stars\"],\"suggestions\":[\"Apply gentle star-halo reduction or a slight highlight-protected desaturation on the brightest blue stars to bring them back toward neutral blue-white\",\"Check the bottom-left corner and flatten it with a light background extraction\",\"No further stretching is needed; the background is in band and the sky is neutral\",\"If anything, use a very mild star-size reduction to improve central cluster separation, keeping the effect subtle\"]}",
+      "input_tokens": 3876,
+      "output_tokens": 347,
+      "_source": "physics",
+      "publication_eligibility": {
+       "schema": "publication-eligibility/1",
+       "eligible": true,
+       "reasons": [],
+       "star_lineage": []
+      }
+     },
+     "report_grade": {
+      "schema_version": 1,
+      "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+      "stage": "delivered_final",
+      "status": "available",
+      "overall": 8.3,
+      "dimensions": {
+       "stretch_quality": {
+        "value": 7.2,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": ""
+       },
+       "color_balance": {
+        "value": 9.2,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": ""
+       },
+       "noise": {
+        "value": 10.0,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": ""
+       },
+       "star_roundness": {
+        "value": 8.1,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": ""
+       },
+       "gradient": {
+        "value": null,
+        "status": "unavailable",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": "not measured on final; sky placement is not a fitted spatial gradient"
+       },
+       "dynamic_range": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       },
+       "detail_level": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       }
+      },
+      "nominal_weights": {
+       "stretch_quality": 0.35,
+       "color_balance": 0.2,
+       "noise": 0.15,
+       "star_roundness": 0.15
+      },
+      "overall_contributors": {
+       "stretch_quality": 0.4117647058823529,
+       "color_balance": 0.23529411764705885,
+       "noise": 0.17647058823529413,
+       "star_roundness": 0.17647058823529413
+      },
+      "coverage": 1.0,
+      "minimum_coverage": 0.7,
+      "required_contributors": [
+       "stretch_quality",
+       "noise"
+      ],
+      "diagnostics": {
+       "sky_placement": {
+        "value": 8.5,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+        "reason": ""
+       }
+      },
+      "visual": {
+       "status": "available",
+       "dimensions": {
+        "overall": {
+         "value": 7.4,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+         "reason": ""
+        },
+        "noise": {
+         "value": 8.0,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+         "reason": ""
+        },
+        "gradient": {
+         "value": 8.0,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+         "reason": ""
+        },
+        "star_roundness": {
+         "value": 7.5,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+         "reason": ""
+        },
+        "stretch_quality": {
+         "value": 7.5,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+         "reason": ""
+        },
+        "color_balance": {
+         "value": 7.3,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+         "reason": ""
+        }
+       },
+       "reason": "",
+       "artifact_sha256": "d92f7a97d95506387056e57c311413e594b2f2b05a6def0372b74e0706b0d934",
+       "source": "visual_eval"
+      },
+      "scale": "report-physics-nl/1; separate from legacy control and visual scales"
+     }
+    },
+    {
+     "target": "M 37",
+     "phase": "done",
+     "started_at": 1795727730.0733957,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack",
+     "elapsed": 17895.21065235138,
+     "steps_applied": [
+      "crop",
+      "cosmetic_correction",
+      "color_calibration",
+      "deconvolution[bxt_globular]",
+      "denoise_linear[nxt_strong]",
+      "star_sharpen[bxt_correct_only]",
+      "stretch[stat_globular]"
+     ],
+     "final_scores": {
+      "overall": 6.6,
+      "noise": 6.8,
+      "gradient": 7.5,
+      "star_roundness": 7.0,
+      "stretch_quality": 6.8,
+      "color_balance": 5.6,
+      "issues": [
+       "Measured sky carries a green cast (G/R\u22481.27), so the background is not neutral",
+       "Blue/violet saturation on the main-sequence stars is strong, and many stars look purple-tinted, which makes the field look color-biased",
+       "Warm red giants are present but muted; the core red giant does not stand out clearly against its neighbors",
+       "Bright stars have slightly bloated, saturated cores",
+       "The dense core is partly blended, with some loss of resolution",
+       "Faint, fine grain/noise is visible in the background between stars"
+      ],
+      "suggestions": [
+       "Apply SCNR green or a background neutralization to remove the green cast in the sky",
+       "Re-run SPCC or adjust color calibration to reduce the excessive blue/violet and recover warmer orange giants",
+       "Apply a gentle saturation S-curve targeted at the warm hues so the red giants stand out",
+       "Use mild star reduction or a gentler highlight stretch to tighten the bright star cores",
+       "Apply light chroma noise reduction to the background, keeping star fields intact"
+      ],
+      "raw_response": "{\"overall\":6.6,\"noise\":6.8,\"gradient\":7.5,\"star_roundness\":7.0,\"stretch_quality\":6.8,\"color_balance\":5.6,\"issues\":[\"Measured sky carries a green cast (G/R\u22481.27), so the background is not neutral\",\"Blue/violet saturation on the main-sequence stars is strong, and many stars look purple-tinted, which makes the field look color-biased\",\"Warm red giants are present but muted; the core red giant does not stand out clearly against its neighbors\",\"Bright stars have slightly bloated, saturated cores\",\"The dense core is partly blended, with some loss of resolution\",\"Faint, fine grain/noise is visible in the background between stars\"],\"suggestions\":[\"Apply SCNR green or a background neutralization to remove the green cast in the sky\",\"Re-run SPCC or adjust color calibration to reduce the excessive blue/violet and recover warmer orange giants\",\"Apply a gentle saturation S-curve targeted at the warm hues so the red giants stand out\",\"Use mild star reduction or a gentler highlight stretch to tighten the bright star cores\",\"Apply light chroma noise reduction to the background, keeping star fields intact\"]}",
+      "input_tokens": 4229,
+      "output_tokens": 396,
+      "_source": "physics",
+      "publication_eligibility": {
+       "schema": "publication-eligibility/1",
+       "eligible": true,
+       "reasons": [],
+       "star_lineage": []
+      }
+     },
+     "report_grade": {
+      "schema_version": 1,
+      "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+      "stage": "delivered_final",
+      "status": "available",
+      "overall": 6.8,
+      "dimensions": {
+       "stretch_quality": {
+        "value": 7.2,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": ""
+       },
+       "color_balance": {
+        "value": 3.0,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": ""
+       },
+       "noise": {
+        "value": 10.0,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": ""
+       },
+       "star_roundness": {
+        "value": 8.0,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": ""
+       },
+       "gradient": {
+        "value": null,
+        "status": "unavailable",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": "not measured on final; sky placement is not a fitted spatial gradient"
+       },
+       "dynamic_range": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       },
+       "detail_level": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       }
+      },
+      "nominal_weights": {
+       "stretch_quality": 0.35,
+       "color_balance": 0.2,
+       "noise": 0.15,
+       "star_roundness": 0.15
+      },
+      "overall_contributors": {
+       "stretch_quality": 0.4117647058823529,
+       "color_balance": 0.23529411764705885,
+       "noise": 0.17647058823529413,
+       "star_roundness": 0.17647058823529413
+      },
+      "coverage": 1.0,
+      "minimum_coverage": 0.7,
+      "required_contributors": [
+       "stretch_quality",
+       "noise"
+      ],
+      "diagnostics": {
+       "sky_placement": {
+        "value": 8.5,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+        "reason": ""
+       }
+      },
+      "visual": {
+       "status": "available",
+       "dimensions": {
+        "overall": {
+         "value": 6.6,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+         "reason": ""
+        },
+        "noise": {
+         "value": 6.8,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+         "reason": ""
+        },
+        "gradient": {
+         "value": 7.5,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+         "reason": ""
+        },
+        "star_roundness": {
+         "value": 7.0,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+         "reason": ""
+        },
+        "stretch_quality": {
+         "value": 6.8,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+         "reason": ""
+        },
+        "color_balance": {
+         "value": 5.6,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+         "reason": ""
+        }
+       },
+       "reason": "",
+       "artifact_sha256": "ee73fd9d710b071c4e3a856951fbc324b22f91951acfd9f9f74c37fbc2bc64f9",
+       "source": "visual_eval"
+      },
+      "scale": "report-physics-nl/1; separate from legacy control and visual scales"
+     }
+    },
+    {
+     "target": "NGC 281",
+     "phase": "done",
+     "started_at": 1795728053.7891128,
+     "workflow": "seestar_nebula",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack",
+     "elapsed": 17974.082396030426,
+     "steps_applied": [
+      "crop",
+      "cosmetic_correction",
+      "background_extraction",
+      "color_calibration",
+      "deconvolution",
+      "denoise_linear[nxt]",
+      "star_sharpen[bxt_correct_only]",
+      "remove_stars_linear",
+      "stretch[stat]",
+      "color_boost",
+      "curves[pi_curves]",
+      "stretch_stars",
+      "combine_stars_screen",
+      "halo_suppression",
+      "hdr_core_blend"
+     ],
+     "final_scores": {
+      "overall": 7.6,
+      "noise": 7.8,
+      "gradient": 8.3,
+      "star_roundness": 8.0,
+      "stretch_quality": 7.6,
+      "color_balance": 7.7,
+      "issues": [
+       "Nebula is fairly dim and low in contrast; the outer halo is barely visible",
+       "Bok globules near the cluster are small and only faintly resolved",
+       "Core has a slightly muted, pinkish-grey haze that reduces the crimson depth",
+       "Little visible OIII teal signal in the brighter emission regions"
+      ],
+      "suggestions": [
+       "Apply a slight local contrast boost to the nebula body to deepen the crimson in the mid-tones without raising the background",
+       "Gently increase saturation in the nebula only, keeping the dark lane and globule contrast intact",
+       "Keep star sizes under control to preserve the small Bok globules near the IC 1590 cluster"
+      ],
+      "raw_response": "{\"overall\":7.6,\"noise\":7.8,\"gradient\":8.3,\"star_roundness\":8.0,\"stretch_quality\":7.6,\"color_balance\":7.7,\"issues\":[\"Nebula is fairly dim and low in contrast; the outer halo is barely visible\",\"Bok globules near the cluster are small and only faintly resolved\",\"Core has a slightly muted, pinkish-grey haze that reduces the crimson depth\",\"Little visible OIII teal signal in the brighter emission regions\"],\"suggestions\":[\"Apply a slight local contrast boost to the nebula body to deepen the crimson in the mid-tones without raising the background\",\"Gently increase saturation in the nebula only, keeping the dark lane and globule contrast intact\",\"Keep star sizes under control to preserve the small Bok globules near the IC 1590 cluster\"],\"corrective\":null}",
+      "input_tokens": 4411,
+      "output_tokens": 285,
+      "_source": "physics_nl",
+      "corrective": null,
+      "publication_eligibility": {
+       "schema": "publication-eligibility/1",
+       "eligible": true,
+       "reasons": [],
+       "star_lineage": [
+        {
+         "stage": "star_stretch",
+         "source": "/mnt/nas_data/SeeStar/NGC 281/_processed/runs/20261126_212056_seestar_nebula/auto_stars.fit",
+         "output": "/mnt/nas_data/SeeStar/NGC 281/_processed/runs/20261126_212056_seestar_nebula/auto_stars_stretched.fit"
+        },
+        {
+         "stage": "star_stretch",
+         "source": "/mnt/nas_data/SeeStar/NGC 281/_processed/runs/20261126_212056_seestar_nebula/auto_stars.fit",
+         "output": "/mnt/nas_data/SeeStar/NGC 281/_processed/runs/20261126_212056_seestar_nebula/auto_stars_stretched.fit"
+        },
+        {
+         "stage": "star_combine",
+         "source": "/mnt/nas_data/SeeStar/NGC 281/_processed/runs/20261126_212056_seestar_nebula/auto_curves_forced.fit",
+         "output": "/mnt/nas_data/SeeStar/NGC 281/_processed/runs/20261126_212056_seestar_nebula/auto_combined.fit"
+        }
+       ]
+      }
+     },
+     "report_grade": {
+      "schema_version": 1,
+      "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+      "stage": "delivered_final",
+      "status": "available",
+      "overall": 7.1,
+      "dimensions": {
+       "stretch_quality": {
+        "value": 4.2,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": ""
+       },
+       "color_balance": {
+        "value": 9.4,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": ""
+       },
+       "noise": {
+        "value": 8.6,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": ""
+       },
+       "star_roundness": {
+        "value": 9.3,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": ""
+       },
+       "gradient": {
+        "value": null,
+        "status": "unavailable",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": "not measured on final; sky placement is not a fitted spatial gradient"
+       },
+       "dynamic_range": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       },
+       "detail_level": {
+        "value": null,
+        "status": "unavailable",
+        "source": "step-physics",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": "not measured on final; inherited step scores are not final evidence"
+       }
+      },
+      "nominal_weights": {
+       "stretch_quality": 0.35,
+       "color_balance": 0.2,
+       "noise": 0.15,
+       "star_roundness": 0.15
+      },
+      "overall_contributors": {
+       "stretch_quality": 0.4117647058823529,
+       "color_balance": 0.23529411764705885,
+       "noise": 0.17647058823529413,
+       "star_roundness": 0.17647058823529413
+      },
+      "coverage": 1.0,
+      "minimum_coverage": 0.7,
+      "required_contributors": [
+       "stretch_quality",
+       "noise"
+      ],
+      "diagnostics": {
+       "sky_placement": {
+        "value": 8.5,
+        "status": "available",
+        "source": "physics_nl",
+        "stage": "delivered_final",
+        "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+        "reason": ""
+       }
+      },
+      "visual": {
+       "status": "available",
+       "dimensions": {
+        "overall": {
+         "value": 7.6,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+         "reason": ""
+        },
+        "noise": {
+         "value": 7.8,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+         "reason": ""
+        },
+        "gradient": {
+         "value": 8.3,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+         "reason": ""
+        },
+        "star_roundness": {
+         "value": 8.0,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+         "reason": ""
+        },
+        "stretch_quality": {
+         "value": 7.6,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+         "reason": ""
+        },
+        "color_balance": {
+         "value": 7.7,
+         "status": "available",
+         "source": "visual_eval",
+         "stage": "delivered_final",
+         "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+         "reason": ""
+        }
+       },
+       "reason": "",
+       "artifact_sha256": "a70da2e0d4ee4e593a9129990508ac683cf7eee5645fd99e60806eb7389dd604",
+       "source": "visual_eval"
+      },
+      "scale": "report-physics-nl/1; separate from legacy control and visual scales"
+     }
+    }
+   ],
+   "autoprocess_terminal_listed": [
+    [
+     "M 35",
+     "done"
+    ],
+    [
+     "M 36",
+     "done"
+    ],
+    [
+     "M 37",
+     "done"
+    ],
+    [
+     "NGC 281",
+     "done"
+    ]
+   ],
+   "autoprocess_parked_at_crop": [],
+   "engine_procs": [],
+   "last_scan_start": "2026-11-27T01:03:56-07:00",
+   "last_scan_end": "2026-11-27T01:06:22-07:00",
+   "next_scan_due": "2026-11-27T02:03:55-07:00",
+   "vmstat_idle_mean": 93.9,
+   "vmstat_wa_mean": 0,
+   "d_state_nonkernel": [],
+   "loadavg": [
+    "1.44",
+    "2.56",
+    "3.32"
+   ],
+   "ok": true,
+   "problems": [],
+   "at": "2026-11-27T01:53:21.965747-07:00"
+  }
+ ],
+ "verify_pins": "ok",
+ "frames_listed": 1041,
+ "staging_seconds": 11.5,
+ "staged_rehash": "ok",
+ "unit": "dspxfu-m51-siril-nodrz-full-20261127-014901",
+ "engine_cmd": [
+  "bash",
+  "/tmp/claude-1000/-home-PROJECT/2c4d0c76-02ae-44d9-839c-630fbc38e04e/scratchpad/wt1433/docs/analysis/dspx-exp/followup_1433/engine_siril.sh",
+  "/tmp/dspx_followup/m51_siril_nodrz_full_20261127-014901",
+  "nodrizzle"
+ ],
+ "started": "2026-11-27T01:53:21.965821-07:00",
+ "cgroup": "/system.slice/dspxfu-m51-siril-nodrz-full-20261127-014901.service",
+ "ended": "2026-11-27T02:15:52.845299-07:00",
+ "autoprocess_jobs_end": [
+  [
+   "M 35",
+   "done"
+  ],
+  [
+   "M 36",
+   "done"
+  ],
+  [
+   "M 37",
+   "done"
+  ],
+  [
+   "NGC 281",
+   "done"
+  ]
+ ],
+ "wall_seconds": 1350.9,
+ "autoprocess_phase_transitions": [
+  [
+   "2026-11-27T01:53:22.046975-07:00",
+   [
+    [
+     "M 35",
+     "done"
+    ],
+    [
+     "M 36",
+     "done"
+    ],
+    [
+     "M 37",
+     "done"
+    ],
+    [
+     "NGC 281",
+     "done"
+    ]
+   ]
+  ]
+ ],
+ "service_activity_in_window": {
+  "capture": "ok",
+  "journalctl_rc": 0,
+  "total_journal_lines": 49,
+  "matching_lines": 0,
+  "activity": "none",
+  "artifact": "service_log_window.txt",
+  "artifact_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "unit_props": {
+  "Result": "success",
+  "ExecMainStatus": "0",
+  "MemoryPeak": "43726548992",
+  "CPUUsageNSec": "4596885962000"
+ },
+ "cpu_seconds": 4596.9,
+ "memory_peak_bytes_cgroup_incl_page_cache": "43726548992",
+ "cgroup_proc_samples": {
+  "bash": 46,
+  "sha256sum": 1,
+  "cut": 1,
+  "siril-cli": 44
+ },
+ "cgroup_scope_note": "run_engines.sh and siril-cli ran in the unit (cgroup.procs sampled every 30 s).",
+ "scan_overlaps": [
+  {
+   "scan_start": "2026-11-27T02:03:56-07:00",
+   "scan_end": "2026-11-27T02:06:32-07:00",
+   "overlap_seconds": 156.0
+  }
+ ],
+ "wall_time_label": "scan-contaminated",
+ "loadavg_end": [
+  "3.28",
+  "4.90",
+  "4.97"
+ ],
+ "extra_outputs": {
+  "master_siril_nodrz_gesdt_low_rejmap.fit": "ef6209f56d4c0a094343981587f1f80ecf5c164581d6e44dd28bdfebc502fa19",
+  "master_siril_nodrz_gesdt_high_rejmap.fit": "45ed894543f13f682d52c2a2f538665381e6af3565d96d51215fab5032383f53"
+ },
+ "harness_receipt": {
+  "status": "ok",
+  "rc": 0,
+  "mode": "nodrizzle",
+  "master": "/tmp/dspx_followup/m51_siril_nodrz_full_20261127-014901/siril/master_siril_nodrz_gesdt.fit",
+  "siril_sha256": "db54f91bb16b47aa48f785b8f6ca768d9c78271335e192ffd85a3402dc4d84e7"
+ },
+ "master": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/m51/m51_siril_nodrz_full_20261127-014901/master_siril_nodrz_gesdt.fit",
+ "master_sha256": "becd369d6757f1b8fe967f7c95e9efa8c91faff07fd4fb6ac2624fefa09fc238",
+ "status": "ok",
+ "finished": "2026-11-27T02:15:53.235804-07:00"
+}

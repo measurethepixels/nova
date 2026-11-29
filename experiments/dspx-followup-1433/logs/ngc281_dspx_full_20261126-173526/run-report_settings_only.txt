@@ -1,0 +1,1130 @@
+DSC pre-processing session: run report
+Status: ok
+Phase: run
+Started: 2026-11-26 17:42:08  (DSPX 1.0.0)
+Ended: 2026-11-26 17:49:21
+Processing time: 7m 13s (idle time: 0s)
+Command: DSPX, pre-processing window: settings_only.dspxpre
+Output: /tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/DSPX
+Total: 433.0 s; calibration masters 0 built, 0 reused; light masters 1 built, 0 reused
+Metrics table: /tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/DSPX/analysis_settings_only.csv
+               /tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/DSPX/analysis_settings_only.json
+
+SETTINGS (value, and who chose it)
+  easy.goal = quality   [auto:goal-best-quality]   (Easy mode's goal: Best quality)
+  engine.mode = fast   [auto:pixinsight-compatibility-mode]   (Mode: Fast, not Parity with PixInsight)
+  integration.rejection = esd   [user]
+  registration.reference = auto-single   [auto:one-reference-across-filters]
+  registration.enabled = true   [auto:wbpp-default]
+  registration.distortionCorrection = false   [auto:distortion-correction-when-it-helps]
+  calibration.optimizeDarks = false   [auto:wbpp-default]
+  calibration.cfaPattern = auto   [auto:from-files]
+  calibration.outputPedestal = auto   [default:wbpp]
+  calibration.cosmeticHot = false   [auto:cosmetic-from-dark]
+  calibration.cosmeticHotSigma = 10   [default:dsc]
+  ln.enabled = true   [user]
+  ln.scale = 512   [user]
+  ln.referenceMode = auto   [default:dsc]
+  ln.referenceFrames = 20   [default:wbpp]
+  drizzle.enabled = true   [user]
+  drizzle.scale = 1   [user]
+  drizzle.dropShrink = 1   [user]
+  integration.weights = auto   [auto:weights-snr-estimate]
+  integration.minWeight = 0.05   [auto:min-weight-psf-signal]
+  integration.minWeightBy = psfSignalWeight   [auto:min-weight-psf-signal]
+  integration.weightCap = true   [default:dsc]
+  integration.weightCapThreshold = 0.1   [default:dsc]
+  integration.weightCapReject = false   [default:dsc]
+  integration.trailFreeWeights = true   [default:dsc]
+  calibration.minimumFlatLevel = 0.005   [default:dsc]
+  debayer.method = VNG   [auto:debayer-vng]
+  run.missingFlat = warn   [default:dsc]
+  output.keepRegistered = false   [auto:no-intermediate-files]
+  platesolve.enabled = false   [user]
+  overscan.enabled = false   [auto:dsc-default]
+  autocrop.enabled = true   [auto:autocrop]
+  autocrop.method = auto   [default:dsc]
+  autocrop.minCoverage = 0.75   [default:dsc]
+  rgb.combine = false   [default:dsc]
+  rgb.narrowband = none   [default:dsc]
+  integration.pcClipLow = 0.2   [default:wbpp]
+  integration.pcClipHigh = 0.1   [default:wbpp]
+  integration.sigmaLow = 4   [default:wbpp]
+  integration.sigmaHigh = 3   [default:wbpp]
+  integration.winsorizationCutoff = 5   [default:wbpp]
+  integration.linearFitLow = 5   [default:wbpp]
+  integration.linearFitHigh = 3.5   [default:wbpp]
+  integration.esdOutliersFraction = 0.3   [user]
+  integration.esdAlpha = 0.05   [user]
+  integration.rcrLimit = 0.1   [default:wbpp]
+
+CALIBRATION MASTERS
+  (none)
+
+REGISTRATION
+  pool 1: light_bin1_LP_10.0s
+      reference /tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/Light_NGC 281_10.0s_LP_20240907-024924.fit
+      (auto: the best frame of binning 1 across 1 group(s) (the highest PSF signal weight (6.451e-05) of 1002 frames within the limits (median fits 90, FWHM 2.57 px, eccentricity 0.57); the candidates are named in the log))
+      1015 registered, 0 failed, 0 from the cache; positions fit; rms median 0.234 px, largest 0.403 px; transforms solved in 2.30 s (the frames are warped during the integration)
+      autocrop (coverage): 46,568,1057,1324 (x0,y0,x1,y1), 1011 x 756 of 1080 x 1920 (36.9% of the area); exact coverage: the largest rectangle where every master has at least 75% of its frames
+
+LIGHT GROUPS
+  light_bin1_LP_10.0s  1080x1920  CFA: built
+      master: /tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/DSPX/masterLight_LP_10s_bin1_1012frames.xisf
+      drizzle: /tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/DSPX/masterLight_LP_10s_bin1_1012frames_drizzle1x.xisf
+      cropped: /tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/DSPX/masterLight_LP_10s_bin1_1012frames_autocrop.xisf (built, 46,568,1057,1324)
+      cropped drizzle: /tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/DSPX/masterLight_LP_10s_bin1_1012frames_drizzle1x_autocrop.xisf
+      1015 frames, 1012 integrated; exposures 10s; rejection esd (user); normalization Local normalization; weights SNR estimate
+      local normalization reference: 20 frames, the best by PSF signal weight; 13 flagged frames left out of it
+      master set light_bin1_LP_10.0s (1015 frames): bias -, dark -, flat -
+        output pedestal: auto, none needed
+      rejected (low/high per channel): 178005/832850 260948/1231971 206916/881440
+      range rejection (low/high per channel): 71/0 1/0 22/0; no data (outside the registered frames, per channel): 690840057 690840057 690840057
+      master noise: 2.5124e-05, 2.5452e-05, 2.5495e-05
+      master channel 0 (autocrop area 46,568,1057,1324): median 9.0517e-03, MAD 4.5484e-05, sky noise 2.0431e-05, signal 3.1563e-04, noise at equal signal 0.06473
+      master channel 1 (autocrop area 46,568,1057,1324): median 9.3502e-03, MAD 3.3144e-05, sky noise 2.0814e-05, signal 2.4906e-04, noise at equal signal 0.08357
+      master channel 2 (autocrop area 46,568,1057,1324): median 9.0786e-03, MAD 2.6567e-05, sky noise 2.0995e-05, signal 1.6206e-04, noise at equal signal 0.12955
+      review: 1015 of 1015 frames to pass 2; left out by the rules 0, by hand 0; kept by hand over the rules 0; not analyzed 0
+      361.1 s
+      frames: weight, rejected low/high, no data, registration (rms px, inliers), pass 1 cached, left out
+        Light_NGC 281_10.0s_LP_20240906-203445.fit    0.40826       674      3851   1985166  registered  0.272    43  
+        Light_NGC 281_10.0s_LP_20240906-203456.fit    0.41351       637      3534   1986906  registered  0.384    51  
+        Light_NGC 281_10.0s_LP_20240906-203507.fit    0.41292       781      4216   1988463  registered  0.293    49  
+        Light_NGC 281_10.0s_LP_20240906-203518.fit    0.41243       490      3135   1990197  registered  0.300    54  
+        Light_NGC 281_10.0s_LP_20240906-203529.fit    0.41757       687      4057   1993134  registered  0.281    45  
+        Light_NGC 281_10.0s_LP_20240906-203550.fit    0.41169       622      3659   1986702  registered  0.266    39  
+        Light_NGC 281_10.0s_LP_20240906-203601.fit    0.41227       634      3807   1987350  registered  0.325    49  
+        Light_NGC 281_10.0s_LP_20240906-203612.fit    0.41552       846      4798   1990719  registered  0.293    52  
+        Light_NGC 281_10.0s_LP_20240906-203623.fit    0.41669       592      3668   1992072  registered  0.279    47  
+        Light_NGC 281_10.0s_LP_20240906-203634.fit    0.41793       826      4440   1992486  registered  0.293    49  
+        Light_NGC 281_10.0s_LP_20240906-203656.fit    0.41408       534      3071   2026254  registered  0.305    49  
+        Light_NGC 281_10.0s_LP_20240906-203717.fit    0.41375       816      4334   1999905  registered  0.353    42  
+        Light_NGC 281_10.0s_LP_20240906-203729.fit    0.41351       749      3772   2000754  registered  0.296    48  
+        Light_NGC 281_10.0s_LP_20240906-203740.fit    0.41547       897      4850   2002995  registered  0.313    49  
+        Light_NGC 281_10.0s_LP_20240906-203752.fit    0.41494       764      4032   2005182  registered  0.287    47  
+        Light_NGC 281_10.0s_LP_20240906-203812.fit    0.41560       530      3169   2022381  registered  0.341    46  
+        Light_NGC 281_10.0s_LP_20240906-203823.fit    0.41760       483      3060   2024016  registered  0.241    45  
+        Light_NGC 281_10.0s_LP_20240906-203834.fit    0.41691       465      3098   2025159  registered  0.319    49  
+        Light_NGC 281_10.0s_LP_20240906-203846.fit    0.42100       740      4260   2026746  registered  0.289    53  
+        Light_NGC 281_10.0s_LP_20240906-203857.fit    0.41717       441      2803   2028825  registered  0.273    45  
+        Light_NGC 281_10.0s_LP_20240906-203918.fit    0.41089       475      3018   2021601  registered  0.271    47  
+        Light_NGC 281_10.0s_LP_20240906-203929.fit    0.41312       659      3936   2022807  registered  0.281    49  
+        Light_NGC 281_10.0s_LP_20240906-203941.fit    0.41333       566      3287   2023971  registered  0.270    46  
+        Light_NGC 281_10.0s_LP_20240906-203952.fit    0.41338       688      4147   2025342  registered  0.244    44  
+        Light_NGC 281_10.0s_LP_20240906-204003.fit    0.41198       547      3342   2026704  registered  0.273    50  
+        Light_NGC 281_10.0s_LP_20240906-204022.fit    0.41563       732      3942   2020296  registered  0.324    53  
+        Light_NGC 281_10.0s_LP_20240906-204033.fit    0.41504       611      3889   2021565  registered  0.232    41  
+        Light_NGC 281_10.0s_LP_20240906-204044.fit    0.41476       506      3165   2023257  registered  0.255    42  
+        Light_NGC 281_10.0s_LP_20240906-204056.fit    0.41863       747      4328   2024028  registered  0.244    35  
+        Light_NGC 281_10.0s_LP_20240906-204107.fit    0.41751       700      3943   2025588  registered  0.324    48  
+        Light_NGC 281_10.0s_LP_20240906-204128.fit    0.41774       477      3149   2038401  registered  0.272    43  
+        Light_NGC 281_10.0s_LP_20240906-204139.fit    0.41822       519      3412   2040501  registered  0.268    40  
+        Light_NGC 281_10.0s_LP_20240906-204150.fit    0.41931       561      3476   2041758  registered  0.278    47  
+        Light_NGC 281_10.0s_LP_20240906-204201.fit    0.42065       540      3696   2043297  registered  0.256    48  
+        Light_NGC 281_10.0s_LP_20240906-204212.fit    0.41634       680      4230   2044128  registered  0.255    39  
+        Light_NGC 281_10.0s_LP_20240906-204232.fit    0.41557       635      3774   2038497  registered  0.376    48  
+        Light_NGC 281_10.0s_LP_20240906-204442.fit    0.42019       505      3471   2060127  registered  0.265    41  
+        Light_NGC 281_10.0s_LP_20240906-204453.fit    0.41845       541      3548   2061477  registered  0.301    49  
+        Light_NGC 281_10.0s_LP_20240906-204504.fit    0.41616       474      3289   2063124  registered  0.344    47  
+        Light_NGC 281_10.0s_LP_20240906-204515.fit    0.42036       452      3275   2064426  registered  0.229    51  
+        Light_NGC 281_10.0s_LP_20240906-204526.fit    0.41866       612      4134   2066148  registered  0.299    48  
+        Light_NGC 281_10.0s_LP_20240906-204545.fit    0.41812       448      2887   2071653  registered  0.256    40  
+        Light_NGC 281_10.0s_LP_20240906-204557.fit    0.41686       605      4200   2070975  registered  0.263    45  
+        Light_NGC 281_10.0s_LP_20240906-204608.fit    0.41622       552      3973   2073192  registered  0.270    49  
+        Light_NGC 281_10.0s_LP_20240906-204619.fit    0.41783       492      3462   2074398  registered  0.331    45  
+        Light_NGC 281_10.0s_LP_20240906-204630.fit    0.41617       559      3767   2075550  registered  0.286    37  
+        Light_NGC 281_10.0s_LP_20240906-204911.fit    0.41558       598      4043   2085243  registered  0.301    39  
+        Light_NGC 281_10.0s_LP_20240906-204932.fit    0.41642       800      4878   2090436  registered  0.280    42  
+        Light_NGC 281_10.0s_LP_20240906-204943.fit    0.41655       847      4950   2092941  registered  0.265    39  
+        Light_NGC 281_10.0s_LP_20240906-204954.fit    0.41383       778      5154   2094846  registered  0.344    44  
+        Light_NGC 281_10.0s_LP_20240906-205005.fit    0.41447       747      4368   2096628  registered  0.296    44  
+        Light_NGC 281_10.0s_LP_20240906-205017.fit    0.41807       973      5614   2097597  registered  0.327    46  
+        Light_NGC 281_10.0s_LP_20240906-205037.fit    0.41659      3376     13042   2104158  registered  0.403    42  
+        Light_NGC 281_10.0s_LP_20240906-205048.fit    0.41065      2640     10931   2105271  registered  0.244    39  
+        Light_NGC 281_10.0s_LP_20240906-205100.fit    0.41551      3370     12626   2107260  registered  0.236    37  
+        Light_NGC 281_10.0s_LP_20240906-205111.fit    0.40685      5890     18902   2107101  registered  0.291    39  
+        Light_NGC 281_10.0s_LP_20240906-205123.fit    0.40376      1646      8071   2108655  registered  0.359    50  
+        Light_NGC 281_10.0s_LP_20240906-205142.fit    0.41427       756      4359   2106540  registered  0.293    44  
+        Light_NGC 281_10.0s_LP_20240906-205204.fit    0.41570      4976     16756   2110632  registered  0.260    37  
+        Light_NGC 281_10.0s_LP_20240906-205215.fit    0.41946      3993     14368   2112018  registered  0.243    29  
+        Light_NGC 281_10.0s_LP_20240906-205227.fit    0.41497      1351      7423   2113152  registered  0.394    40  
+        Light_NGC 281_10.0s_LP_20240906-205238.fit    0.41536      1297      6885   2114166  registered  0.307    40  
+        Light_NGC 281_10.0s_LP_20240906-205257.fit    0.42358       916      5347   2116989  registered  0.234    41  
+        Light_NGC 281_10.0s_LP_20240906-205308.fit    0.41667       590      4148   2117961  registered  0.329    47  
+        Light_NGC 281_10.0s_LP_20240906-205319.fit    0.41226       782      4661   2119674  registered  0.283    41  
+        Light_NGC 281_10.0s_LP_20240906-205331.fit    0.42185      1070      5999   2121840  registered  0.276    49  
+        Light_NGC 281_10.0s_LP_20240906-205403.fit    0.49886      2768     12932   2123442  registered  0.245    39  
+        Light_NGC 281_10.0s_LP_20240906-205413.fit    0.00000         0         0         0  registered  0.216    22    LEFT OUT (integration): /tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/Light_NGC 281_10.0s_LP_20240906-205413.fit: PSF signal weight below 0.050000001 of the best frame's
+        Light_NGC 281_10.0s_LP_20240906-205725.fit    0.53523     68120    106829   2150487  registered  0.244    18  
+        Light_NGC 281_10.0s_LP_20240906-210036.fit    0.00000         0         0         0  registered  0.252     9    LEFT OUT (integration): /tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/Light_NGC 281_10.0s_LP_20240906-210036.fit: PSF signal weight below 0.050000001 of the best frame's
+        Light_NGC 281_10.0s_LP_20240906-210048.fit    0.51131     54554     93175   2174574  registered  0.366    27  
+        Light_NGC 281_10.0s_LP_20240906-210100.fit    0.41519      2713     10024   2176785  registered  0.254    40  
+        Light_NGC 281_10.0s_LP_20240906-210110.fit    0.52560      2793      9992   2177892  registered  0.301    33  
+        Light_NGC 281_10.0s_LP_20240906-210331.fit    0.42298      4877     15502   2195853  registered  0.270    46  
+        Light_NGC 281_10.0s_LP_20240906-210351.fit    0.42902      7927     21654   2198085  registered  0.258    34  
+        Light_NGC 281_10.0s_LP_20240906-210403.fit    0.40260      4008     13253   2199774  registered  0.269    41  
+        Light_NGC 281_10.0s_LP_20240906-210414.fit    0.40935      6615     18296   2202027  registered  0.265    39  
+        Light_NGC 281_10.0s_LP_20240906-210425.fit    0.41556      8914     22088   2203659  registered  0.201    34  
+        Light_NGC 281_10.0s_LP_20240906-210437.fit    0.40955      1258      5937   2204541  registered  0.282    42  
+        Light_NGC 281_10.0s_LP_20240906-210456.fit    0.40733      1400      6121   2205831  registered  0.348    47  
+        Light_NGC 281_10.0s_LP_20240906-210507.fit    0.40674      2451      8594   2207505  registered  0.265    42  
+        Light_NGC 281_10.0s_LP_20240906-210519.fit    0.40709      1873      7483   2208687  registered  0.228    40  
+        Light_NGC 281_10.0s_LP_20240906-210530.fit    0.41178      1450      6632   2209995  registered  0.282    39  
+        Light_NGC 281_10.0s_LP_20240906-210541.fit    0.41031       886      4625   2211201  registered  0.263    38  
+        Light_NGC 281_10.0s_LP_20240906-210912.fit    0.42903      3707     12454   2236863  registered  0.336    41  
+        Light_NGC 281_10.0s_LP_20240906-210924.fit    0.41766      1728      6800   2238747  registered  0.278    44  
+        Light_NGC 281_10.0s_LP_20240906-210936.fit    0.40949      1925      7420   2240754  registered  0.261    48  
+        Light_NGC 281_10.0s_LP_20240906-210947.fit    0.41332      1391      6501   2242608  registered  0.224    46  
+        Light_NGC 281_10.0s_LP_20240906-210958.fit    0.43034      4246     12895   2245383  registered  0.330    36  
+        Light_NGC 281_10.0s_LP_20240906-211039.fit    0.54430      5804     17167   2248416  registered  0.272    35  
+        Light_NGC 281_10.0s_LP_20240906-211050.fit    0.50359      2860     11046   2250018  registered  0.228    25  
+        Light_NGC 281_10.0s_LP_20240906-211101.fit    0.53282      1996      8649   2251467  registered  0.375    30  
+        Light_NGC 281_10.0s_LP_20240906-211112.fit    0.00000         0         0         0  registered  0.247    19    LEFT OUT (integration): /tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/Light_NGC 281_10.0s_LP_20240906-211112.fit: PSF signal weight below 0.050000001 of the best frame's
+        Light_NGC 281_10.0s_LP_20240906-211132.fit    0.46686     47974     81195   2256087  registered  0.233    21  
+        Light_NGC 281_10.0s_LP_20240906-211143.fit    0.54888     37842     77720   2256753  registered  0.245    25  
+        Light_NGC 281_10.0s_LP_20240906-211247.fit    0.43375     36871     61119   2263461  registered  0.228    27  
+        Light_NGC 281_10.0s_LP_20240906-211259.fit    0.42260      3889     12339   2265144  registered  0.253    30  
+        Light_NGC 281_10.0s_LP_20240906-211310.fit    0.41316       808      4177   2267097  registered  0.225    31  
+        Light_NGC 281_10.0s_LP_20240906-211322.fit    0.41007       689      4184   2267964  registered  0.231    44  
+        Light_NGC 281_10.0s_LP_20240906-211343.fit    0.41093       926      4571   2270613  registered  0.249    42  
+        Light_NGC 281_10.0s_LP_20240906-211354.fit    0.41196       767      4029   2271750  registered  0.249    47  
+        Light_NGC 281_10.0s_LP_20240906-211406.fit    0.41176       680      3758   2273493  registered  0.254    50  
+        Light_NGC 281_10.0s_LP_20240906-211417.fit    0.41136       528      3226   2274555  registered  0.287    47  
+        Light_NGC 281_10.0s_LP_20240906-211428.fit    0.41428       661      3450   2275350  registered  0.259    41  
+        Light_NGC 281_10.0s_LP_20240906-211616.fit    0.41248       766      4027   2288553  registered  0.236    33  
+        Light_NGC 281_10.0s_LP_20240906-211627.fit    0.40970       682      3650   2289570  registered  0.277    52  
+        Light_NGC 281_10.0s_LP_20240906-211710.fit    0.41295       524      3291   2295471  registered  0.206    42  
+        Light_NGC 281_10.0s_LP_20240906-211836.fit    0.41228       989      5442   2305521  registered  0.298    46  
+        Light_NGC 281_10.0s_LP_20240906-211848.fit    0.40832       656      3878   2305731  registered  0.282    43  
+        Light_NGC 281_10.0s_LP_20240906-211859.fit    0.41128       418      2585   2307123  registered  0.327    38  
+        Light_NGC 281_10.0s_LP_20240906-211920.fit    0.41183       406      2751   2309505  registered  0.321    38  
+        Light_NGC 281_10.0s_LP_20240906-211931.fit    0.40928       915      4673   2310174  registered  0.358    34  
+        Light_NGC 281_10.0s_LP_20240906-211943.fit    0.40967       827      4509   2311083  registered  0.328    45  
+        Light_NGC 281_10.0s_LP_20240906-212005.fit    0.40710       721      3717   2313273  registered  0.233    40  
+        Light_NGC 281_10.0s_LP_20240906-212026.fit    0.41392       873      4415   2317020  registered  0.226    36  
+        Light_NGC 281_10.0s_LP_20240906-212037.fit    0.40960      1140      5578   2318055  registered  0.275    42  
+        Light_NGC 281_10.0s_LP_20240906-212226.fit    0.41367       647      3605   2330259  registered  0.242    44  
+        Light_NGC 281_10.0s_LP_20240906-212246.fit    0.41305       335      2333   2332476  registered  0.255    38  
+        Light_NGC 281_10.0s_LP_20240906-212257.fit    0.41332       504      3211   2333253  registered  0.274    41  
+        Light_NGC 281_10.0s_LP_20240906-212308.fit    0.41154       657      3656   2335185  registered  0.227    37  
+        Light_NGC 281_10.0s_LP_20240906-212320.fit    0.41218       632      3832   2336205  registered  0.253    44  
+        Light_NGC 281_10.0s_LP_20240906-212330.fit    0.40966       477      2872   2338338  registered  0.247    40  
+        Light_NGC 281_10.0s_LP_20240906-212350.fit    0.41241       700      3932   2338329  registered  0.211    43  
+        Light_NGC 281_10.0s_LP_20240906-212401.fit    0.41266       664      3623   2340684  registered  0.231    43  
+        Light_NGC 281_10.0s_LP_20240906-212413.fit    0.40968       671      3828   2341017  registered  0.228    48  
+        Light_NGC 281_10.0s_LP_20240906-212424.fit    0.40703       813      4054   2342415  registered  0.212    42  
+        Light_NGC 281_10.0s_LP_20240906-212435.fit    0.40879       759      4087   2344068  registered  0.231    40  
+        Light_NGC 281_10.0s_LP_20240906-212456.fit    0.41183       520      3145   2345970  registered  0.265    48  
+        Light_NGC 281_10.0s_LP_20240906-212600.fit    0.40892       680      4173   2353305  registered  0.283    47  
+        Light_NGC 281_10.0s_LP_20240906-212705.fit    0.41041       610      3853   2360010  registered  0.236    50  
+        Light_NGC 281_10.0s_LP_20240906-212717.fit    0.40840       522      3260   2361348  registered  0.278    43  
+        Light_NGC 281_10.0s_LP_20240906-212728.fit    0.41330       586      3799   2362452  registered  0.257    41  
+        Light_NGC 281_10.0s_LP_20240906-212739.fit    0.41067       541      3348   2363529  registered  0.278    44  
+        Light_NGC 281_10.0s_LP_20240906-212751.fit    0.41003       624      3705   2364225  registered  0.237    41  
+        Light_NGC 281_10.0s_LP_20240906-212857.fit    0.40434       796      4426   2372118  registered  0.227    42  
+        Light_NGC 281_10.0s_LP_20240906-212929.fit    0.40967       705      4260   2374263  registered  0.293    45  
+        Light_NGC 281_10.0s_LP_20240906-213023.fit    0.41046       519      3421   2379750  registered  0.290    38  
+        Light_NGC 281_10.0s_LP_20240906-213128.fit    0.41068       684      4096   2385570  registered  0.288    36  
+        Light_NGC 281_10.0s_LP_20240906-213139.fit    0.41016       546      3438   2387595  registered  0.258    43  
+        Light_NGC 281_10.0s_LP_20240906-213150.fit    0.40978       880      4591   2388216  registered  0.193    41  
+        Light_NGC 281_10.0s_LP_20240906-213202.fit    0.40936       611      3685   2389434  registered  0.236    43  
+        Light_NGC 281_10.0s_LP_20240906-213256.fit    0.41067       662      4137   2396664  registered  0.231    39  
+        Light_NGC 281_10.0s_LP_20240906-213319.fit    0.40847       580      3838   2398887  registered  0.233    40  
+        Light_NGC 281_10.0s_LP_20240906-213338.fit    0.41010       656      3772   2399943  registered  0.281    45  
+        Light_NGC 281_10.0s_LP_20240906-213349.fit    0.40998       440      3432   2401503  registered  0.236    41  
+        Light_NGC 281_10.0s_LP_20240906-213400.fit    0.41197       492      3253   2401710  registered  0.272    38  
+        Light_NGC 281_10.0s_LP_20240906-213412.fit    0.41198       400      2781   2403447  registered  0.261    41  
+        Light_NGC 281_10.0s_LP_20240906-213423.fit    0.41349       399      3049   2404296  registered  0.233    40  
+        Light_NGC 281_10.0s_LP_20240906-213444.fit    0.41350       480      3186   2406735  registered  0.220    39  
+        Light_NGC 281_10.0s_LP_20240906-213455.fit    0.40820       399      3065   2408478  registered  0.222    41  
+        Light_NGC 281_10.0s_LP_20240906-213620.fit    0.41543       692      4222   2414934  registered  0.240    41  
+        Light_NGC 281_10.0s_LP_20240906-213631.fit    0.41388       715      4382   2416371  registered  0.233    40  
+        Light_NGC 281_10.0s_LP_20240906-213652.fit    0.41114       485      3196   2418654  registered  0.204    43  
+        Light_NGC 281_10.0s_LP_20240906-213703.fit    0.40942       513      3503   2419683  registered  0.291    40  
+        Light_NGC 281_10.0s_LP_20240906-213758.fit    0.40745       443      3106   2425476  registered  0.249    42  
+        Light_NGC 281_10.0s_LP_20240906-214006.fit    0.40813       833      4656   2436741  registered  0.230    45  
+        Light_NGC 281_10.0s_LP_20240906-214226.fit    0.40613       612      3942   2449125  registered  0.223    45  
+        Light_NGC 281_10.0s_LP_20240906-214237.fit    0.40985       723      4149   2450124  registered  0.212    45  
+        Light_NGC 281_10.0s_LP_20240906-214249.fit    0.40768       844      5073   2450841  registered  0.250    38  
+        Light_NGC 281_10.0s_LP_20240906-214332.fit    0.40923       408      2947   2455968  registered  0.202    41  
+        Light_NGC 281_10.0s_LP_20240906-214551.fit    0.41405       426      2932   2468871  registered  0.234    42  
+        Light_NGC 281_10.0s_LP_20240906-214602.fit    0.40848       574      3819   2469339  registered  0.181    41  
+        Light_NGC 281_10.0s_LP_20240906-214614.fit    0.41043       512      3441   2469963  registered  0.212    45  
+        Light_NGC 281_10.0s_LP_20240906-214634.fit    0.41055       453      3279   2471031  registered  0.195    41  
+        Light_NGC 281_10.0s_LP_20240906-214645.fit    0.41059       397      2949   2472792  registered  0.209    44  
+        Light_NGC 281_10.0s_LP_20240906-214657.fit    0.41022       521      3657   2473422  registered  0.208    42  
+        Light_NGC 281_10.0s_LP_20240906-214708.fit    0.41122       467      3258   2474070  registered  0.243    43  
+        Light_NGC 281_10.0s_LP_20240906-214719.fit    0.41233       476      3154   2475261  registered  0.230    45  
+        Light_NGC 281_10.0s_LP_20240906-214740.fit    0.41187       427      3031   2476497  registered  0.271    44  
+        Light_NGC 281_10.0s_LP_20240906-214751.fit    0.41027       550      3799   2476890  registered  0.309    45  
+        Light_NGC 281_10.0s_LP_20240906-214803.fit    0.41086       614      3834   2477403  registered  0.272    37  
+        Light_NGC 281_10.0s_LP_20240906-215003.fit    0.40793       326      2319   2489241  registered  0.243    41  
+        Light_NGC 281_10.0s_LP_20240906-215014.fit    0.41121       563      3535   2490306  registered  0.207    46  
+        Light_NGC 281_10.0s_LP_20240906-215026.fit    0.40942       656      4076   2491038  registered  0.208    43  
+        Light_NGC 281_10.0s_LP_20240906-215037.fit    0.40950       652      3975   2492247  registered  0.253    41  
+        Light_NGC 281_10.0s_LP_20240906-215048.fit    0.40867       400      2798   2494053  registered  0.241    41  
+        Light_NGC 281_10.0s_LP_20240906-215107.fit    0.41096       390      2905   2495373  registered  0.181    42  
+        Light_NGC 281_10.0s_LP_20240906-215118.fit    0.41139       329      2465   2495685  registered  0.230    45  
+        Light_NGC 281_10.0s_LP_20240906-215130.fit    0.41187       416      2781   2496255  registered  0.233    40  
+        Light_NGC 281_10.0s_LP_20240906-215141.fit    0.40732       420      2931   2497962  registered  0.239    42  
+        Light_NGC 281_10.0s_LP_20240906-215213.fit    0.40824       409      3186   2500944  registered  0.234    42  
+        Light_NGC 281_10.0s_LP_20240906-215224.fit    0.41205       316      2497   2501397  registered  0.242    48  
+        Light_NGC 281_10.0s_LP_20240906-215235.fit    0.41140       370      2734   2502357  registered  0.215    43  
+        Light_NGC 281_10.0s_LP_20240906-215257.fit    0.41050       493      3300   2504061  registered  0.249    42  
+        Light_NGC 281_10.0s_LP_20240906-215319.fit    0.41304       280      2427   2505801  registered  0.196    41  
+        Light_NGC 281_10.0s_LP_20240906-215341.fit    0.41117       307      2861   2507634  registered  0.173    41  
+        Light_NGC 281_10.0s_LP_20240906-215457.fit    0.41127       377      2948   2512227  registered  0.204    41  
+        Light_NGC 281_10.0s_LP_20240906-215519.fit    0.41535       277      2535   2515182  registered  0.249    40  
+        Light_NGC 281_10.0s_LP_20240906-215542.fit    0.41216       251      2395   2517096  registered  0.273    45  
+        Light_NGC 281_10.0s_LP_20240906-215602.fit    0.41188       319      2525   2518935  registered  0.225    44  
+        Light_NGC 281_10.0s_LP_20240906-215625.fit    0.40912       385      3169   2519877  registered  0.244    40  
+        Light_NGC 281_10.0s_LP_20240906-215742.fit    0.41022       393      3172   2524797  registered  0.330    43  
+        Light_NGC 281_10.0s_LP_20240906-215805.fit    0.41251       353      2873   2527233  registered  0.246    42  
+        Light_NGC 281_10.0s_LP_20240906-215943.fit    0.41311       349      2496   2535261  registered  0.221    42  
+        Light_NGC 281_10.0s_LP_20240906-220036.fit    0.41183       332      2706   2539176  registered  0.249    44  
+        Light_NGC 281_10.0s_LP_20240906-220047.fit    0.41237       200      2046   2540232  registered  0.191    36  
+        Light_NGC 281_10.0s_LP_20240906-220058.fit    0.41214       430      3090   2541423  registered  0.213    39  
+        Light_NGC 281_10.0s_LP_20240906-220110.fit    0.41436       361      3019   2541720  registered  0.230    40  
+        Light_NGC 281_10.0s_LP_20240906-220121.fit    0.41524       268      2238   2541312  registered  0.368    43  
+        Light_NGC 281_10.0s_LP_20240906-220142.fit    0.41058       358      2782   2544033  registered  0.271    42  
+        Light_NGC 281_10.0s_LP_20240906-220153.fit    0.41431       348      2567   2545221  registered  0.225    38  
+        Light_NGC 281_10.0s_LP_20240906-220204.fit    0.41280       234      2094   2546802  registered  0.250    38  
+        Light_NGC 281_10.0s_LP_20240906-220215.fit    0.41040       357      2753   2547399  registered  0.216    40  
+        Light_NGC 281_10.0s_LP_20240906-220259.fit    0.41544       317      2543   2550315  registered  0.270    43  
+        Light_NGC 281_10.0s_LP_20240906-220310.fit    0.41209       311      2594   2551230  registered  0.223    46  
+        Light_NGC 281_10.0s_LP_20240906-220322.fit    0.41016       297      2610   2552520  registered  0.259    47  
+        Light_NGC 281_10.0s_LP_20240906-220332.fit    0.41160       301      2733   2552706  registered  0.245    42  
+        Light_NGC 281_10.0s_LP_20240906-220354.fit    0.41478       318      2359   2553651  registered  0.229    46  
+        Light_NGC 281_10.0s_LP_20240906-220405.fit    0.41648       315      2402   2554560  registered  0.230    41  
+        Light_NGC 281_10.0s_LP_20240906-220427.fit    0.41342       242      2333   2556882  registered  0.246    38  
+        Light_NGC 281_10.0s_LP_20240906-220439.fit    0.41664       369      3030   2557227  registered  0.181    43  
+        Light_NGC 281_10.0s_LP_20240906-220509.fit    0.41295       240      2057   2559156  registered  0.402    41  
+        Light_NGC 281_10.0s_LP_20240906-220521.fit    0.41368       282      2639   2559972  registered  0.316    43  
+        Light_NGC 281_10.0s_LP_20240906-220531.fit    0.41103       291      2487   2560944  registered  0.243    42  
+        Light_NGC 281_10.0s_LP_20240906-220543.fit    0.41224       310      2673   2561697  registered  0.244    44  
+        Light_NGC 281_10.0s_LP_20240906-220614.fit    0.41210       261      2629   2563788  registered  0.236    46  
+        Light_NGC 281_10.0s_LP_20240906-220637.fit    0.41097       368      2774   2565570  registered  0.195    37  
+        Light_NGC 281_10.0s_LP_20240906-220648.fit    0.41262       212      2098   2565174  registered  0.359    42  
+        Light_NGC 281_10.0s_LP_20240906-220709.fit    0.41333       239      2274   2567262  registered  0.244    39  
+        Light_NGC 281_10.0s_LP_20240906-220720.fit    0.41563       249      2088   2568780  registered  0.261    39  
+        Light_NGC 281_10.0s_LP_20240906-220731.fit    0.41062       272      2367   2569182  registered  0.253    40  
+        Light_NGC 281_10.0s_LP_20240906-220743.fit    0.40813       330      2698   2569938  registered  0.200    31  
+        Light_NGC 281_10.0s_LP_20240906-220754.fit    0.41202       303      2660   2570919  registered  0.215    41  
+        Light_NGC 281_10.0s_LP_20240906-220815.fit    0.41721       345      2840   2572407  registered  0.231    38  
+        Light_NGC 281_10.0s_LP_20240906-220826.fit    0.41400       296      2406   2572371  registered  0.226    42  
+        Light_NGC 281_10.0s_LP_20240906-220838.fit    0.41364       281      2291   2573634  registered  0.233    45  
+        Light_NGC 281_10.0s_LP_20240906-220849.fit    0.41405       425      3438   2574462  registered  0.233    41  
+        Light_NGC 281_10.0s_LP_20240906-221005.fit    0.41385       275      2649   2579211  registered  0.244    48  
+        Light_NGC 281_10.0s_LP_20240906-221037.fit    0.41517       367      2954   2581419  registered  0.233    42  
+        Light_NGC 281_10.0s_LP_20240906-221130.fit    0.41335       281      2449   2585757  registered  0.249    43  
+        Light_NGC 281_10.0s_LP_20240906-221141.fit    0.41427       428      3157   2585445  registered  0.241    42  
+        Light_NGC 281_10.0s_LP_20240906-221152.fit    0.41513       266      2463   2586543  registered  0.246    41  
+        Light_NGC 281_10.0s_LP_20240906-221204.fit    0.41533       408      3436   2587185  registered  0.250    43  
+        Light_NGC 281_10.0s_LP_20240906-221215.fit    0.41489       271      2705   2588376  registered  0.228    38  
+        Light_NGC 281_10.0s_LP_20240906-221236.fit    0.41011       414      3128   2589657  registered  0.241    47  
+        Light_NGC 281_10.0s_LP_20240906-221247.fit    0.41574       274      2757   2590473  registered  0.200    43  
+        Light_NGC 281_10.0s_LP_20240906-221259.fit    0.41439       414      3137   2590656  registered  0.238    40  
+        Light_NGC 281_10.0s_LP_20240906-221309.fit    0.41697       279      2631   2591475  registered  0.228    43  
+        Light_NGC 281_10.0s_LP_20240906-221321.fit    0.41623       241      2309   2592132  registered  0.213    40  
+        Light_NGC 281_10.0s_LP_20240906-221340.fit    0.41464       266      2297   2593824  registered  0.277    41  
+        Light_NGC 281_10.0s_LP_20240906-221351.fit    0.41162       252      2547   2594217  registered  0.207    39  
+        Light_NGC 281_10.0s_LP_20240906-221403.fit    0.41323       359      2805   2595126  registered  0.213    44  
+        Light_NGC 281_10.0s_LP_20240906-221414.fit    0.41250       392      3252   2595315  registered  0.231    40  
+        Light_NGC 281_10.0s_LP_20240906-221425.fit    0.41474       302      2784   2596281  registered  0.175    41  
+        Light_NGC 281_10.0s_LP_20240906-221441.fit    0.41193       364      2777   2597823  registered  0.195    39  
+        Light_NGC 281_10.0s_LP_20240906-221527.fit    0.41182       262      2708   2600043  registered  0.249    42  
+        Light_NGC 281_10.0s_LP_20240906-221559.fit    0.41657       361      3169   2602209  registered  0.239    45  
+        Light_NGC 281_10.0s_LP_20240906-221621.fit    0.41605       416      3253   2603097  registered  0.227    37  
+        Light_NGC 281_10.0s_LP_20240906-221633.fit    0.41476       208      2419   2604168  registered  0.188    42  
+        Light_NGC 281_10.0s_LP_20240906-221654.fit    0.41010       419      3439   2605284  registered  0.194    46  
+        Light_NGC 281_10.0s_LP_20240906-221758.fit    0.41417       292      2717   2609235  registered  0.251    44  
+        Light_NGC 281_10.0s_LP_20240906-221843.fit    0.41308       260      2663   2611680  registered  0.217    39  
+        Light_NGC 281_10.0s_LP_20240906-221915.fit    0.41350       285      2416   2613795  registered  0.217    44  
+        Light_NGC 281_10.0s_LP_20240906-221949.fit    0.41670       281      2689   2615541  registered  0.211    42  
+        Light_NGC 281_10.0s_LP_20240906-222000.fit    0.41361       276      2433   2616402  registered  0.243    45  
+        Light_NGC 281_10.0s_LP_20240906-222021.fit    0.41423       284      2334   2617206  registered  0.195    45  
+        Light_NGC 281_10.0s_LP_20240906-222044.fit    0.41213       370      3050   2619234  registered  0.240    42  
+        Light_NGC 281_10.0s_LP_20240906-222106.fit    0.41644       253      2425   2619900  registered  0.231    42  
+        Light_NGC 281_10.0s_LP_20240906-222126.fit    0.41370       243      2424   2621811  registered  0.192    38  
+        Light_NGC 281_10.0s_LP_20240906-222200.fit    0.41641       229      2245   2623458  registered  0.262    38  
+        Light_NGC 281_10.0s_LP_20240906-222231.fit    0.41936       236      2125   2625069  registered  0.217    39  
+        Light_NGC 281_10.0s_LP_20240906-222242.fit    0.41659       386      3168   2625957  registered  0.218    40  
+        Light_NGC 281_10.0s_LP_20240906-222253.fit    0.41540       423      3386   2626635  registered  0.214    47  
+        Light_NGC 281_10.0s_LP_20240906-222337.fit    0.41575       245      2081   2628675  registered  0.258    45  
+        Light_NGC 281_10.0s_LP_20240906-222348.fit    0.41683       249      2329   2628876  registered  0.278    44  
+        Light_NGC 281_10.0s_LP_20240906-222359.fit    0.41184       350      3019   2630013  registered  0.261    39  
+        Light_NGC 281_10.0s_LP_20240906-222411.fit    0.41619       488      3391   2630895  registered  0.208    39  
+        Light_NGC 281_10.0s_LP_20240906-222443.fit    0.41511       255      2466   2631675  registered  0.254    41  
+        Light_NGC 281_10.0s_LP_20240906-222528.fit    0.41332       261      2734   2634459  registered  0.204    41  
+        Light_NGC 281_10.0s_LP_20240906-222600.fit    0.41528       362      2943   2636472  registered  0.253    46  
+        Light_NGC 281_10.0s_LP_20240906-222611.fit    0.41575       239      2402   2637255  registered  0.201    41  
+        Light_NGC 281_10.0s_LP_20240906-222622.fit    0.41385       308      2933   2637450  registered  0.218    43  
+        Light_NGC 281_10.0s_LP_20240906-222634.fit    0.41399       435      3539   2638074  registered  0.229    44  
+        Light_NGC 281_10.0s_LP_20240906-222654.fit    0.41529       211      2315   2639313  registered  0.238    42  
+        Light_NGC 281_10.0s_LP_20240906-222822.fit    0.41542       196      2329   2643852  registered  0.277    47  
+        Light_NGC 281_10.0s_LP_20240906-222834.fit    0.41415       198      2507   2644494  registered  0.235    39  
+        Light_NGC 281_10.0s_LP_20240906-222846.fit    0.41512       280      2920   2645025  registered  0.268    46  
+        Light_NGC 281_10.0s_LP_20240906-222906.fit    0.41667       257      2637   2646411  registered  0.208    41  
+        Light_NGC 281_10.0s_LP_20240906-222951.fit    0.41706       310      2962   2648337  registered  0.237    45  
+        Light_NGC 281_10.0s_LP_20240906-223012.fit    0.41629       298      2608   2649468  registered  0.273    45  
+        Light_NGC 281_10.0s_LP_20240906-223035.fit    0.41383       339      3160   2650011  registered  0.244    45  
+        Light_NGC 281_10.0s_LP_20240906-223139.fit    0.41298       358      3256   2652480  registered  0.264    43  
+        Light_NGC 281_10.0s_LP_20240906-223150.fit    0.41331       499      4054   2653446  registered  0.205    43  
+        Light_NGC 281_10.0s_LP_20240906-223201.fit    0.41663       312      2961   2654304  registered  0.216    38  
+        Light_NGC 281_10.0s_LP_20240906-223221.fit    0.41320       300      2629   2655912  registered  0.234    40  
+        Light_NGC 281_10.0s_LP_20240906-223243.fit    0.41551       220      2279   2656452  registered  0.196    39  
+        Light_NGC 281_10.0s_LP_20240906-223411.fit    0.41315       299      3083   2659830  registered  0.222    44  
+        Light_NGC 281_10.0s_LP_20240906-223423.fit    0.41398       341      2902   2660595  registered  0.203    41  
+        Light_NGC 281_10.0s_LP_20240906-223434.fit    0.41563       290      2867   2660526  registered  0.217    41  
+        Light_NGC 281_10.0s_LP_20240906-223454.fit    0.41596       338      2940   2662197  registered  0.219    47  
+        Light_NGC 281_10.0s_LP_20240906-223505.fit    0.41489       237      2631   2662692  registered  0.232    46  
+        Light_NGC 281_10.0s_LP_20240906-223516.fit    0.41170       252      2587   2663514  registered  0.264    46  
+        Light_NGC 281_10.0s_LP_20240906-223539.fit    0.41627       283      2904   2664102  registered  0.221    41  
+        Light_NGC 281_10.0s_LP_20240906-223600.fit    0.41692       241      2431   2665149  registered  0.246    43  
+        Light_NGC 281_10.0s_LP_20240906-223622.fit    0.41095       283      2917   2665815  registered  0.228    44  
+        Light_NGC 281_10.0s_LP_20240906-223706.fit    0.41390       281      2906   2667513  registered  0.251    38  
+        Light_NGC 281_10.0s_LP_20240906-223728.fit    0.41210       422      3627   2668614  registered  0.197    35  
+        Light_NGC 281_10.0s_LP_20240906-223740.fit    0.41490       359      3114   2669316  registered  0.224    43  
+        Light_NGC 281_10.0s_LP_20240906-223750.fit    0.41722       263      3039   2669766  registered  0.198    43  
+        Light_NGC 281_10.0s_LP_20240906-223810.fit    0.41541       321      3080   2671104  registered  0.244    43  
+        Light_NGC 281_10.0s_LP_20240906-223821.fit    0.41497       264      2938   2671035  registered  0.257    39  
+        Light_NGC 281_10.0s_LP_20240906-223832.fit    0.41423       292      2801   2671419  registered  0.258    46  
+        Light_NGC 281_10.0s_LP_20240906-223844.fit    0.41351       251      2961   2672061  registered  0.281    45  
+        Light_NGC 281_10.0s_LP_20240906-223854.fit    0.41492       379      3424   2672112  registered  0.219    38  
+        Light_NGC 281_10.0s_LP_20240906-223915.fit    0.41892       245      2490   2673405  registered  0.200    42  
+        Light_NGC 281_10.0s_LP_20240906-223927.fit    0.41779       180      2160   2673717  registered  0.241    35  
+        Light_NGC 281_10.0s_LP_20240906-223938.fit    0.42302       252      2519   2674203  registered  0.233    37  
+        Light_NGC 281_10.0s_LP_20240906-223949.fit    0.41948       267      2825   2674659  registered  0.253    39  
+        Light_NGC 281_10.0s_LP_20240906-224000.fit    0.41944       274      2870   2675178  registered  0.252    41  
+        Light_NGC 281_10.0s_LP_20240906-224021.fit    0.41866       247      2433   2675766  registered  0.233    45  
+        Light_NGC 281_10.0s_LP_20240906-224032.fit    0.41315       281      2907   2675895  registered  0.222    43  
+        Light_NGC 281_10.0s_LP_20240906-224043.fit    0.41545       308      3138   2676444  registered  0.248    45  
+        Light_NGC 281_10.0s_LP_20240906-224055.fit    0.41438       291      2989   2677404  registered  0.211    36  
+        Light_NGC 281_10.0s_LP_20240906-224106.fit    0.41587       280      3043   2676867  registered  0.248    42  
+        Light_NGC 281_10.0s_LP_20240906-224125.fit    0.41513       253      2472   2678415  registered  0.235    46  
+        Light_NGC 281_10.0s_LP_20240906-224148.fit    0.41215       343      3174   2679453  registered  0.238    40  
+        Light_NGC 281_10.0s_LP_20240906-224159.fit    0.41201       329      3307   2680329  registered  0.234    40  
+        Light_NGC 281_10.0s_LP_20240906-224210.fit    0.41149       351      3250   2680767  registered  0.231    38  
+        Light_NGC 281_10.0s_LP_20240906-224222.fit    0.41298       390      3581   2680677  registered  0.201    41  
+        Light_NGC 281_10.0s_LP_20240906-224243.fit    0.42074       221      2393   2681442  registered  0.251    44  
+        Light_NGC 281_10.0s_LP_20240906-224254.fit    0.41500       277      2899   2681472  registered  0.241    43  
+        Light_NGC 281_10.0s_LP_20240906-224305.fit    0.41674       250      2623   2681934  registered  0.191    42  
+        Light_NGC 281_10.0s_LP_20240906-224316.fit    0.41930       235      2497   2682675  registered  0.237    39  
+        Light_NGC 281_10.0s_LP_20240906-224327.fit    0.41975       331      3180   2682708  registered  0.229    49  
+        Light_NGC 281_10.0s_LP_20240906-224346.fit    0.41912       247      2507   2683686  registered  0.176    43  
+        Light_NGC 281_10.0s_LP_20240906-224358.fit    0.42064       328      3372   2683896  registered  0.221    40  
+        Light_NGC 281_10.0s_LP_20240906-224410.fit    0.42244       311      3168   2684550  registered  0.216    42  
+        Light_NGC 281_10.0s_LP_20240906-224420.fit    0.42048       334      3469   2684556  registered  0.222    47  
+        Light_NGC 281_10.0s_LP_20240906-224514.fit    0.41759       341      3320   2686824  registered  0.235    43  
+        Light_NGC 281_10.0s_LP_20240906-224525.fit    0.41616       229      2582   2687052  registered  0.224    42  
+        Light_NGC 281_10.0s_LP_20240906-224607.fit    0.41373       291      2950   2688327  registered  0.244    44  
+        Light_NGC 281_10.0s_LP_20240906-224713.fit    0.40945       319      3184   2690841  registered  0.213    35  
+        Light_NGC 281_10.0s_LP_20240906-224757.fit    0.41805       379      3834   2691786  registered  0.216    41  
+        Light_NGC 281_10.0s_LP_20240906-224808.fit    0.42164       285      3180   2692323  registered  0.252    47  
+        Light_NGC 281_10.0s_LP_20240906-224820.fit    0.41704       319      3215   2692671  registered  0.234    45  
+        Light_NGC 281_10.0s_LP_20240906-224841.fit    0.41625       243      2622   2692854  registered  0.293    43  
+        Light_NGC 281_10.0s_LP_20240906-224852.fit    0.41646       391      3462   2693691  registered  0.265    43  
+        Light_NGC 281_10.0s_LP_20240906-224903.fit    0.41526       329      3279   2693820  registered  0.281    44  
+        Light_NGC 281_10.0s_LP_20240906-224914.fit    0.41670       274      2839   2694237  registered  0.265    37  
+        Light_NGC 281_10.0s_LP_20240906-224926.fit    0.41721       293      3109   2694066  registered  0.300    45  
+        Light_NGC 281_10.0s_LP_20240906-224946.fit    0.41680       303      2904   2695320  registered  0.201    40  
+        Light_NGC 281_10.0s_LP_20240906-225009.fit    0.41348       376      3379   2696130  registered  0.219    45  
+        Light_NGC 281_10.0s_LP_20240906-225021.fit    0.41604       312      2995   2696550  registered  0.203    46  
+        Light_NGC 281_10.0s_LP_20240906-225032.fit    0.41541       276      2781   2696496  registered  0.231    42  
+        Light_NGC 281_10.0s_LP_20240906-225052.fit    0.41995       318      3014   2698059  registered  0.313    41  
+        Light_NGC 281_10.0s_LP_20240906-225103.fit    0.41729       218      2440   2697948  registered  0.197    41  
+        Light_NGC 281_10.0s_LP_20240906-225114.fit    0.42011       237      2731   2698098  registered  0.232    39  
+        Light_NGC 281_10.0s_LP_20240906-225126.fit    0.41939       229      2807   2698530  registered  0.245    48  
+        Light_NGC 281_10.0s_LP_20240906-225158.fit    0.41660       270      2926   2699385  registered  0.224    35  
+        Light_NGC 281_10.0s_LP_20240906-225209.fit    0.41597       300      3012   2699583  registered  0.207    43  
+        Light_NGC 281_10.0s_LP_20240906-225220.fit    0.41688       284      3056   2699976  registered  0.232    42  
+        Light_NGC 281_10.0s_LP_20240906-225232.fit    0.41607       203      2452   2700297  registered  0.285    37  
+        Light_NGC 281_10.0s_LP_20240906-225242.fit    0.41679       303      2802   2700948  registered  0.246    42  
+        Light_NGC 281_10.0s_LP_20240906-225302.fit    0.41342       206      2394   2702130  registered  0.252    44  
+        Light_NGC 281_10.0s_LP_20240906-225325.fit    0.41423       283      2886   2702343  registered  0.243    36  
+        Light_NGC 281_10.0s_LP_20240906-225358.fit    0.41928       250      2830   2703072  registered  0.194    42  
+        Light_NGC 281_10.0s_LP_20240906-225430.fit    0.42424       233      2584   2703414  registered  0.190    42  
+        Light_NGC 281_10.0s_LP_20240906-225442.fit    0.42324       249      2733   2703624  registered  0.212    46  
+        Light_NGC 281_10.0s_LP_20240906-225452.fit    0.41980       319      3076   2704122  registered  0.216    44  
+        Light_NGC 281_10.0s_LP_20240906-225504.fit    0.41933       282      2993   2704296  registered  0.262    44  
+        Light_NGC 281_10.0s_LP_20240906-225547.fit    0.41559       242      2605   2705496  registered  0.256    49  
+        Light_NGC 281_10.0s_LP_20240906-225558.fit    0.41915       286      3049   2706180  registered  0.229    36  
+        Light_NGC 281_10.0s_LP_20240906-225609.fit    0.42142       211      2378   2706366  registered  0.220    45  
+        Light_NGC 281_10.0s_LP_20240906-225621.fit    0.41919       204      2549   2706216  registered  0.274    40  
+        Light_NGC 281_10.0s_LP_20240906-225639.fit    0.42208       210      2439   2706612  registered  0.232    40  
+        Light_NGC 281_10.0s_LP_20240906-225651.fit    0.42014       186      2002   2706933  registered  0.177    35  
+        Light_NGC 281_10.0s_LP_20240906-225702.fit    0.42224       248      2357   2706921  registered  0.193    39  
+        Light_NGC 281_10.0s_LP_20240906-225713.fit    0.42074       206      2397   2707716  registered  0.260    40  
+        Light_NGC 281_10.0s_LP_20240906-225724.fit    0.41916       261      2791   2708136  registered  0.191    39  
+        Light_NGC 281_10.0s_LP_20240906-225744.fit    0.41365       206      2228   2708220  registered  0.221    40  
+        Light_NGC 281_10.0s_LP_20240906-225755.fit    0.41493       225      2428   2708697  registered  0.221    38  
+        Light_NGC 281_10.0s_LP_20240906-225806.fit    0.41224       318      3267   2708493  registered  0.213    37  
+        Light_NGC 281_10.0s_LP_20240906-225817.fit    0.41325       391      3330   2709033  registered  0.222    42  
+        Light_NGC 281_10.0s_LP_20240906-225828.fit    0.41502       180      2378   2708964  registered  0.218    41  
+        Light_NGC 281_10.0s_LP_20240906-225850.fit    0.41145       376      3221   2709504  registered  0.276    37  
+        Light_NGC 281_10.0s_LP_20240906-225912.fit    0.41997       302      3154   2710635  registered  0.223    37  
+        Light_NGC 281_10.0s_LP_20240906-225934.fit    0.41829       248      2841   2710527  registered  0.234    45  
+        Light_NGC 281_10.0s_LP_20240906-225945.fit    0.41961       178      2350   2710602  registered  0.204    43  
+        Light_NGC 281_10.0s_LP_20240906-225957.fit    0.41739       268      2871   2710845  registered  0.209    50  
+        Light_NGC 281_10.0s_LP_20240906-230016.fit    0.41942       166      1932   2711475  registered  0.218    38  
+        Light_NGC 281_10.0s_LP_20240906-230027.fit    0.42085       207      2103   2711544  registered  0.221    39  
+        Light_NGC 281_10.0s_LP_20240906-230038.fit    0.42098       338      2963   2711652  registered  0.224    45  
+        Light_NGC 281_10.0s_LP_20240906-230049.fit    0.42052       256      2556   2711985  registered  0.216    37  
+        Light_NGC 281_10.0s_LP_20240906-230101.fit    0.41901       291      2752   2712171  registered  0.235    44  
+        Light_NGC 281_10.0s_LP_20240906-230121.fit    0.41754       295      2967   2712522  registered  0.216    38  
+        Light_NGC 281_10.0s_LP_20240906-230143.fit    0.41898       376      3439   2713101  registered  0.239    47  
+        Light_NGC 281_10.0s_LP_20240906-230206.fit    0.42128       267      2691   2713734  registered  0.199    45  
+        Light_NGC 281_10.0s_LP_20240906-230217.fit    0.41781       273      2984   2713956  registered  0.184    42  
+        Light_NGC 281_10.0s_LP_20240906-230229.fit    0.41943       264      3043   2713950  registered  0.183    42  
+        Light_NGC 281_10.0s_LP_20240906-230250.fit    0.41978       298      3162   2714250  registered  0.250    39  
+        Light_NGC 281_10.0s_LP_20240906-230301.fit    0.42206       188      2411   2714310  registered  0.218    41  
+        Light_NGC 281_10.0s_LP_20240906-230312.fit    0.42405       211      2424   2714325  registered  0.243    49  
+        Light_NGC 281_10.0s_LP_20240906-230323.fit    0.42192       259      2504   2715144  registered  0.194    38  
+        Light_NGC 281_10.0s_LP_20240906-230335.fit    0.42113       275      2789   2715348  registered  0.239    46  
+        Light_NGC 281_10.0s_LP_20240906-230354.fit    0.41594       210      2240   2715003  registered  0.231    43  
+        Light_NGC 281_10.0s_LP_20240906-230405.fit    0.41481       191      2472   2715654  registered  0.216    43  
+        Light_NGC 281_10.0s_LP_20240906-230416.fit    0.41576       253      2525   2715498  registered  0.223    41  
+        Light_NGC 281_10.0s_LP_20240906-230623.fit    0.41579       228      2636   2717346  registered  0.236    39  
+        Light_NGC 281_10.0s_LP_20240906-230635.fit    0.41501       254      2407   2717358  registered  0.218    43  
+        Light_NGC 281_10.0s_LP_20240906-230657.fit    0.41279       202      2209   2718039  registered  0.208    36  
+        Light_NGC 281_10.0s_LP_20240906-230825.fit    0.41854       216      2529   2718984  registered  0.220    45  
+        Light_NGC 281_10.0s_LP_20240906-230847.fit    0.41869       212      2440   2719149  registered  0.238    37  
+        Light_NGC 281_10.0s_LP_20240906-230858.fit    0.41719       175      2282   2719035  registered  0.231    45  
+        Light_NGC 281_10.0s_LP_20240906-230910.fit    0.41491       251      2841   2718618  registered  0.259    46  
+        Light_NGC 281_10.0s_LP_20240906-230921.fit    0.41508       184      2424   2718594  registered  0.279    45  
+        Light_NGC 281_10.0s_LP_20240906-230940.fit    0.41370       175      2015   2719938  registered  0.255    40  
+        Light_NGC 281_10.0s_LP_20240906-230952.fit    0.41219       207      2424   2719566  registered  0.226    38  
+        Light_NGC 281_10.0s_LP_20240906-231002.fit    0.41518       193      2359   2719779  registered  0.203    39  
+        Light_NGC 281_10.0s_LP_20240906-231014.fit    0.41681       196      2472   2719080  registered  0.220    37  
+        Light_NGC 281_10.0s_LP_20240906-231025.fit    0.41402       169      1935   2719566  registered  0.206    43  
+        Light_NGC 281_10.0s_LP_20240906-231046.fit    0.42081       185      2145   2720001  registered  0.193    46  
+        Light_NGC 281_10.0s_LP_20240906-231057.fit    0.42253       159      1890   2719932  registered  0.233    40  
+        Light_NGC 281_10.0s_LP_20240906-231119.fit    0.41914       256      2625   2719899  registered  0.230    36  
+        Light_NGC 281_10.0s_LP_20240906-231131.fit    0.42277       180      2098   2719788  registered  0.206    39  
+        Light_NGC 281_10.0s_LP_20240906-231142.fit    0.41628       212      2457   2720307  registered  0.230    44  
+        Light_NGC 281_10.0s_LP_20240906-231203.fit    0.41678       248      2799   2720844  registered  0.230    44  
+        Light_NGC 281_10.0s_LP_20240906-231214.fit    0.41705       172      2164   2720412  registered  0.266    38  
+        Light_NGC 281_10.0s_LP_20240906-231237.fit    0.41499       197      2274   2719983  registered  0.320    41  
+        Light_NGC 281_10.0s_LP_20240906-231354.fit    0.41742       257      2824   2720889  registered  0.240    43  
+        Light_NGC 281_10.0s_LP_20240906-231416.fit    0.42016       188      2352   2721408  registered  0.214    44  
+        Light_NGC 281_10.0s_LP_20240906-231437.fit    0.41861       230      2558   2721042  registered  0.239    39  
+        Light_NGC 281_10.0s_LP_20240906-231448.fit    0.41960       176      1978   2721279  registered  0.224    42  
+        Light_NGC 281_10.0s_LP_20240906-231459.fit    0.42023       213      2346   2721669  registered  0.226    42  
+        Light_NGC 281_10.0s_LP_20240906-231510.fit    0.42414       164      2186   2721438  registered  0.253    44  
+        Light_NGC 281_10.0s_LP_20240906-231522.fit    0.41981       214      2484   2721480  registered  0.213    43  
+        Light_NGC 281_10.0s_LP_20240906-231540.fit    0.41863       138      1772   2722179  registered  0.249    42  
+        Light_NGC 281_10.0s_LP_20240906-231552.fit    0.42296       176      2145   2720673  registered  0.240    44  
+        Light_NGC 281_10.0s_LP_20240906-231603.fit    0.42084       220      2607   2721420  registered  0.192    46  
+        Light_NGC 281_10.0s_LP_20240906-231614.fit    0.42272       175      2170   2721270  registered  0.263    41  
+        Light_NGC 281_10.0s_LP_20240906-231626.fit    0.42302       150      2158   2721477  registered  0.202    36  
+        Light_NGC 281_10.0s_LP_20240906-231645.fit    0.41379       100      1671   2721294  registered  0.251    40  
+        Light_NGC 281_10.0s_LP_20240906-231656.fit    0.41786       311      3226   2721600  registered  0.229    39  
+        Light_NGC 281_10.0s_LP_20240906-231708.fit    0.41614       186      2299   2721018  registered  0.241    41  
+        Light_NGC 281_10.0s_LP_20240906-231719.fit    0.41536       127      1695   2721318  registered  0.211    42  
+        Light_NGC 281_10.0s_LP_20240906-231730.fit    0.41534       179      1872   2721456  registered  0.243    43  
+        Light_NGC 281_10.0s_LP_20240906-231750.fit    0.42076       202      2040   2721732  registered  0.209    37  
+        Light_NGC 281_10.0s_LP_20240906-231802.fit    0.42429       202      2148   2721081  registered  0.247    40  
+        Light_NGC 281_10.0s_LP_20240906-231814.fit    0.42243       183      2235   2721957  registered  0.220    39  
+        Light_NGC 281_10.0s_LP_20240906-231836.fit    0.42148       156      2053   2721726  registered  0.208    40  
+        Light_NGC 281_10.0s_LP_20240906-231855.fit    0.41513       162      1728   2721153  registered  0.252    44  
+        Light_NGC 281_10.0s_LP_20240906-231918.fit    0.41789       150      1886   2721498  registered  0.257    44  
+        Light_NGC 281_10.0s_LP_20240906-231929.fit    0.42022       195      1996   2721051  registered  0.294    45  
+        Light_NGC 281_10.0s_LP_20240906-231940.fit    0.41779       187      2209   2721462  registered  0.255    42  
+        Light_NGC 281_10.0s_LP_20240906-231952.fit    0.41627       180      2199   2721342  registered  0.248    43  
+        Light_NGC 281_10.0s_LP_20240906-232012.fit    0.42016       160      1922   2720754  registered  0.217    40  
+        Light_NGC 281_10.0s_LP_20240906-232024.fit    0.41972       189      2294   2720580  registered  0.298    38  
+        Light_NGC 281_10.0s_LP_20240906-232035.fit    0.41612       146      1971   2721030  registered  0.201    44  
+        Light_NGC 281_10.0s_LP_20240906-232046.fit    0.41950       223      2393   2720841  registered  0.206    43  
+        Light_NGC 281_10.0s_LP_20240906-232057.fit    0.42258       140      1935   2720784  registered  0.232    43  
+        Light_NGC 281_10.0s_LP_20240906-232117.fit    0.41672       111      1556   2720508  registered  0.258    36  
+        Light_NGC 281_10.0s_LP_20240906-232140.fit    0.41659       155      1711   2720415  registered  0.245    46  
+        Light_NGC 281_10.0s_LP_20240906-232151.fit    0.41185       155      1797   2720322  registered  0.236    31  
+        Light_NGC 281_10.0s_LP_20240906-232202.fit    0.41790       154      1557   2720481  registered  0.250    34  
+        Light_NGC 281_10.0s_LP_20240906-232234.fit    0.41689       126      1500   2720382  registered  0.264    46  
+        Light_NGC 281_10.0s_LP_20240906-232246.fit    0.41563       143      1804   2720088  registered  0.228    42  
+        Light_NGC 281_10.0s_LP_20240906-232256.fit    0.41632       141      1738   2720469  registered  0.282    40  
+        Light_NGC 281_10.0s_LP_20240906-232308.fit    0.41722       158      1690   2720028  registered  0.230    39  
+        Light_NGC 281_10.0s_LP_20240906-232319.fit    0.41327       164      1959   2719896  registered  0.226    35  
+        Light_NGC 281_10.0s_LP_20240906-232340.fit    0.41884       138      1708   2718729  registered  0.214    36  
+        Light_NGC 281_10.0s_LP_20240906-232402.fit    0.41628       135      1801   2719368  registered  0.228    45  
+        Light_NGC 281_10.0s_LP_20240906-232414.fit    0.41700       145      1855   2718696  registered  0.300    44  
+        Light_NGC 281_10.0s_LP_20240906-232425.fit    0.41500       154      2032   2718624  registered  0.222    40  
+        Light_NGC 281_10.0s_LP_20240906-232444.fit    0.41859       138      1501   2719068  registered  0.274    37  
+        Light_NGC 281_10.0s_LP_20240906-232456.fit    0.41671       136      1683   2718990  registered  0.257    43  
+        Light_NGC 281_10.0s_LP_20240906-232507.fit    0.41521       131      1537   2718798  registered  0.256    45  
+        Light_NGC 281_10.0s_LP_20240906-232518.fit    0.41922        98      1464   2718642  registered  0.202    34  
+        Light_NGC 281_10.0s_LP_20240906-232529.fit    0.41885       128      1789   2718360  registered  0.217    45  
+        Light_NGC 281_10.0s_LP_20240906-232550.fit    0.41908       144      1590   2718060  registered  0.226    35  
+        Light_NGC 281_10.0s_LP_20240906-232602.fit    0.41500       138      1717   2717934  registered  0.258    37  
+        Light_NGC 281_10.0s_LP_20240906-232613.fit    0.41706       232      2131   2718186  registered  0.246    39  
+        Light_NGC 281_10.0s_LP_20240906-232624.fit    0.41826       161      1747   2717760  registered  0.260    41  
+        Light_NGC 281_10.0s_LP_20240906-232636.fit    0.41622       165      1733   2717469  registered  0.204    46  
+        Light_NGC 281_10.0s_LP_20240906-232655.fit    0.41327       161      1680   2717424  registered  0.200    41  
+        Light_NGC 281_10.0s_LP_20240906-232706.fit    0.41686       134      1474   2717199  registered  0.255    39  
+        Light_NGC 281_10.0s_LP_20240906-232717.fit    0.41854       189      1973   2716836  registered  0.251    43  
+        Light_NGC 281_10.0s_LP_20240906-232729.fit    0.41791       164      1705   2716923  registered  0.216    45  
+        Light_NGC 281_10.0s_LP_20240906-232740.fit    0.41997       128      1559   2716728  registered  0.243    41  
+        Light_NGC 281_10.0s_LP_20240906-232812.fit    0.42506       172      1528   2716488  registered  0.273    45  
+        Light_NGC 281_10.0s_LP_20240906-232937.fit    0.41941       168      1769   2714910  registered  0.184    42  
+        Light_NGC 281_10.0s_LP_20240906-233149.fit    0.42112       115      1458   2712450  registered  0.231    44  
+        Light_NGC 281_10.0s_LP_20240906-233200.fit    0.42040       134      1352   2712501  registered  0.274    49  
+        Light_NGC 281_10.0s_LP_20240906-233211.fit    0.42024       130      1578   2712081  registered  0.213    44  
+        Light_NGC 281_10.0s_LP_20240906-233222.fit    0.42393       116      1425   2711631  registered  0.240    45  
+        Light_NGC 281_10.0s_LP_20240906-233241.fit    0.41795       159      1494   2711517  registered  0.239    44  
+        Light_NGC 281_10.0s_LP_20240906-233253.fit    0.41521       143      1601   2710488  registered  0.265    42  
+        Light_NGC 281_10.0s_LP_20240906-233304.fit    0.41724       115      1442   2710287  registered  0.214    37  
+        Light_NGC 281_10.0s_LP_20240906-233316.fit    0.41272       194      1977   2710464  registered  0.215    41  
+        Light_NGC 281_10.0s_LP_20240906-233326.fit    0.41578       168      1726   2710308  registered  0.291    42  
+        Light_NGC 281_10.0s_LP_20240906-233348.fit    0.42039       150      1531   2709945  registered  0.223    47  
+        Light_NGC 281_10.0s_LP_20240906-233359.fit    0.41288       177      1892   2709429  registered  0.184    40  
+        Light_NGC 281_10.0s_LP_20240906-233410.fit    0.41495       122      1699   2708685  registered  0.242    39  
+        Light_NGC 281_10.0s_LP_20240906-233526.fit    0.41811       117      1385   2707023  registered  0.286    49  
+        Light_NGC 281_10.0s_LP_20240906-233537.fit    0.41682       104      1412   2706828  registered  0.228    42  
+        Light_NGC 281_10.0s_LP_20240906-233549.fit    0.41890       122      1520   2706606  registered  0.250    41  
+        Light_NGC 281_10.0s_LP_20240906-233600.fit    0.41695       130      1465   2706075  registered  0.262    42  
+        Light_NGC 281_10.0s_LP_20240906-233621.fit    0.41689       147      1472   2705868  registered  0.225    45  
+        Light_NGC 281_10.0s_LP_20240906-233632.fit    0.41928       153      1547   2705019  registered  0.256    46  
+        Light_NGC 281_10.0s_LP_20240906-233643.fit    0.41508       141      1816   2704905  registered  0.219    33  
+        Light_NGC 281_10.0s_LP_20240906-233654.fit    0.41615       119      1717   2704338  registered  0.250    42  
+        Light_NGC 281_10.0s_LP_20240906-233737.fit    0.41799       134      1353   2703348  registered  0.281    43  
+        Light_NGC 281_10.0s_LP_20240906-233749.fit    0.42088       110      1150   2702991  registered  0.217    41  
+        Light_NGC 281_10.0s_LP_20240906-233800.fit    0.41856       140      1499   2702544  registered  0.200    43  
+        Light_NGC 281_10.0s_LP_20240906-233811.fit    0.41415       163      1466   2702286  registered  0.229    41  
+        Light_NGC 281_10.0s_LP_20240906-233831.fit    0.41425       126      1425   2701683  registered  0.235    39  
+        Light_NGC 281_10.0s_LP_20240906-233842.fit    0.41910       146      1577   2701608  registered  0.245    47  
+        Light_NGC 281_10.0s_LP_20240906-233853.fit    0.41845       154      1489   2701224  registered  0.265    33  
+        Light_NGC 281_10.0s_LP_20240906-233905.fit    0.41938       117      1395   2700486  registered  0.213    45  
+        Light_NGC 281_10.0s_LP_20240906-233916.fit    0.41575       174      1815   2700408  registered  0.232    43  
+        Light_NGC 281_10.0s_LP_20240906-233937.fit    0.41781       134      1216   2698479  registered  0.209    41  
+        Light_NGC 281_10.0s_LP_20240906-234000.fit    0.41708       115      1204   2698827  registered  0.201    39  
+        Light_NGC 281_10.0s_LP_20240906-234044.fit    0.42318       124      1418   2697420  registered  0.236    45  
+        Light_NGC 281_10.0s_LP_20240906-234055.fit    0.42464       127      1453   2697282  registered  0.231    40  
+        Light_NGC 281_10.0s_LP_20240906-234115.fit    0.41703       157      1685   2695767  registered  0.227    46  
+        Light_NGC 281_10.0s_LP_20240906-234126.fit    0.41702       140      1411   2695827  registered  0.229    40  
+        Light_NGC 281_10.0s_LP_20240906-234221.fit    0.41682       141      1409   2693550  registered  0.250    45  
+        Light_NGC 281_10.0s_LP_20240906-234232.fit    0.41627       171      1458   2692854  registered  0.257    34  
+        Light_NGC 281_10.0s_LP_20240906-234243.fit    0.41749       141      1403   2692986  registered  0.205    41  
+        Light_NGC 281_10.0s_LP_20240906-234255.fit    0.41409       181      1548   2692149  registered  0.255    45  
+        Light_NGC 281_10.0s_LP_20240906-234327.fit    0.41741       145      1372   2690541  registered  0.207    36  
+        Light_NGC 281_10.0s_LP_20240906-234412.fit    0.42286       138      1516   2689809  registered  0.251    50  
+        Light_NGC 281_10.0s_LP_20240906-234435.fit    0.42426       178      1617   2688495  registered  0.248    40  
+        Light_NGC 281_10.0s_LP_20240906-234518.fit    0.41962       170      1491   2685801  registered  0.257    39  
+        Light_NGC 281_10.0s_LP_20240906-234529.fit    0.41351       127      1091   2685915  registered  0.235    44  
+        Light_NGC 281_10.0s_LP_20240906-234541.fit    0.41632       137      1491   2685843  registered  0.263    47  
+        Light_NGC 281_10.0s_LP_20240906-234552.fit    0.41869       143      1598   2684892  registered  0.236    44  
+        Light_NGC 281_10.0s_LP_20240906-234603.fit    0.41272       198      1845   2684250  registered  0.224    44  
+        Light_NGC 281_10.0s_LP_20240906-234624.fit    0.41659       118      1214   2683473  registered  0.216    43  
+        Light_NGC 281_10.0s_LP_20240906-234635.fit    0.41700       121      1353   2683008  registered  0.225    45  
+        Light_NGC 281_10.0s_LP_20240906-234709.fit    0.41656       148      1434   2680545  registered  0.194    40  
+        Light_NGC 281_10.0s_LP_20240906-234728.fit    0.41845       142      1381   2680059  registered  0.188    41  
+        Light_NGC 281_10.0s_LP_20240906-234740.fit    0.41634        81      1150   2679501  registered  0.240    40  
+        Light_NGC 281_10.0s_LP_20240906-234751.fit    0.41581       106      1305   2678937  registered  0.245    45  
+        Light_NGC 281_10.0s_LP_20240906-234802.fit    0.41737       131      1326   2678016  registered  0.212    42  
+        Light_NGC 281_10.0s_LP_20240906-234813.fit    0.41523       105      1417   2677707  registered  0.243    36  
+        Light_NGC 281_10.0s_LP_20240906-234834.fit    0.41249       158      1414   2676720  registered  0.240    44  
+        Light_NGC 281_10.0s_LP_20240906-235345.fit    0.42292       131      1488   2660187  registered  0.191    40  
+        Light_NGC 281_10.0s_LP_20240906-235356.fit    0.42534       141      1406   2659467  registered  0.237    43  
+        Light_NGC 281_10.0s_LP_20240906-235408.fit    0.42307       120      1344   2658837  registered  0.228    44  
+        Light_NGC 281_10.0s_LP_20240906-235419.fit    0.42152        93      1258   2658447  registered  0.251    45  
+        Light_NGC 281_10.0s_LP_20240906-235431.fit    0.42186       127      1321   2657553  registered  0.240    42  
+        Light_NGC 281_10.0s_LP_20240906-235450.fit    0.41761       156      1420   2655099  registered  0.250    44  
+        Light_NGC 281_10.0s_LP_20240906-235535.fit    0.41878       146      1416   2652159  registered  0.248    41  
+        Light_NGC 281_10.0s_LP_20240906-235546.fit    0.41406       165      1552   2651451  registered  0.248    39  
+        Light_NGC 281_10.0s_LP_20240906-235619.fit    0.41725       101       889   2649273  registered  0.279    43  
+        Light_NGC 281_10.0s_LP_20240906-235715.fit    0.41734       127      1410   2646015  registered  0.239    49  
+        Light_NGC 281_10.0s_LP_20240906-235726.fit    0.41728       135      1462   2645739  registered  0.212    39  
+        Light_NGC 281_10.0s_LP_20240906-235747.fit    0.42772       126      1210   2644347  registered  0.259    40  
+        Light_NGC 281_10.0s_LP_20240906-235810.fit    0.41916       100      1222   2641962  registered  0.236    49  
+        Light_NGC 281_10.0s_LP_20240906-235926.fit    0.41646       128      1431   2635263  registered  0.186    37  
+        Light_NGC 281_10.0s_LP_20240906-235937.fit    0.41523       102      1334   2635224  registered  0.242    40  
+        Light_NGC 281_10.0s_LP_20240907-000029.fit    0.42622       153      1381   2632224  registered  0.225    50  
+        Light_NGC 281_10.0s_LP_20240907-000040.fit    0.42483       141      1321   2631630  registered  0.227    42  
+        Light_NGC 281_10.0s_LP_20240907-000051.fit    0.41927       143      1467   2630382  registered  0.245    47  
+        Light_NGC 281_10.0s_LP_20240907-000103.fit    0.42377       173      1558   2629500  registered  0.232    50  
+        Light_NGC 281_10.0s_LP_20240907-000134.fit    0.42425       215      2129   2627193  registered  0.216    47  
+        Light_NGC 281_10.0s_LP_20240907-000157.fit    0.42070       145      1585   2624820  registered  0.224    45  
+        Light_NGC 281_10.0s_LP_20240907-000220.fit    0.41576       156      1821   2622408  registered  0.223    49  
+        Light_NGC 281_10.0s_LP_20240907-000231.fit    0.41473       154      1635   2621160  registered  0.233    47  
+        Light_NGC 281_10.0s_LP_20240907-000304.fit    0.42069       124      1378   2619015  registered  0.236    39  
+        Light_NGC 281_10.0s_LP_20240907-000315.fit    0.41714       132      1322   2618190  registered  0.195    41  
+        Light_NGC 281_10.0s_LP_20240907-000348.fit    0.42195       142      1786   2616174  registered  0.209    45  
+        Light_NGC 281_10.0s_LP_20240907-000430.fit    0.42174       172      1699   2612445  registered  0.240    51  
+        Light_NGC 281_10.0s_LP_20240907-000441.fit    0.42364       158      1748   2611950  registered  0.214    46  
+        Light_NGC 281_10.0s_LP_20240907-000503.fit    0.42480       185      1672   2609874  registered  0.180    44  
+        Light_NGC 281_10.0s_LP_20240907-000515.fit    0.42298       142      1404   2608941  registered  0.224    45  
+        Light_NGC 281_10.0s_LP_20240907-000558.fit    0.42043       128      1692   2605242  registered  0.231    51  
+        Light_NGC 281_10.0s_LP_20240907-000609.fit    0.42528       154      1554   2603892  registered  0.221    49  
+        Light_NGC 281_10.0s_LP_20240907-000620.fit    0.42565       184      2011   2602710  registered  0.224    50  
+        Light_NGC 281_10.0s_LP_20240907-000640.fit    0.41904       176      1732   2600481  registered  0.209    38  
+        Light_NGC 281_10.0s_LP_20240907-000651.fit    0.41345       226      1830   2599401  registered  0.241    45  
+        Light_NGC 281_10.0s_LP_20240907-000702.fit    0.41966       235      2018   2598309  registered  0.226    36  
+        Light_NGC 281_10.0s_LP_20240907-000713.fit    0.41973       165      1376   2597001  registered  0.260    47  
+        Light_NGC 281_10.0s_LP_20240907-000725.fit    0.41767       163      1477   2595471  registered  0.215    42  
+        Light_NGC 281_10.0s_LP_20240907-000746.fit    0.41765       156      1442   2593854  registered  0.225    41  
+        Light_NGC 281_10.0s_LP_20240907-000757.fit    0.41617       204      1587   2592129  registered  0.242    39  
+        Light_NGC 281_10.0s_LP_20240907-000956.fit    0.42345       227      1952   2581968  registered  0.218    44  
+        Light_NGC 281_10.0s_LP_20240907-001018.fit    0.42081       181      1707   2579451  registered  0.234    47  
+        Light_NGC 281_10.0s_LP_20240907-001029.fit    0.42487       133      1510   2578257  registered  0.190    48  
+        Light_NGC 281_10.0s_LP_20240907-001040.fit    0.42374       215      1914   2577570  registered  0.232    43  
+        Light_NGC 281_10.0s_LP_20240907-001100.fit    0.42106       198      1717   2574669  registered  0.223    45  
+        Light_NGC 281_10.0s_LP_20240907-001111.fit    0.41795       163      1368   2573637  registered  0.240    42  
+        Light_NGC 281_10.0s_LP_20240907-001122.fit    0.42337       178      1578   2572464  registered  0.224    46  
+        Light_NGC 281_10.0s_LP_20240907-001133.fit    0.42117       175      1609   2570649  registered  0.228    48  
+        Light_NGC 281_10.0s_LP_20240907-001228.fit    0.41882       146      1549   2563785  registered  0.228    42  
+        Light_NGC 281_10.0s_LP_20240907-001250.fit    0.42035       177      1696   2562180  registered  0.219    39  
+        Light_NGC 281_10.0s_LP_20240907-001449.fit    0.42843       147      1349   2550099  registered  0.235    48  
+        Light_NGC 281_10.0s_LP_20240907-001507.fit    0.42642       114      1239   2547291  registered  0.274    45  
+        Light_NGC 281_10.0s_LP_20240907-001519.fit    0.42811       162      1527   2545410  registered  0.195    44  
+        Light_NGC 281_10.0s_LP_20240907-001530.fit    0.42786       160      1402   2544441  registered  0.223    43  
+        Light_NGC 281_10.0s_LP_20240907-001542.fit    0.42126       183      1785   2541921  registered  0.295    47  
+        Light_NGC 281_10.0s_LP_20240907-001553.fit    0.42200       154      1549   2540787  registered  0.219    40  
+        Light_NGC 281_10.0s_LP_20240907-001625.fit    0.42064       191      1706   2536368  registered  0.196    40  
+        Light_NGC 281_10.0s_LP_20240907-001718.fit    0.42144       133      1312   2529843  registered  0.190    47  
+        Light_NGC 281_10.0s_LP_20240907-001948.fit    0.42573       147      1618   2512089  registered  0.197    44  
+        Light_NGC 281_10.0s_LP_20240907-002011.fit    0.41805       141      1756   2506806  registered  0.193    45  
+        Light_NGC 281_10.0s_LP_20240907-002033.fit    0.42246       132      1705   2503545  registered  0.263    44  
+        Light_NGC 281_10.0s_LP_20240907-002044.fit    0.42388       168      1669   2502279  registered  0.255    42  
+        Light_NGC 281_10.0s_LP_20240907-002105.fit    0.42453       113      1209   2498877  registered  0.245    40  
+        Light_NGC 281_10.0s_LP_20240907-002116.fit    0.42353       145      1500   2497797  registered  0.246    42  
+        Light_NGC 281_10.0s_LP_20240907-002127.fit    0.42117       146      1472   2496198  registered  0.238    41  
+        Light_NGC 281_10.0s_LP_20240907-002138.fit    0.42321       137      1406   2493861  registered  0.213    42  
+        Light_NGC 281_10.0s_LP_20240907-002150.fit    0.42342       145      1605   2492670  registered  0.267    45  
+        Light_NGC 281_10.0s_LP_20240907-002210.fit    0.42646       164      1566   2491266  registered  0.262    47  
+        Light_NGC 281_10.0s_LP_20240907-002221.fit    0.42675       139      1534   2490012  registered  0.251    51  
+        Light_NGC 281_10.0s_LP_20240907-002233.fit    0.43019       116      1351   2488593  registered  0.217    44  
+        Light_NGC 281_10.0s_LP_20240907-002244.fit    0.42578       213      2067   2486964  registered  0.211    48  
+        Light_NGC 281_10.0s_LP_20240907-002255.fit    0.42615       162      1540   2485236  registered  0.214    44  
+        Light_NGC 281_10.0s_LP_20240907-002359.fit    0.42196       162      1542   2473053  registered  0.244    40  
+        Light_NGC 281_10.0s_LP_20240907-002422.fit    0.42114       199      1824   2469558  registered  0.209    34  
+        Light_NGC 281_10.0s_LP_20240907-002444.fit    0.42762       173      1839   2468295  registered  0.203    43  
+        Light_NGC 281_10.0s_LP_20240907-002505.fit    0.43069       141      1437   2466741  registered  0.198    48  
+        Light_NGC 281_10.0s_LP_20240907-002528.fit    0.42337       181      1669   2464182  registered  0.202    45  
+        Light_NGC 281_10.0s_LP_20240907-002550.fit    0.42580       171      1752   2458548  registered  0.268    42  
+        Light_NGC 281_10.0s_LP_20240907-002656.fit    0.41990       152      1631   2446518  registered  0.218    41  
+        Light_NGC 281_10.0s_LP_20240907-002719.fit    0.42035       232      2371   2442072  registered  0.260    44  
+        Light_NGC 281_10.0s_LP_20240907-002800.fit    0.42606       130      1347   2436846  registered  0.261    44  
+        Light_NGC 281_10.0s_LP_20240907-002811.fit    0.42452       199      1922   2435154  registered  0.216    46  
+        Light_NGC 281_10.0s_LP_20240907-002845.fit    0.42130       213      2300   2429340  registered  0.252    47  
+        Light_NGC 281_10.0s_LP_20240907-002917.fit    0.42250       169      1763   2421864  registered  0.232    44  
+        Light_NGC 281_10.0s_LP_20240907-002950.fit    0.42167       120      1392   2416797  registered  0.247    43  
+        Light_NGC 281_10.0s_LP_20240907-003012.fit    0.42062       154      1633   2412345  registered  0.239    43  
+        Light_NGC 281_10.0s_LP_20240907-003202.fit    0.42251       160      1485   2392308  registered  0.243    46  
+        Light_NGC 281_10.0s_LP_20240907-003222.fit    0.42712       188      1608   2389755  registered  0.243    45  
+        Light_NGC 281_10.0s_LP_20240907-003256.fit    0.42401       173      1753   2382945  registered  0.212    48  
+        Light_NGC 281_10.0s_LP_20240907-003424.fit    0.42461       174      1927   2366418  registered  0.191    41  
+        Light_NGC 281_10.0s_LP_20240907-003436.fit    0.42378       218      2118   2364093  registered  0.236    50  
+        Light_NGC 281_10.0s_LP_20240907-003455.fit    0.41834       135      1388   2358048  registered  0.273    49  
+        Light_NGC 281_10.0s_LP_20240907-003815.fit    0.42427       203      2015   2315460  registered  0.248    42  
+        Light_NGC 281_10.0s_LP_20240907-003835.fit    0.42922       205      1790   2314137  registered  0.195    47  
+        Light_NGC 281_10.0s_LP_20240907-003943.fit    0.42410       193      1895   2302020  registered  0.220    46  
+        Light_NGC 281_10.0s_LP_20240907-004027.fit    0.42643       188      1782   2287599  registered  0.189    47  
+        Light_NGC 281_10.0s_LP_20240907-004050.fit    0.41721       188      1866   2280747  registered  0.240    45  
+        Light_NGC 281_10.0s_LP_20240907-004112.fit    0.42162       216      2258   2287080  registered  0.214    48  
+        Light_NGC 281_10.0s_LP_20240907-004135.fit    0.41862       199      1828   2276442  registered  0.234    45  
+        Light_NGC 281_10.0s_LP_20240907-004240.fit    0.42561       289      2310   2268909  registered  0.235    46  
+        Light_NGC 281_10.0s_LP_20240907-004303.fit    0.42315       315      2716   2254326  registered  0.254    40  
+        Light_NGC 281_10.0s_LP_20240907-004325.fit    0.42299       218      2384   2248974  registered  0.205    53  
+        Light_NGC 281_10.0s_LP_20240907-004409.fit    0.42257       190      1934   2246298  registered  0.230    37  
+        Light_NGC 281_10.0s_LP_20240907-004432.fit    0.42302       185      1806   2228109  registered  0.258    51  
+        Light_NGC 281_10.0s_LP_20240907-004540.fit    0.42740       212      1965   2212065  registered  0.208    50  
+        Light_NGC 281_10.0s_LP_20240907-004559.fit    0.42591       229      2026   2207415  registered  0.234    50  
+        Light_NGC 281_10.0s_LP_20240907-004622.fit    0.41712       214      2190   2212374  registered  0.237    48  
+        Light_NGC 281_10.0s_LP_20240907-004707.fit    0.42760       178      2080   2213106  registered  0.210    51  
+        Light_NGC 281_10.0s_LP_20240907-004729.fit    0.42501       233      2021   2199264  registered  0.217    50  
+        Light_NGC 281_10.0s_LP_20240907-004750.fit    0.42595       174      1750   2214489  registered  0.229    53  
+        Light_NGC 281_10.0s_LP_20240907-004813.fit    0.42894       262      2133   2189313  registered  0.223    53  
+        Light_NGC 281_10.0s_LP_20240907-004835.fit    0.42601       249      2229   2177373  registered  0.225    49  
+        Light_NGC 281_10.0s_LP_20240907-004858.fit    0.42868       210      2057   2187375  registered  0.251    49  
+        Light_NGC 281_10.0s_LP_20240907-004941.fit    0.42168       223      1956   2164602  registered  0.207    45  
+        Light_NGC 281_10.0s_LP_20240907-005003.fit    0.42534       174      1712   2151786  registered  0.236    46  
+        Light_NGC 281_10.0s_LP_20240907-005026.fit    0.42289       280      2545   2145459  registered  0.246    47  
+        Light_NGC 281_10.0s_LP_20240907-005049.fit    0.42772       227      2205   2161551  registered  0.242    49  
+        Light_NGC 281_10.0s_LP_20240907-005132.fit    0.42453       209      1868   2119605  registered  0.248    49  
+        Light_NGC 281_10.0s_LP_20240907-005154.fit    0.42627       214      2084   2114745  registered  0.243    45  
+        Light_NGC 281_10.0s_LP_20240907-005217.fit    0.42346       282      2442   2121834  registered  0.200    51  
+        Light_NGC 281_10.0s_LP_20240907-005239.fit    0.42278       213      1889   2134536  registered  0.237    45  
+        Light_NGC 281_10.0s_LP_20240907-005302.fit    0.42269       224      1988   2117241  registered  0.221    49  
+        Light_NGC 281_10.0s_LP_20240907-005323.fit    0.42315       178      1780   2106384  registered  0.260    48  
+        Light_NGC 281_10.0s_LP_20240907-005345.fit    0.42654       192      1831   2090850  registered  0.205    46  
+        Light_NGC 281_10.0s_LP_20240907-005408.fit    0.42599       197      1957   2086860  registered  0.242    50  
+        Light_NGC 281_10.0s_LP_20240907-005431.fit    0.42369       296      2311   2074464  registered  0.229    51  
+        Light_NGC 281_10.0s_LP_20240907-005454.fit    0.42798       298      2340   2083605  registered  0.213    51  
+        Light_NGC 281_10.0s_LP_20240907-005513.fit    0.42816       246      2043   2095431  registered  0.225    48  
+        Light_NGC 281_10.0s_LP_20240907-005558.fit    0.42148       210      2031   2103798  registered  0.214    41  
+        Light_NGC 281_10.0s_LP_20240907-005701.fit    0.42915       206      1912   2084343  registered  0.222    51  
+        Light_NGC 281_10.0s_LP_20240907-005724.fit    0.42495       281      2246   2049429  registered  0.255    50  
+        Light_NGC 281_10.0s_LP_20240907-005747.fit    0.42982       298      3121   2035803  registered  0.289    55  
+        Light_NGC 281_10.0s_LP_20240907-005809.fit    0.42815       336      2754   2050872  registered  0.218    49  
+        Light_NGC 281_10.0s_LP_20240907-005853.fit    0.42173       221      2179   2042193  registered  0.211    52  
+        Light_NGC 281_10.0s_LP_20240907-005915.fit    0.42503       239      2148   2055621  registered  0.200    47  
+        Light_NGC 281_10.0s_LP_20240907-005938.fit    0.42578       275      2343   2059620  registered  0.203    50  
+        Light_NGC 281_10.0s_LP_20240907-010000.fit    0.43342       256      2421   2030625  registered  0.205    48  
+        Light_NGC 281_10.0s_LP_20240907-010043.fit    0.42684       190      2057   1981782  registered  0.222    57  
+        Light_NGC 281_10.0s_LP_20240907-010106.fit    0.42866       274      2447   1972425  registered  0.223    58  
+        Light_NGC 281_10.0s_LP_20240907-010129.fit    0.42828       312      2681   1966746  registered  0.250    50  
+        Light_NGC 281_10.0s_LP_20240907-010152.fit    0.42184       255      2509   1985199  registered  0.224    58  
+        Light_NGC 281_10.0s_LP_20240907-010233.fit    0.43127       230      1957   2015970  registered  0.197    53  
+        Light_NGC 281_10.0s_LP_20240907-010404.fit    0.42708       190      1774   1996197  registered  0.216    47  
+        Light_NGC 281_10.0s_LP_20240907-010445.fit    0.42773       296      2363   2054397  registered  0.203    45  
+        Light_NGC 281_10.0s_LP_20240907-010508.fit    0.42621       250      2192   2002653  registered  0.262    57  
+        Light_NGC 281_10.0s_LP_20240907-010530.fit    0.42197       232      1940   1983660  registered  0.221    56  
+        Light_NGC 281_10.0s_LP_20240907-010553.fit    0.42481       240      2005   2008209  registered  0.236    55  
+        Light_NGC 281_10.0s_LP_20240907-010614.fit    0.42838       237      1896   2001822  registered  0.219    53  
+        Light_NGC 281_10.0s_LP_20240907-010637.fit    0.43158       269      2114   2004576  registered  0.205    56  
+        Light_NGC 281_10.0s_LP_20240907-010659.fit    0.42773       267      2205   1953198  registered  0.202    55  
+        Light_NGC 281_10.0s_LP_20240907-010722.fit    0.42493       294      2400   1915356  registered  0.239    50  
+        Light_NGC 281_10.0s_LP_20240907-010744.fit    0.42814       290      2618   1905093  registered  0.223    55  
+        Light_NGC 281_10.0s_LP_20240907-010803.fit    0.42953       335      2491   1898109  registered  0.232    59  
+        Light_NGC 281_10.0s_LP_20240907-010826.fit    0.43187       324      2504   1882359  registered  0.202    51  
+        Light_NGC 281_10.0s_LP_20240907-010848.fit    0.43026       237      2201   1872192  registered  0.230    52  
+        Light_NGC 281_10.0s_LP_20240907-010911.fit    0.42747       216      2089   1876482  registered  0.229    46  
+        Light_NGC 281_10.0s_LP_20240907-010934.fit    0.42758       282      2339   1908633  registered  0.241    55  
+        Light_NGC 281_10.0s_LP_20240907-010954.fit    0.43110       166      1512   1906323  registered  0.221    52  
+        Light_NGC 281_10.0s_LP_20240907-011017.fit    0.43047       280      2449   1908033  registered  0.224    54  
+        Light_NGC 281_10.0s_LP_20240907-011102.fit    0.42641       336      2484   1848102  registered  0.250    60  
+        Light_NGC 281_10.0s_LP_20240907-011125.fit    0.42489       220      1869   1883838  registered  0.214    49  
+        Light_NGC 281_10.0s_LP_20240907-011229.fit    0.43128       268      2157   1963638  registered  0.183    46  
+        Light_NGC 281_10.0s_LP_20240907-011252.fit    0.42146       289      1965   1877934  registered  0.249    56  
+        Light_NGC 281_10.0s_LP_20240907-011315.fit    0.42825       214      1902   1904244  registered  0.216    59  
+        Light_NGC 281_10.0s_LP_20240907-011335.fit    0.42617       216      1640   1930578  registered  0.234    54  
+        Light_NGC 281_10.0s_LP_20240907-011358.fit    0.43091       199      1751   1966104  registered  0.225    49  
+        Light_NGC 281_10.0s_LP_20240907-011420.fit    0.43059       243      2294   1940853  registered  0.235    48  
+        Light_NGC 281_10.0s_LP_20240907-011506.fit    0.42533       239      1937   1843860  registered  0.243    56  
+        Light_NGC 281_10.0s_LP_20240907-011525.fit    0.42954       206      1843   1835982  registered  0.218    52  
+        Light_NGC 281_10.0s_LP_20240907-011547.fit    0.42926       221      1867   1865829  registered  0.240    59  
+        Light_NGC 281_10.0s_LP_20240907-011610.fit    0.42940       263      1903   1889778  registered  0.225    54  
+        Light_NGC 281_10.0s_LP_20240907-011656.fit    0.42850       228      1814   1817007  registered  0.241    59  
+        Light_NGC 281_10.0s_LP_20240907-011717.fit    0.42585       198      1687   1810377  registered  0.227    61  
+        Light_NGC 281_10.0s_LP_20240907-011739.fit    0.42747       204      1761   1859112  registered  0.238    56  
+        Light_NGC 281_10.0s_LP_20240907-011801.fit    0.43479       218      1795   1885674  registered  0.250    53  
+        Light_NGC 281_10.0s_LP_20240907-011824.fit    0.43048       257      1893   1815828  registered  0.216    56  
+        Light_NGC 281_10.0s_LP_20240907-011846.fit    0.43172       241      2024   1821735  registered  0.241    57  
+        Light_NGC 281_10.0s_LP_20240907-011907.fit    0.43119       236      1754   1775196  registered  0.223    52  
+        Light_NGC 281_10.0s_LP_20240907-011930.fit    0.42999       325      2111   1823946  registered  0.281    54  
+        Light_NGC 281_10.0s_LP_20240907-012057.fit    0.42885       223      1545   1839222  registered  0.247    57  
+        Light_NGC 281_10.0s_LP_20240907-012120.fit    0.42533       242      1723   1766952  registered  0.252    56  
+        Light_NGC 281_10.0s_LP_20240907-012142.fit    0.42372       176      1853   1823676  registered  0.230    60  
+        Light_NGC 281_10.0s_LP_20240907-012204.fit    0.43059       211      1534   1876620  registered  0.248    57  
+        Light_NGC 281_10.0s_LP_20240907-012246.fit    0.43503       169      1398   1911468  registered  0.250    54  
+        Light_NGC 281_10.0s_LP_20240907-012308.fit    0.43048       183      1580   1931109  registered  0.220    50  
+        Light_NGC 281_10.0s_LP_20240907-012331.fit    0.42892       172      1534   1788756  registered  0.248    63  
+        Light_NGC 281_10.0s_LP_20240907-012354.fit    0.42961       130      1566   1778415  registered  0.215    58  
+        Light_NGC 281_10.0s_LP_20240907-012416.fit    0.43350       207      1680   1762572  registered  0.229    49  
+        Light_NGC 281_10.0s_LP_20240907-012605.fit    0.42576       168      1473   1780098  registered  0.250    63  
+        Light_NGC 281_10.0s_LP_20240907-012626.fit    0.42519       157      1619   1719447  registered  0.241    51  
+        Light_NGC 281_10.0s_LP_20240907-012649.fit    0.42926       174      1296   1769430  registered  0.225    52  
+        Light_NGC 281_10.0s_LP_20240907-012711.fit    0.43469       179      1294   1860096  registered  0.200    56  
+        Light_NGC 281_10.0s_LP_20240907-012815.fit    0.43297       136      1172   1850097  registered  0.258    56  
+        Light_NGC 281_10.0s_LP_20240907-012838.fit    0.43218       150      1383   1732023  registered  0.221    64  
+        Light_NGC 281_10.0s_LP_20240907-012900.fit    0.43477       175      1555   1693800  registered  0.222    53  
+        Light_NGC 281_10.0s_LP_20240907-012923.fit    0.42517       189      1623   1755672  registered  0.229    57  
+        Light_NGC 281_10.0s_LP_20240907-013035.fit    0.43319       123      1155   1599222  registered  0.257    56  
+        Light_NGC 281_10.0s_LP_20240907-013046.fit    0.43505       166      1199   1596861  registered  0.225    62  
+        Light_NGC 281_10.0s_LP_20240907-013058.fit    0.43427       191      1557   1593324  registered  0.222    57  
+        Light_NGC 281_10.0s_LP_20240907-013109.fit    0.43068       173      1327   1591620  registered  0.254    64  
+        Light_NGC 281_10.0s_LP_20240907-013129.fit    0.43555       153      1180   1587090  registered  0.250    64  
+        Light_NGC 281_10.0s_LP_20240907-013141.fit    0.43370       214      1489   1584747  registered  0.242    61  
+        Light_NGC 281_10.0s_LP_20240907-013152.fit    0.43028       177      1381   1582605  registered  0.276    68  
+        Light_NGC 281_10.0s_LP_20240907-013203.fit    0.43160       170      1289   1579185  registered  0.249    65  
+        Light_NGC 281_10.0s_LP_20240907-013214.fit    0.43399       207      1472   1577166  registered  0.218    71  
+        Light_NGC 281_10.0s_LP_20240907-013235.fit    0.43093       173      1314   1572612  registered  0.171    60  
+        Light_NGC 281_10.0s_LP_20240907-013258.fit    0.43200       206      1510   1598577  registered  0.216    57  
+        Light_NGC 281_10.0s_LP_20240907-013320.fit    0.42924       156      1244   1697226  registered  0.213    56  
+        Light_NGC 281_10.0s_LP_20240907-013425.fit    0.42655       164      1246   1635648  registered  0.222    62  
+        Light_NGC 281_10.0s_LP_20240907-013448.fit    0.43164       152      1295   1608264  registered  0.228    63  
+        Light_NGC 281_10.0s_LP_20240907-013510.fit    0.43574       137      1084   1657314  registered  0.260    67  
+        Light_NGC 281_10.0s_LP_20240907-013532.fit    0.43430       223      1429   1787208  registered  0.258    62  
+        Light_NGC 281_10.0s_LP_20240907-013555.fit    0.43758       147      1077   1792386  registered  0.235    46  
+        Light_NGC 281_10.0s_LP_20240907-013615.fit    0.43467       122      1142   1666815  registered  0.254    58  
+        Light_NGC 281_10.0s_LP_20240907-013638.fit    0.43377       212      1445   1584612  registered  0.188    67  
+        Light_NGC 281_10.0s_LP_20240907-013701.fit    0.43199       207      1555   1614903  registered  0.223    62  
+        Light_NGC 281_10.0s_LP_20240907-014612.fit    0.43507       206      1514   1375119  registered  0.190    62  
+        Light_NGC 281_10.0s_LP_20240907-014631.fit    0.43439       180      1215   1365294  registered  0.236    70  
+        Light_NGC 281_10.0s_LP_20240907-014642.fit    0.43552       178      1204   1362297  registered  0.220    68  
+        Light_NGC 281_10.0s_LP_20240907-014653.fit    0.43058       165      1278   1360305  registered  0.260    63  
+        Light_NGC 281_10.0s_LP_20240907-014705.fit    0.43526       190      1421   1358127  registered  0.242    63  
+        Light_NGC 281_10.0s_LP_20240907-014716.fit    0.43199       190      1332   1355550  registered  0.206    64  
+        Light_NGC 281_10.0s_LP_20240907-014759.fit    0.43112       201      1497   1384065  registered  0.241    72  
+        Light_NGC 281_10.0s_LP_20240907-014822.fit    0.43706       196      1428   1445898  registered  0.227    60  
+        Light_NGC 281_10.0s_LP_20240907-014844.fit    0.43491       183      1287   1547874  registered  0.200    68  
+        Light_NGC 281_10.0s_LP_20240907-015034.fit    0.42917       211      1433   1493568  registered  0.192    68  
+        Light_NGC 281_10.0s_LP_20240907-015156.fit    0.43327       229      1964   1283658  registered  0.212    65  
+        Light_NGC 281_10.0s_LP_20240907-015218.fit    0.43079       282      1815   1278117  registered  0.230    74  
+        Light_NGC 281_10.0s_LP_20240907-015239.fit    0.43355       205      1419   1282791  registered  0.197    72  
+        Light_NGC 281_10.0s_LP_20240907-015250.fit    0.43058       191      1348   1281408  registered  0.220    69  
+        Light_NGC 281_10.0s_LP_20240907-015313.fit    0.43309       159      1260   1279023  registered  0.243    77  
+        Light_NGC 281_10.0s_LP_20240907-015324.fit    0.43205       205      1594   1277211  registered  0.215    65  
+        Light_NGC 281_10.0s_LP_20240907-015356.fit    0.42949       217      1374   1281195  registered  0.238    73  
+        Light_NGC 281_10.0s_LP_20240907-015450.fit    0.43659       247      1474   1320021  registered  0.231    79  
+        Light_NGC 281_10.0s_LP_20240907-015512.fit    0.43445       172      1184   1423410  registered  0.218    64  
+        Light_NGC 281_10.0s_LP_20240907-015535.fit    0.43572       220      1344   1435680  registered  0.204    60  
+        Light_NGC 281_10.0s_LP_20240907-015558.fit    0.43113       194      1414   1381656  registered  0.236    67  
+        Light_NGC 281_10.0s_LP_20240907-015620.fit    0.43045       224      1637   1390503  registered  0.239    72  
+        Light_NGC 281_10.0s_LP_20240907-015754.fit    0.43050       200      1573   1190808  registered  0.195    68  
+        Light_NGC 281_10.0s_LP_20240907-015847.fit    0.43082       204      1556   1177188  registered  0.217    68  
+        Light_NGC 281_10.0s_LP_20240907-015858.fit    0.43348       240      1715   1174338  registered  0.203    65  
+        Light_NGC 281_10.0s_LP_20240907-015909.fit    0.43037       222      1636   1170978  registered  0.218    66  
+        Light_NGC 281_10.0s_LP_20240907-015930.fit    0.43267       253      1720   1165182  registered  0.209    66  
+        Light_NGC 281_10.0s_LP_20240907-015941.fit    0.42991       325      1719   1162470  registered  0.224    79  
+        Light_NGC 281_10.0s_LP_20240907-020004.fit    0.43403       240      1354   1157394  registered  0.217    73  
+        Light_NGC 281_10.0s_LP_20240907-020036.fit    0.43492       219      1294   1167762  registered  0.235    71  
+        Light_NGC 281_10.0s_LP_20240907-020058.fit    0.43330       220      1493   1165155  registered  0.217    69  
+        Light_NGC 281_10.0s_LP_20240907-020109.fit    0.43213       258      1492   1163940  registered  0.209    78  
+        Light_NGC 281_10.0s_LP_20240907-020120.fit    0.43456       262      1733   1162368  registered  0.226    74  
+        Light_NGC 281_10.0s_LP_20240907-020141.fit    0.43321       177      1222   1166142  registered  0.232    72  
+        Light_NGC 281_10.0s_LP_20240907-020152.fit    0.43162       232      1562   1163829  registered  0.218    74  
+        Light_NGC 281_10.0s_LP_20240907-020203.fit    0.43273       241      1634   1161852  registered  0.225    75  
+        Light_NGC 281_10.0s_LP_20240907-020226.fit    0.43691       185      1299   1234095  registered  0.237    65  
+        Light_NGC 281_10.0s_LP_20240907-020248.fit    0.43657       159      1303   1267479  registered  0.200    70  
+        Light_NGC 281_10.0s_LP_20240907-020309.fit    0.43351       152      1153   1470891  registered  0.232    61  
+        Light_NGC 281_10.0s_LP_20240907-020417.fit    0.43895       166      1362   1441746  registered  0.208    67  
+        Light_NGC 281_10.0s_LP_20240907-020637.fit    0.43238       167      1362   1041516  registered  0.212    69  
+        Light_NGC 281_10.0s_LP_20240907-020657.fit    0.43607       211      1328   1041399  registered  0.218    68  
+        Light_NGC 281_10.0s_LP_20240907-020720.fit    0.43280       197      1280   1037514  registered  0.221    64  
+        Light_NGC 281_10.0s_LP_20240907-020742.fit    0.43676       207      1528   1070292  registered  0.240    68  
+        Light_NGC 281_10.0s_LP_20240907-020805.fit    0.43221       202      1279   1158960  registered  0.221    69  
+        Light_NGC 281_10.0s_LP_20240907-020828.fit    0.43890       235      1357   1244973  registered  0.221    63  
+        Light_NGC 281_10.0s_LP_20240907-020848.fit    0.43203       133       985   1391154  registered  0.222    57  
+        Light_NGC 281_10.0s_LP_20240907-021002.fit    0.43436       156      1241   1003785  registered  0.247    75  
+        Light_NGC 281_10.0s_LP_20240907-021013.fit    0.43578       190      1513   1000236  registered  0.238    74  
+        Light_NGC 281_10.0s_LP_20240907-021032.fit    0.43556       171      1263    992295  registered  0.219    71  
+        Light_NGC 281_10.0s_LP_20240907-021043.fit    0.43547       167      1384    987870  registered  0.214    65  
+        Light_NGC 281_10.0s_LP_20240907-021055.fit    0.43040       201      1485    983334  registered  0.234    75  
+        Light_NGC 281_10.0s_LP_20240907-021107.fit    0.42024     26886     61461    980304  registered  0.217    46  
+        Light_NGC 281_10.0s_LP_20240907-021117.fit    0.43481       219      1444    962097  registered  0.220    67  
+        Light_NGC 281_10.0s_LP_20240907-021138.fit    0.43165       193      1169    950988  registered  0.221    75  
+        Light_NGC 281_10.0s_LP_20240907-021149.fit    0.43367       178      1186    947418  registered  0.212    87  
+        Light_NGC 281_10.0s_LP_20240907-021200.fit    0.43105       189      1245    944142  registered  0.212    78  
+        Light_NGC 281_10.0s_LP_20240907-021211.fit    0.43092       186      1351    940377  registered  0.234    73  
+        Light_NGC 281_10.0s_LP_20240907-021223.fit    0.43301       223      1653    936741  registered  0.230    71  
+        Light_NGC 281_10.0s_LP_20240907-021243.fit    0.43608       241      1616    953622  registered  0.240    73  
+        Light_NGC 281_10.0s_LP_20240907-021307.fit    0.42932       192      1290   1000119  registered  0.231    70  
+        Light_NGC 281_10.0s_LP_20240907-021329.fit    0.42623       172      1361   1179144  registered  0.213    63  
+        Light_NGC 281_10.0s_LP_20240907-021437.fit    0.43129       151      1070    888951  registered  0.255    71  
+        Light_NGC 281_10.0s_LP_20240907-021448.fit    0.43528       144      1116    885219  registered  0.224    78  
+        Light_NGC 281_10.0s_LP_20240907-021500.fit    0.43145       166      1326    881337  registered  0.254    75  
+        Light_NGC 281_10.0s_LP_20240907-021511.fit    0.43599       154      1286    877446  registered  0.207    68  
+        Light_NGC 281_10.0s_LP_20240907-021522.fit    0.43441       168      1472    873666  registered  0.243    70  
+        Light_NGC 281_10.0s_LP_20240907-021543.fit    0.43040       155      1193    866022  registered  0.198    74  
+        Light_NGC 281_10.0s_LP_20240907-021554.fit    0.43238       181      1265    862890  registered  0.292    79  
+        Light_NGC 281_10.0s_LP_20240907-021605.fit    0.43312       208      1441    858744  registered  0.219    78  
+        Light_NGC 281_10.0s_LP_20240907-021616.fit    0.43388       179      1283    855105  registered  0.199    66  
+        Light_NGC 281_10.0s_LP_20240907-021627.fit    0.42989       192      1155    851886  registered  0.213    69  
+        Light_NGC 281_10.0s_LP_20240907-021648.fit    0.43193       188      1248    879801  registered  0.223    68  
+        Light_NGC 281_10.0s_LP_20240907-021710.fit    0.43356       197      1370    933726  registered  0.244    79  
+        Light_NGC 281_10.0s_LP_20240907-021733.fit    0.43109       213      1271   1109922  registered  0.238    65  
+        Light_NGC 281_10.0s_LP_20240907-021756.fit    0.43334       148      1030   1236600  registered  0.266    66  
+        Light_NGC 281_10.0s_LP_20240907-021907.fit    0.43612       135      1061    835830  registered  0.237    78  
+        Light_NGC 281_10.0s_LP_20240907-021919.fit    0.43533       191      1202    831480  registered  0.214    73  
+        Light_NGC 281_10.0s_LP_20240907-021930.fit    0.43433       173      1239    827475  registered  0.249    70  
+        Light_NGC 281_10.0s_LP_20240907-021941.fit    0.43027       178      1290    822981  registered  0.261    81  
+        Light_NGC 281_10.0s_LP_20240907-022002.fit    0.43239       191      1256    817251  registered  0.208    72  
+        Light_NGC 281_10.0s_LP_20240907-022025.fit    0.42940       192      1282    847485  registered  0.247    65  
+        Light_NGC 281_10.0s_LP_20240907-022048.fit    0.43502       185      1092   1000650  registered  0.194    58  
+        Light_NGC 281_10.0s_LP_20240907-022110.fit    0.43127       199      1155   1188975  registered  0.242    55  
+        Light_NGC 281_10.0s_LP_20240907-022222.fit    0.43257       189      1130    723762  registered  0.245    73  
+        Light_NGC 281_10.0s_LP_20240907-022233.fit    0.43194       195      1367    719433  registered  0.231    79  
+        Light_NGC 281_10.0s_LP_20240907-022244.fit    0.43237       207      1444    715311  registered  0.224    80  
+        Light_NGC 281_10.0s_LP_20240907-022256.fit    0.43489       242      1434    710841  registered  0.245    72  
+        Light_NGC 281_10.0s_LP_20240907-022316.fit    0.43276       197      1189    735399  registered  0.241    67  
+        Light_NGC 281_10.0s_LP_20240907-022339.fit    0.43150       194      1330    800526  registered  0.239    72  
+        Light_NGC 281_10.0s_LP_20240907-022401.fit    0.43612       194      1422    926232  registered  0.241    59  
+        Light_NGC 281_10.0s_LP_20240907-022424.fit    0.42806       237      1568   1095675  registered  0.235    69  
+        Light_NGC 281_10.0s_LP_20240907-022759.fit    0.42829       208      1446   1041921  registered  0.236    73  
+        Light_NGC 281_10.0s_LP_20240907-022821.fit    0.42736       239      1483   1100127  registered  0.263    75  
+        Light_NGC 281_10.0s_LP_20240907-023019.fit    0.43041       248      1518    761706  registered  0.225    70  
+        Light_NGC 281_10.0s_LP_20240907-023037.fit    0.43537       185      1312    910755  registered  0.236    66  
+        Light_NGC 281_10.0s_LP_20240907-023100.fit    0.43582       174      1333   1249176  registered  0.220    65  
+        Light_NGC 281_10.0s_LP_20240907-023257.fit    0.43244       214      1317    534327  registered  0.218    74  
+        Light_NGC 281_10.0s_LP_20240907-023308.fit    0.43122       247      1787    529602  registered  0.217    87  
+        Light_NGC 281_10.0s_LP_20240907-023319.fit    0.43190       254      1567    522552  registered  0.233    75  
+        Light_NGC 281_10.0s_LP_20240907-023331.fit    0.43349       233      1555    517215  registered  0.239    75  
+        Light_NGC 281_10.0s_LP_20240907-023425.fit    0.43128       240      1714    454527  registered  0.218    80  
+        Light_NGC 281_10.0s_LP_20240907-023436.fit    0.43430       299      1976    450993  registered  0.226    77  
+        Light_NGC 281_10.0s_LP_20240907-023457.fit    0.43539       207      1402    440532  registered  0.243    76  
+        Light_NGC 281_10.0s_LP_20240907-023520.fit    0.43055       205      1379    569391  registered  0.224    77  
+        Light_NGC 281_10.0s_LP_20240907-023542.fit    0.42939       203      1269    806019  registered  0.225    66  
+        Light_NGC 281_10.0s_LP_20240907-023605.fit    0.42844       183      1168    977214  registered  0.223    79  
+        Light_NGC 281_10.0s_LP_20240907-023627.fit    0.42993       242      1607   1106136  registered  0.292    65  
+        Light_NGC 281_10.0s_LP_20240907-023646.fit    0.43486       223      1523   1220205  registered  0.264    59  
+        Light_NGC 281_10.0s_LP_20240907-023802.fit    0.43399       237      1581    395763  registered  0.258    89  
+        Light_NGC 281_10.0s_LP_20240907-023813.fit    0.43382       263      1844    389781  registered  0.249    73  
+        Light_NGC 281_10.0s_LP_20240907-023831.fit    0.43363       213      1503    448167  registered  0.233    77  
+        Light_NGC 281_10.0s_LP_20240907-023843.fit    0.43276       270      1565    441627  registered  0.230    85  
+        Light_NGC 281_10.0s_LP_20240907-023854.fit    0.43110       236      1752    432696  registered  0.221    77  
+        Light_NGC 281_10.0s_LP_20240907-023905.fit    0.43366       280      1759    426516  registered  0.220    80  
+        Light_NGC 281_10.0s_LP_20240907-023917.fit    0.43128       243      1668    420939  registered  0.243    78  
+        Light_NGC 281_10.0s_LP_20240907-023937.fit    0.43306       253      1654    395502  registered  0.218    79  
+        Light_NGC 281_10.0s_LP_20240907-023949.fit    0.43687       243      1815    391083  registered  0.200    74  
+        Light_NGC 281_10.0s_LP_20240907-024000.fit    0.43652       257      1682    388212  registered  0.230    81  
+        Light_NGC 281_10.0s_LP_20240907-024011.fit    0.43381       227      1812    385365  registered  0.216    82  
+        Light_NGC 281_10.0s_LP_20240907-024023.fit    0.43396       246      1510    384681  registered  0.234    79  
+        Light_NGC 281_10.0s_LP_20240907-024043.fit    0.43268       233      1521    448626  registered  0.260    82  
+        Light_NGC 281_10.0s_LP_20240907-024054.fit    0.43428       304      1835    454179  registered  0.222    76  
+        Light_NGC 281_10.0s_LP_20240907-024140.fit    0.43154       213      1483   1088847  registered  0.252    73  
+        Light_NGC 281_10.0s_LP_20240907-024313.fit    0.43327       227      1652    511839  registered  0.246    76  
+        Light_NGC 281_10.0s_LP_20240907-024335.fit    0.43035       193      1252    802950  registered  0.243    75  
+        Light_NGC 281_10.0s_LP_20240907-024632.fit    0.43379       227      1426    514443  registered  0.217    70  
+        Light_NGC 281_10.0s_LP_20240907-024718.fit    0.43405       198      1395   1302306  registered  0.246    66  
+        Light_NGC 281_10.0s_LP_20240907-024903.fit    0.43291       288      1990    172659  registered  0.224    74  
+        Light_NGC 281_10.0s_LP_20240907-024924.fit    0.43790       555      3551         0  reference   0.000     0  
+        Light_NGC 281_10.0s_LP_20240907-024935.fit    0.43507       279      1735     18513  registered  0.208    82  
+        Light_NGC 281_10.0s_LP_20240907-024946.fit    0.43292       259      1977     30915  registered  0.271    83  
+        Light_NGC 281_10.0s_LP_20240907-024958.fit    0.43757       236      1650     40002  registered  0.246    74  
+        Light_NGC 281_10.0s_LP_20240907-025009.fit    0.43331       235      1697     48744  registered  0.241    84  
+        Light_NGC 281_10.0s_LP_20240907-025029.fit    0.43022       223      1582    349161  registered  0.247    74  
+        Light_NGC 281_10.0s_LP_20240907-025052.fit    0.43494       212      1443    704202  registered  0.294    80  
+        Light_NGC 281_10.0s_LP_20240907-025115.fit    0.43247       200      1343    935583  registered  0.213    68  
+        Light_NGC 281_10.0s_LP_20240907-025137.fit    0.43066       198      1521   1059243  registered  0.261    70  
+        Light_NGC 281_10.0s_LP_20240907-025247.fit    0.43746       259      1569    164865  registered  0.251    77  
+        Light_NGC 281_10.0s_LP_20240907-025259.fit    0.43591       198      1354    165453  registered  0.248    76  
+        Light_NGC 281_10.0s_LP_20240907-025310.fit    0.43365       254      1476    167724  registered  0.231    74  
+        Light_NGC 281_10.0s_LP_20240907-025321.fit    0.43966       212      1232    172683  registered  0.229    83  
+        Light_NGC 281_10.0s_LP_20240907-025342.fit    0.43312       251      1535    167523  registered  0.235    77  
+        Light_NGC 281_10.0s_LP_20240907-025353.fit    0.43033       249      1443    163026  registered  0.209    76  
+        Light_NGC 281_10.0s_LP_20240907-025404.fit    0.43442       177      1342    161244  registered  0.240    86  
+        Light_NGC 281_10.0s_LP_20240907-025416.fit    0.43498       206      1398    161865  registered  0.232    79  
+        Light_NGC 281_10.0s_LP_20240907-025427.fit    0.43438       243      1566    163176  registered  0.249    85  
+        Light_NGC 281_10.0s_LP_20240907-025447.fit    0.43278       191      1238    293589  registered  0.276    76  
+        Light_NGC 281_10.0s_LP_20240907-025510.fit    0.43023       218      1538    523461  registered  0.234    63  
+        Light_NGC 281_10.0s_LP_20240907-025532.fit    0.43347       223      1416    757992  registered  0.260    71  
+        Light_NGC 281_10.0s_LP_20240907-025555.fit    0.42662       226      1365    952275  registered  0.275    71  
+        Light_NGC 281_10.0s_LP_20240907-025618.fit    0.43239       203      1397   1053711  registered  0.217    64  
+        Light_NGC 281_10.0s_LP_20240907-025729.fit    0.43757       241      1287    284466  registered  0.229    71  
+        Light_NGC 281_10.0s_LP_20240907-025741.fit    0.43922       263      1643    290148  registered  0.233    80  
+        Light_NGC 281_10.0s_LP_20240907-025752.fit    0.43874       208      1309    295272  registered  0.269    79  
+        Light_NGC 281_10.0s_LP_20240907-025813.fit    0.43225       219      1462    295392  registered  0.219    80  
+        Light_NGC 281_10.0s_LP_20240907-025824.fit    0.43327       249      1448    303981  registered  0.235    86  
+        Light_NGC 281_10.0s_LP_20240907-025835.fit    0.43609       222      1391    313863  registered  0.216    78  
+        Light_NGC 281_10.0s_LP_20240907-025846.fit    0.43591       199      1226    321720  registered  0.224    79  
+        Light_NGC 281_10.0s_LP_20240907-025858.fit    0.43639       194      1270    327504  registered  0.254    80  
+        Light_NGC 281_10.0s_LP_20240907-025918.fit    0.43734       177      1043    511497  registered  0.293    79  
+        Light_NGC 281_10.0s_LP_20240907-025941.fit    0.43431       171      1141    701427  registered  0.264    59  
+        Light_NGC 281_10.0s_LP_20240907-030114.fit    0.43729       140       987    686553  registered  0.307    83  
+        Light_NGC 281_10.0s_LP_20240907-030137.fit    0.43186       168       972    904059  registered  0.242    71  
+        Light_NGC 281_10.0s_LP_20240907-030200.fit    0.43191       216      1236   1029699  registered  0.189    73  
+        Light_NGC 281_10.0s_LP_20240907-030317.fit    0.43450       165      1280    516855  registered  0.223    75  
+        Light_NGC 281_10.0s_LP_20240907-030328.fit    0.43660       180      1305    514125  registered  0.211    77  
+        Light_NGC 281_10.0s_LP_20240907-030351.fit    0.43663       161      1151    504855  registered  0.232    82  
+        Light_NGC 281_10.0s_LP_20240907-030411.fit    0.43606       160      1193    576714  registered  0.235    80  
+        Light_NGC 281_10.0s_LP_20240907-030434.fit    0.43568       225      1288    720594  registered  0.245    79  
+        Light_NGC 281_10.0s_LP_20240907-030630.fit    0.43458       198      1071    480516  registered  0.208    81  
+        Light_NGC 281_10.0s_LP_20240907-030641.fit    0.43463       222      1293    487977  registered  0.190    72  
+        Light_NGC 281_10.0s_LP_20240907-030652.fit    0.43342       225      1466    494178  registered  0.208    80  
+        Light_NGC 281_10.0s_LP_20240907-030704.fit    0.43077       188      1392    501213  registered  0.214    84  
+        Light_NGC 281_10.0s_LP_20240907-030748.fit    0.43309       142       945    900720  registered  0.309    77  
+        Light_NGC 281_10.0s_LP_20240907-030943.fit    0.43382       144       871   1025220  registered  0.228    77  
+        Light_NGC 281_10.0s_LP_20240907-031006.fit    0.43323       134       854   1299732  registered  0.300    73  
+        Light_NGC 281_10.0s_LP_20240907-031139.fit    0.43339       189      1207    604893  registered  0.241    79  
+        Light_NGC 281_10.0s_LP_20240907-031151.fit    0.43019       185      1095    608430  registered  0.247    79  
+        Light_NGC 281_10.0s_LP_20240907-031202.fit    0.43481       197      1005    609000  registered  0.240    73  
+        Light_NGC 281_10.0s_LP_20240907-031342.fit    0.42844       198      1089    976905  registered  0.239    71  
+        Light_NGC 281_10.0s_LP_20240907-031404.fit    0.42954       206      1221   1199274  registered  0.268    59  
+        Light_NGC 281_10.0s_LP_20240907-031516.fit    0.43088       184      1044    656811  registered  0.235    82  
+        Light_NGC 281_10.0s_LP_20240907-031528.fit    0.43598       218      1202    661479  registered  0.225    80  
+        Light_NGC 281_10.0s_LP_20240907-031539.fit    0.43633       209      1170    666105  registered  0.226    82  
+        Light_NGC 281_10.0s_LP_20240907-031558.fit    0.43241       124       763    680031  registered  0.268    78  
+        Light_NGC 281_10.0s_LP_20240907-031609.fit    0.43721       144       849    685020  registered  0.300    71  
+        Light_NGC 281_10.0s_LP_20240907-031620.fit    0.43310       167       941    688419  registered  0.224    80  
+        Light_NGC 281_10.0s_LP_20240907-031631.fit    0.43472       209      1054    691581  registered  0.263    85  
+        Light_NGC 281_10.0s_LP_20240907-031642.fit    0.43559       190      1041    693972  registered  0.244    74  
+        Light_NGC 281_10.0s_LP_20240907-031703.fit    0.43879       191      1044    704487  registered  0.238    76  
+        Light_NGC 281_10.0s_LP_20240907-031714.fit    0.43447       192      1110    708246  registered  0.247    78  
+        Light_NGC 281_10.0s_LP_20240907-031726.fit    0.43500       199      1065    712665  registered  0.248    79  
+        Light_NGC 281_10.0s_LP_20240907-031737.fit    0.43399       160       971    716250  registered  0.184    74  
+        Light_NGC 281_10.0s_LP_20240907-031748.fit    0.43529       209      1115    720027  registered  0.229    76  
+        Light_NGC 281_10.0s_LP_20240907-031808.fit    0.43325       182      1039    756333  registered  0.217    84  
+        Light_NGC 281_10.0s_LP_20240907-031820.fit    0.43200       187      1098    758799  registered  0.207    82  
+        Light_NGC 281_10.0s_LP_20240907-031831.fit    0.43498       143       878    759645  registered  0.220    81  
+        Light_NGC 281_10.0s_LP_20240907-031842.fit    0.43425       176      1134    761502  registered  0.234    78  
+        Light_NGC 281_10.0s_LP_20240907-031853.fit    0.43470       192      1153    763536  registered  0.223    91  
+        Light_NGC 281_10.0s_LP_20240907-031913.fit    0.42934       170      1095    828111  registered  0.253    76  
+        Light_NGC 281_10.0s_LP_20240907-031934.fit    0.42836       136       993   1098618  registered  0.225    75  
+        Light_NGC 281_10.0s_LP_20240907-032050.fit    0.43893       142       961    766419  registered  0.236    81  
+        Light_NGC 281_10.0s_LP_20240907-032111.fit    0.43311       175      1015    788061  registered  0.242    85  
+        Light_NGC 281_10.0s_LP_20240907-032133.fit    0.42822       193      1261    930117  registered  0.238    75  
+        Light_NGC 281_10.0s_LP_20240907-032308.fit    0.43434       213       979    922335  registered  0.286    80  
+        Light_NGC 281_10.0s_LP_20240907-032330.fit    0.43859       142       911   1110423  registered  0.265    77  
+        Light_NGC 281_10.0s_LP_20240907-032548.fit    0.43656       205      1397    867516  registered  0.242    83  
+        Light_NGC 281_10.0s_LP_20240907-032600.fit    0.43720       152      1069    872754  registered  0.235    69  
+        Light_NGC 281_10.0s_LP_20240907-032632.fit    0.43326       146      1194    890739  registered  0.230    90  
+        Light_NGC 281_10.0s_LP_20240907-032758.fit    0.43333       150       896   1141578  registered  0.213    79  
+        Light_NGC 281_10.0s_LP_20240907-033108.fit    0.43100       197      1065    945654  registered  0.227    75  
+        Light_NGC 281_10.0s_LP_20240907-033138.fit    0.42964       186       972    984252  registered  0.239    68  
+        Light_NGC 281_10.0s_LP_20240907-033150.fit    0.42763       180      1054    984522  registered  0.210    78  
+        Light_NGC 281_10.0s_LP_20240907-033201.fit    0.42852       203       955    985050  registered  0.215    78  
+        Light_NGC 281_10.0s_LP_20240907-033212.fit    0.43425       219       886    986337  registered  0.183    70  
+        Light_NGC 281_10.0s_LP_20240907-033231.fit    0.42524       228      1031   1030452  registered  0.219    75  
+        Light_NGC 281_10.0s_LP_20240907-033253.fit    0.43453       154       781   1275660  registered  0.189    63  
+        Light_NGC 281_10.0s_LP_20240907-033424.fit    0.42925       210      1145    992325  registered  0.220    80  
+        Light_NGC 281_10.0s_LP_20240907-033435.fit    0.42735       206      1097    995682  registered  0.222    71  
+        Light_NGC 281_10.0s_LP_20240907-033509.fit    0.43373       167       935   1051863  registered  0.241    78  
+        Light_NGC 281_10.0s_LP_20240907-033705.fit    0.43420       119       738   1512630  registered  0.230    68  
+        Light_NGC 281_10.0s_LP_20240907-033839.fit    0.42989       162       923   1063743  registered  0.201    72  
+        Light_NGC 281_10.0s_LP_20240907-033901.fit    0.42927       174      1138   1065573  registered  0.234    76  
+        Light_NGC 281_10.0s_LP_20240907-033944.fit    0.43189       215      1006   1172127  registered  0.191    70  
+        Light_NGC 281_10.0s_LP_20240907-034114.fit    0.42846       192      1018   1085934  registered  0.238    75  
+        Light_NGC 281_10.0s_LP_20240907-035118.fit    0.42793       181       901   1216611  registered  0.242    79  
+        Light_NGC 281_10.0s_LP_20240907-035558.fit    0.42603       160       927   1259280  registered  0.228    69  
+        Light_NGC 281_10.0s_LP_20240907-040902.fit    0.42623       168       915   1505151  registered  0.286    67  
+        Light_NGC 281_10.0s_LP_20240907-041748.fit    0.42573       204      1059   1516638  registered  0.201    65  
+        Light_NGC 281_10.0s_LP_20240907-041811.fit    0.42217       207      1358   1659024  registered  0.232    62  
+        Light_NGC 281_10.0s_LP_20240907-041918.fit    0.42510       172       926   1753392  registered  0.221    57  
+        Light_NGC 281_10.0s_LP_20240907-042218.fit    0.42401       254      1369   1508376  registered  0.218    56  
+        Light_NGC 281_10.0s_LP_20240907-042229.fit    0.42325       180       997   1510599  registered  0.246    65  
+        Light_NGC 281_10.0s_LP_20240907-042251.fit    0.42191       174      1180   1514274  registered  0.232    63  
+        Light_NGC 281_10.0s_LP_20240907-042322.fit    0.42559       190      1106   1532028  registered  0.235    64  
+        Light_NGC 281_10.0s_LP_20240907-042345.fit    0.42321       189      1070   1591392  registered  0.237    71  
+        Light_NGC 281_10.0s_LP_20240907-042407.fit    0.42050       198       906   1702716  registered  0.226    59  
+        Light_NGC 281_10.0s_LP_20240907-042800.fit    0.42323       153       908   1687860  registered  0.207    61  
+        Light_NGC 281_10.0s_LP_20240907-042907.fit    0.43058       185      1093   1709643  registered  0.216    61  
+        Light_NGC 281_10.0s_LP_20240907-043741.fit    0.42285       148       892   1696548  registered  0.235    65  
+        Light_NGC 281_10.0s_LP_20240907-043959.fit    0.42515       161       717   1710657  registered  0.252    63  
+        Light_NGC 281_10.0s_LP_20240907-044219.fit    0.42158       124       687   1676400  registered  0.264    63  
+        Light_NGC 281_10.0s_LP_20240907-044230.fit    0.42113       172       875   1677327  registered  0.231    59  
+        Light_NGC 281_10.0s_LP_20240907-044242.fit    0.42228       162       870   1678368  registered  0.266    60  
+        Light_NGC 281_10.0s_LP_20240907-044302.fit    0.42044       160       906   1685526  registered  0.252    60  
+        Light_NGC 281_10.0s_LP_20240907-044313.fit    0.42425       140       801   1686156  registered  0.231    64  
+        Light_NGC 281_10.0s_LP_20240907-044324.fit    0.42697       172       910   1687125  registered  0.210    51  
+        Light_NGC 281_10.0s_LP_20240907-044335.fit    0.42061       174       904   1688322  registered  0.233    59  
+        Light_NGC 281_10.0s_LP_20240907-044346.fit    0.42168       133       820   1689393  registered  0.292    62  
+        Light_NGC 281_10.0s_LP_20240907-044718.fit    0.42461       190       945   1726641  registered  0.171    60  
+        Light_NGC 281_10.0s_LP_20240907-044729.fit    0.42486       154       823   1726755  registered  0.209    63  
+        Light_NGC 281_10.0s_LP_20240907-045441.fit    0.42620       128       629   1771725  registered  0.280    59  
+        Light_NGC 281_10.0s_LP_20240907-045622.fit    0.42654       148       718   1817976  registered  0.231    63  
+        Light_NGC 281_10.0s_LP_20240907-045800.fit    0.42756       162       790   1940241  registered  0.257    53  
+        Light_NGC 281_10.0s_LP_20240907-050013.fit    0.42259       145       794   1824285  registered  0.197    48  
+        Light_NGC 281_10.0s_LP_20240907-050036.fit    0.42476       148       799   1943055  registered  0.221    52  
+        Light_NGC 281_10.0s_LP_20240907-050149.fit    0.42216       135       813   1832406  registered  0.261    50  
+        Light_NGC 281_10.0s_LP_20240907-050211.fit    0.42604       163       779   1832355  registered  0.197    50  
+        Light_NGC 281_10.0s_LP_20240907-050222.fit    0.42390       139      1049   1834584  registered  0.235    61  
+        Light_NGC 281_10.0s_LP_20240907-050307.fit    0.42540       164       859   1877955  registered  0.177    50  
+        Light_NGC 281_10.0s_LP_20240907-050328.fit    0.42966       117       787   2013525  registered  0.258    51  
+        Light_NGC 281_10.0s_LP_20240907-050419.fit    0.45737       172      1031   1965195  registered  0.266    57  
+        Light_NGC 281_10.0s_LP_20240907-050743.fit    0.80228       604      2439   1904817  registered  0.223    31  
+   Noise at equal signal: the sky's noise divided by the signal (the 99th percentile minus the median of the master's 8x8-pixel medians), so it does not change when a master is scaled or offset: masters of the same frames normalized to different references compare by it.
+
+ASTROMETRIC SOLUTIONS (plate solving: off)
+
+DIAGNOSTICS AND WARNINGS
+  warning  [light_bin1_LP_10.0s] No matching master bias, dark or flat: these lights will be integrated without being calibrated.  {light.uncalibrated}
+  info  1015 frames: 1015 light, 0 bias, 0 dark, 0 flat; 1 calibration group, 1 integration group.  {session.summary}
+  warning  [light_bin1_LP_10.0s] Integrated without a flat (light_bin1_LP_10.0s has none): the master keeps the vignetting and the dust. run.missingFlat=refuse refuses such groups.  {run.no-flat}
+
+FILES THAT WERE THERE (output files of the same name)
+  (none)
+
+TIMINGS
+  plan                                                              0.01 s
+  calibration masters                                               0.00 s
+  pass 1                                                           68.42 s
+  registration: transforms solved (warped during the integration)      2.30 s
+  metrics table                                                     0.13 s
+  frame flags                                                       0.04 s
+  integration light_bin1_LP_10.0s                                 361.10 s
+  integration                                                     361.10 s
+  autocrop                                                          0.21 s
+  master statistics                                                 0.13 s
+  total                                                           432.98 s
+
+Raw log: /tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/DSPX/run_settings_only.log

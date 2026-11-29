@@ -1,0 +1,1276 @@
+{
+ "totals": {
+  "m51_full": {
+   "dspx": {
+    "N": 1041,
+    "units": "pre-drizzle, registered grid; eligible = N*P - no data - range",
+    "channels": [
+     {
+      "low": 206812,
+      "high": 472973,
+      "range_low": 22,
+      "range_high": 0,
+      "no_data": 82039878,
+      "eligible": 2076577700,
+      "low_pct": 0.009959270967804383,
+      "high_pct": 0.02277656164756079
+     },
+     {
+      "low": 208020,
+      "high": 665777,
+      "range_low": 0,
+      "range_high": 0,
+      "no_data": 82039878,
+      "eligible": 2076577722,
+      "low_pct": 0.010017443498317565,
+      "high_pct": 0.032061260840204664
+     },
+     {
+      "low": 216433,
+      "high": 508041,
+      "range_low": 24,
+      "range_high": 0,
+      "no_data": 82039878,
+      "eligible": 2076577698,
+      "low_pct": 0.010422581356259947,
+      "high_pct": 0.02446530175534997
+     }
+    ]
+   },
+   "wbpp": {
+    "N": 1041,
+    "n_registered_for_range": 1041,
+    "negative_outlier_low_samples": 0,
+    "rule": "v1.1 B outlier/range split",
+    "channels": [
+     {
+      "combined_low": 81406017,
+      "range_low": 81199759,
+      "high": 449025,
+      "eligible": 2077417841,
+      "high_pct": 0.021614573204197296,
+      "combined_low_pct_of_N_P": 3.771210658154552,
+      "outlier_low": 206258,
+      "outlier_low_pct": 0.009928575558045378
+     },
+     {
+      "combined_low": 81414847,
+      "range_low": 81199759,
+      "high": 631029,
+      "eligible": 2077417841,
+      "high_pct": 0.0303756417002871,
+      "combined_low_pct_of_N_P": 3.7716197162480283,
+      "outlier_low": 215088,
+      "outlier_low_pct": 0.010353622451632733
+     },
+     {
+      "combined_low": 81417851,
+      "range_low": 81199759,
+      "high": 483420,
+      "eligible": 2077417841,
+      "high_pct": 0.02327023434858428,
+      "combined_low_pct_of_N_P": 3.771758879386511,
+      "outlier_low": 218092,
+      "outlier_low_pct": 0.010498225041478307
+     }
+    ],
+    "units": "pre-drizzle, registered grid"
+   },
+   "siril": {
+    "N": 1041,
+    "denominator": "nominal N*P (post-drizzle grid)",
+    "channels": [
+     {
+      "low": 574510,
+      "high": 3318598,
+      "nominal": 2158617600,
+      "low_pct": 0.026614718605092444,
+      "high_pct": 0.15373718809667816
+     },
+     {
+      "low": 843603,
+      "high": 3049273,
+      "nominal": 2158617600,
+      "low_pct": 0.039080706096346104,
+      "high_pct": 0.14126045298620746
+     },
+     {
+      "low": 536257,
+      "high": 3354028,
+      "nominal": 2158617600,
+      "low_pct": 0.02484261223479323,
+      "high_pct": 0.15537851632452176
+     }
+    ],
+    "units": "post-drizzle grid"
+   }
+  },
+  "m51_H1": {
+   "dspx": {
+    "N": 521,
+    "units": "pre-drizzle, registered grid; eligible = N*P - no data - range",
+    "channels": [
+     {
+      "low": 113089,
+      "high": 321822,
+      "range_low": 10,
+      "range_high": 0,
+      "no_data": 44747975,
+      "eligible": 1035597615,
+      "low_pct": 0.010920168061607597,
+      "high_pct": 0.03107596959848155
+     },
+     {
+      "low": 123142,
+      "high": 458048,
+      "range_low": 0,
+      "range_high": 0,
+      "no_data": 44747975,
+      "eligible": 1035597625,
+      "low_pct": 0.011890911781494285,
+      "high_pct": 0.04423030614810458
+     },
+     {
+      "low": 121559,
+      "high": 342832,
+      "range_low": 14,
+      "range_high": 0,
+      "no_data": 44747975,
+      "eligible": 1035597611,
+      "low_pct": 0.011738053343191808,
+      "high_pct": 0.033104749987686095
+     }
+    ]
+   },
+   "wbpp": {
+    "N": 521,
+    "n_registered_for_range": 521,
+    "negative_outlier_low_samples": 0,
+    "rule": "v1.1 B outlier/range split",
+    "channels": [
+     {
+      "combined_low": 40583915,
+      "range_low": 40467714,
+      "high": 305674,
+      "eligible": 1039877886,
+      "high_pct": 0.02939518227239232,
+      "combined_low_pct_of_N_P": 3.7565678057095804,
+      "outlier_low": 116201,
+      "outlier_low_pct": 0.011174485154884811
+     },
+     {
+      "combined_low": 40590119,
+      "range_low": 40467714,
+      "high": 424985,
+      "eligible": 1039877886,
+      "high_pct": 0.040868741005229914,
+      "combined_low_pct_of_N_P": 3.7571420663906068,
+      "outlier_low": 122405,
+      "outlier_low_pct": 0.011771093668588698
+     },
+     {
+      "combined_low": 40590359,
+      "range_low": 40467714,
+      "high": 324696,
+      "eligible": 1039877886,
+      "high_pct": 0.03122443551992219,
+      "combined_low_pct_of_N_P": 3.757164281503993,
+      "outlier_low": 122645,
+      "outlier_low_pct": 0.011794173301613994
+     }
+    ],
+    "units": "pre-drizzle, registered grid"
+   },
+   "siril": {
+    "N": 521,
+    "denominator": "nominal N*P (post-drizzle grid)",
+    "channels": [
+     {
+      "low": 675310,
+      "high": 3202080,
+      "nominal": 1080345600,
+      "low_pct": 0.0625087009194095,
+      "high_pct": 0.29639404279519443
+     },
+     {
+      "low": 991929,
+      "high": 2891283,
+      "nominal": 1080345600,
+      "low_pct": 0.09181589669083672,
+      "high_pct": 0.2676257486493211
+     },
+     {
+      "low": 635641,
+      "high": 3238297,
+      "nominal": 1080345600,
+      "low_pct": 0.05883682036563115,
+      "high_pct": 0.29974639596810504
+     }
+    ],
+    "units": "post-drizzle grid"
+   }
+  },
+  "m51_H2": {
+   "dspx": {
+    "N": 520,
+    "units": "pre-drizzle, registered grid; eligible = N*P - no data - range",
+    "channels": [
+     {
+      "low": 168285,
+      "high": 392251,
+      "range_low": 17,
+      "range_high": 0,
+      "no_data": 40926668,
+      "eligible": 1037345315,
+      "low_pct": 0.01622265966468456,
+      "high_pct": 0.03781296298619713
+     },
+     {
+      "low": 168350,
+      "high": 517601,
+      "range_low": 0,
+      "range_high": 0,
+      "no_data": 40926668,
+      "eligible": 1037345332,
+      "low_pct": 0.016228925393188157,
+      "high_pct": 0.049896691490582616
+     },
+     {
+      "low": 180966,
+      "high": 420003,
+      "range_low": 8,
+      "range_high": 0,
+      "no_data": 40926668,
+      "eligible": 1037345324,
+      "low_pct": 0.017445106833103147,
+      "high_pct": 0.04048825307087421
+     }
+    ]
+   },
+   "wbpp": {
+    "N": 519,
+    "n_registered_for_range": 519,
+    "negative_outlier_low_samples": 0,
+    "rule": "v1.1 B outlier/range split",
+    "channels": [
+     {
+      "combined_low": 27010253,
+      "range_low": 26894338,
+      "high": 304813,
+      "eligible": 1049304062,
+      "high_pct": 0.029049063187558687,
+      "combined_low_pct_of_N_P": 2.509783790795452,
+      "outlier_low": 115915,
+      "outlier_low_pct": 0.011046845637770914
+     },
+     {
+      "combined_low": 27016933,
+      "range_low": 26894338,
+      "high": 428111,
+      "eligible": 1049304062,
+      "high_pct": 0.0407995180333153,
+      "combined_low_pct_of_N_P": 2.510404494189919,
+      "outlier_low": 122595,
+      "outlier_low_pct": 0.011683458059461891
+     },
+     {
+      "combined_low": 27015965,
+      "range_low": 26894338,
+      "high": 321477,
+      "eligible": 1049304062,
+      "high_pct": 0.030637163396399776,
+      "combined_low_pct_of_N_P": 2.5103145479495232,
+      "outlier_low": 121627,
+      "outlier_low_pct": 0.011591206439073139
+     }
+    ],
+    "units": "pre-drizzle, registered grid"
+   },
+   "siril": {
+    "N": 520,
+    "denominator": "nominal N*P (post-drizzle grid)",
+    "channels": [
+     {
+      "low": 677838,
+      "high": 3199868,
+      "nominal": 1078272000,
+      "low_pct": 0.06286335915242165,
+      "high_pct": 0.29675888829534663
+     },
+     {
+      "low": 993058,
+      "high": 2890398,
+      "nominal": 1078272000,
+      "low_pct": 0.09209717028727446,
+      "high_pct": 0.2680583377849003
+     },
+     {
+      "low": 636916,
+      "high": 3237665,
+      "nominal": 1078272000,
+      "low_pct": 0.05906821284425451,
+      "high_pct": 0.30026421904677114
+     }
+    ],
+    "units": "post-drizzle grid"
+   }
+  },
+  "ngc281_full": {
+   "dspx": {
+    "N": 1012,
+    "units": "pre-drizzle, registered grid; eligible = N*P - no data - range",
+    "channels": [
+     {
+      "low": 178005,
+      "high": 832850,
+      "range_low": 71,
+      "range_high": 0,
+      "no_data": 690840057,
+      "eligible": 1407643072,
+      "low_pct": 0.012645606229360961,
+      "high_pct": 0.0591662770603257
+     },
+     {
+      "low": 260948,
+      "high": 1231971,
+      "range_low": 1,
+      "range_high": 0,
+      "no_data": 690840057,
+      "eligible": 1407643142,
+      "low_pct": 0.018537937081783473,
+      "high_pct": 0.08752012234078003
+     },
+     {
+      "low": 206916,
+      "high": 881440,
+      "range_low": 22,
+      "range_high": 0,
+      "no_data": 690840057,
+      "eligible": 1407643121,
+      "low_pct": 0.014699464439040867,
+      "high_pct": 0.06261814424765694
+     }
+    ]
+   },
+   "wbpp": {
+    "N": 1008,
+    "n_registered_for_range": 1012,
+    "negative_outlier_low_samples": 2222205,
+    "rule": "FALLBACK v1.1 B: combined low only (outlier_low < 0 somewhere)",
+    "channels": [
+     {
+      "combined_low": 685344200,
+      "range_low": 687833074,
+      "high": 740646,
+      "eligible": 1402355726,
+      "high_pct": 0.052814416932041676,
+      "combined_low_pct_of_N_P": 32.788626558519496
+     },
+     {
+      "combined_low": 685361426,
+      "range_low": 687833074,
+      "high": 1035056,
+      "eligible": 1402355726,
+      "high_pct": 0.07380837691962332,
+      "combined_low_pct_of_N_P": 32.78945069459754
+     },
+     {
+      "combined_low": 685380718,
+      "range_low": 687833074,
+      "high": 813045,
+      "eligible": 1402355726,
+      "high_pct": 0.05797708704902454,
+      "combined_low_pct_of_N_P": 32.79037367342127
+     }
+    ],
+    "units": "pre-drizzle, registered grid"
+   },
+   "siril": {
+    "N": 1015,
+    "denominator": "nominal N*P (post-drizzle grid)",
+    "channels": [
+     {
+      "low": 222257,
+      "high": 2245479,
+      "nominal": 2104704000,
+      "low_pct": 0.010560012239250745,
+      "high_pct": 0.10668858898923554
+     },
+     {
+      "low": 325863,
+      "high": 2281630,
+      "nominal": 2104704000,
+      "low_pct": 0.015482604679802956,
+      "high_pct": 0.10840621769141884
+     },
+     {
+      "low": 230855,
+      "high": 2242437,
+      "nominal": 2104704000,
+      "low_pct": 0.01096852574043666,
+      "high_pct": 0.10654405560116767
+     }
+    ],
+    "units": "post-drizzle grid"
+   }
+  },
+  "ngc281_H1": {
+   "dspx": {
+    "N": 507,
+    "units": "pre-drizzle, registered grid; eligible = N*P - no data - range",
+    "channels": [
+     {
+      "low": 136495,
+      "high": 579650,
+      "range_low": 49,
+      "range_high": 0,
+      "no_data": 346508926,
+      "eligible": 704806225,
+      "low_pct": 0.019366315897678118,
+      "high_pct": 0.0822424631678019
+     },
+     {
+      "low": 198670,
+      "high": 840036,
+      "range_low": 0,
+      "range_high": 0,
+      "no_data": 346508926,
+      "eligible": 704806274,
+      "low_pct": 0.02818788755560936,
+      "high_pct": 0.11918679373163468
+     },
+     {
+      "low": 174250,
+      "high": 629865,
+      "range_low": 15,
+      "range_high": 0,
+      "no_data": 346508926,
+      "eligible": 704806259,
+      "low_pct": 0.02472310621180224,
+      "high_pct": 0.0893671121612443
+     }
+    ]
+   },
+   "wbpp": {
+    "N": 504,
+    "n_registered_for_range": 507,
+    "negative_outlier_low_samples": 2213007,
+    "rule": "FALLBACK v1.1 B: combined low only (outlier_low < 0 somewhere)",
+    "channels": [
+     {
+      "combined_low": 343235501,
+      "range_low": 345075070,
+      "high": 498824,
+      "eligible": 700019330,
+      "high_pct": 0.07125860367313,
+      "combined_low_pct_of_N_P": 32.84253565993656
+     },
+     {
+      "combined_low": 343258794,
+      "range_low": 345075070,
+      "high": 699871,
+      "eligible": 700019330,
+      "high_pct": 0.09997881058513056,
+      "combined_low_pct_of_N_P": 32.84476445381393
+     },
+     {
+      "combined_low": 343259609,
+      "range_low": 345075070,
+      "high": 543572,
+      "eligible": 700019330,
+      "high_pct": 0.07765099858028206,
+      "combined_low_pct_of_N_P": 32.84484243719993
+     }
+    ],
+    "units": "pre-drizzle, registered grid"
+   },
+   "siril": {
+    "N": 508,
+    "denominator": "nominal N*P (post-drizzle grid)",
+    "channels": [
+     {
+      "low": 321849,
+      "high": 2126903,
+      "nominal": 1053388800,
+      "low_pct": 0.030553675907699036,
+      "high_pct": 0.20191053863492758
+     },
+     {
+      "low": 452239,
+      "high": 2128150,
+      "nominal": 1053388800,
+      "low_pct": 0.042931821564839115,
+      "high_pct": 0.20202891847720425
+     },
+     {
+      "low": 328083,
+      "high": 2123428,
+      "nominal": 1053388800,
+      "low_pct": 0.031145480187372412,
+      "high_pct": 0.2015806509429377
+     }
+    ],
+    "units": "post-drizzle grid"
+   }
+  },
+  "ngc281_H2": {
+   "dspx": {
+    "N": 505,
+    "units": "pre-drizzle, registered grid; eligible = N*P - no data - range",
+    "channels": [
+     {
+      "low": 118983,
+      "high": 546765,
+      "range_low": 28,
+      "range_high": 0,
+      "no_data": 343438634,
+      "eligible": 703729338,
+      "low_pct": 0.01690749462544078,
+      "high_pct": 0.07769535394870805
+     },
+     {
+      "low": 214064,
+      "high": 848391,
+      "range_low": 0,
+      "range_high": 0,
+      "no_data": 343438634,
+      "eligible": 703729366,
+      "low_pct": 0.030418511766354225,
+      "high_pct": 0.12055642992735363
+     },
+     {
+      "low": 165944,
+      "high": 624972,
+      "range_low": 7,
+      "range_high": 0,
+      "no_data": 343438634,
+      "eligible": 703729359,
+      "low_pct": 0.023580656097083482,
+      "high_pct": 0.0888085727854364
+     }
+    ]
+   },
+   "wbpp": {
+    "N": 504,
+    "n_registered_for_range": 505,
+    "negative_outlier_low_samples": 2530072,
+    "rule": "FALLBACK v1.1 B: combined low only (outlier_low < 0 somewhere)",
+    "channels": [
+     {
+      "combined_low": 343531169,
+      "range_low": 344283694,
+      "high": 524740,
+      "eligible": 700810706,
+      "high_pct": 0.07487613923523594,
+      "combined_low_pct_of_N_P": 32.87082669278488
+     },
+     {
+      "combined_low": 343545566,
+      "range_low": 344283694,
+      "high": 710464,
+      "eligible": 700810706,
+      "high_pct": 0.1013774467081272,
+      "combined_low_pct_of_N_P": 32.87220427169067
+     },
+     {
+      "combined_low": 343552845,
+      "range_low": 344283694,
+      "high": 563838,
+      "eligible": 700810706,
+      "high_pct": 0.08045510651773634,
+      "combined_low_pct_of_N_P": 32.872900763797034
+     }
+    ],
+    "units": "pre-drizzle, registered grid"
+   },
+   "siril": {
+    "N": 507,
+    "denominator": "nominal N*P (post-drizzle grid)",
+    "channels": [
+     {
+      "low": 320169,
+      "high": 2118447,
+      "nominal": 1051315200,
+      "low_pct": 0.030454139728979472,
+      "high_pct": 0.20150445841551612
+     },
+     {
+      "low": 452901,
+      "high": 2124879,
+      "nominal": 1051315200,
+      "low_pct": 0.04307946846007744,
+      "high_pct": 0.20211626351450068
+     },
+     {
+      "low": 327586,
+      "high": 2113500,
+      "nominal": 1051315200,
+      "low_pct": 0.03115963699564127,
+      "high_pct": 0.201033904960187
+     }
+    ],
+    "units": "post-drizzle grid"
+   }
+  }
+ },
+ "dspx_per_frame": {
+  "m51": {
+   "n_frames": 1040,
+   "low_median": 398.5,
+   "high_median": 1070.0,
+   "low_p95": 907.0999999999999,
+   "high_p95": 3167.05,
+   "top5_by_total": [
+    {
+     "frame": "Light_M 51_10.0s_IRCUT_20250221-002717.fit",
+     "weight": 0.98025,
+     "low": 146212,
+     "high": 206539
+    },
+    {
+     "frame": "Light_M 51_10.0s_IRCUT_20250220-235233.fit",
+     "weight": 0.97268,
+     "low": 1871,
+     "high": 5757
+    },
+    {
+     "frame": "Light_M 51_10.0s_IRCUT_20250220-235932.fit",
+     "weight": 0.98262,
+     "low": 1630,
+     "high": 4815
+    },
+    {
+     "frame": "Light_M 51_10.0s_IRCUT_20250220-235454.fit",
+     "weight": 0.96667,
+     "low": 1389,
+     "high": 4400
+    },
+    {
+     "frame": "Light_M 51_10.0s_IRCUT_20250220-235537.fit",
+     "weight": 0.97044,
+     "low": 1325,
+     "high": 4313
+    }
+   ],
+   "spearman_weight_vs_total": -0.40705920657214995
+  },
+  "ngc281": {
+   "n_frames": 1014,
+   "low_median": 220.0,
+   "high_median": 1956.5,
+   "low_p95": 836.849999999999,
+   "high_p95": 4635.849999999997,
+   "top5_by_total": [
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-205725.fit",
+     "weight": 0.53523,
+     "low": 68120,
+     "high": 106829
+    },
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-210048.fit",
+     "weight": 0.51131,
+     "low": 54554,
+     "high": 93175
+    },
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-211132.fit",
+     "weight": 0.46686,
+     "low": 47974,
+     "high": 81195
+    },
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-211143.fit",
+     "weight": 0.54888,
+     "low": 37842,
+     "high": 77720
+    },
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-211247.fit",
+     "weight": 0.43375,
+     "low": 36871,
+     "high": 61119
+    }
+   ],
+   "spearman_weight_vs_total": -0.6429959999701896
+  }
+ },
+ "regional": {
+  "m51": {
+   "siril": {
+    "low_kind": "low",
+    "pixels": {
+     "star_core": 16422,
+     "star_annulus": 90606,
+     "subject": 38687,
+     "sky": 1560268,
+     "edge": 367616,
+     "outside_mask_coverage": 0
+    },
+    "regions": {
+     "star_core": [
+      {
+       "low_count": 3303.0,
+       "low_denominator": 17095302.0,
+       "low_pct": 0.01932109769104986,
+       "high_count": 32825.0,
+       "high_denominator": 17095302.0,
+       "high_pct": 0.19201181704774797
+      },
+      {
+       "low_count": 5947.0,
+       "low_denominator": 17095302.0,
+       "low_pct": 0.0347873351403795,
+       "high_count": 29656.0,
+       "high_denominator": 17095302.0,
+       "high_pct": 0.17347456043771559
+      },
+      {
+       "low_count": 3266.0,
+       "low_denominator": 17095302.0,
+       "low_pct": 0.019104663959724138,
+       "high_count": 34073.0,
+       "high_denominator": 17095302.0,
+       "high_pct": 0.19931206830976136
+      }
+     ],
+     "star_annulus": [
+      {
+       "low_count": 26705.0,
+       "low_denominator": 94320846.0,
+       "low_pct": 0.028312935191442196,
+       "high_count": 155063.0,
+       "high_denominator": 94320846.0,
+       "high_pct": 0.16439950082720844
+      },
+      {
+       "low_count": 39519.0,
+       "low_denominator": 94320846.0,
+       "low_pct": 0.04189847915486254,
+       "high_count": 142011.0,
+       "high_denominator": 94320846.0,
+       "high_pct": 0.15056162664189843
+      },
+      {
+       "low_count": 24536.0,
+       "low_denominator": 94320846.0,
+       "low_pct": 0.026013337496994037,
+       "high_count": 157001.0,
+       "high_denominator": 94320846.0,
+       "high_pct": 0.16645418977688134
+      }
+     ],
+     "subject": [
+      {
+       "low_count": 11354.0,
+       "low_denominator": 40273167.0,
+       "low_pct": 0.028192468697582188,
+       "high_count": 66072.0,
+       "high_denominator": 40273167.0,
+       "high_pct": 0.16405960822500004
+      },
+      {
+       "low_count": 16684.0,
+       "low_denominator": 40273167.0,
+       "low_pct": 0.04142708717196241,
+       "high_count": 60854.0,
+       "high_denominator": 40273167.0,
+       "high_pct": 0.1511030905515824
+      },
+      {
+       "low_count": 13501.0,
+       "low_denominator": 40273167.0,
+       "low_pct": 0.03352356173032034,
+       "high_count": 65134.0,
+       "high_denominator": 40273167.0,
+       "high_pct": 0.1617305140169384
+      }
+     ],
+     "sky": [
+      {
+       "low_count": 457771.0,
+       "low_denominator": 1624238988.0,
+       "low_pct": 0.028183721938830838,
+       "high_count": 2671890.0,
+       "high_denominator": 1624238988.0,
+       "high_pct": 0.16450103831641308
+      },
+      {
+       "low_count": 683174.0,
+       "low_denominator": 1624238988.0,
+       "low_pct": 0.042061174805391385,
+       "high_count": 2443140.0,
+       "high_denominator": 1624238988.0,
+       "high_pct": 0.15041751971539302
+      },
+      {
+       "low_count": 425121.0,
+       "low_denominator": 1624238988.0,
+       "low_pct": 0.02617354977566885,
+       "high_count": 2703336.0,
+       "high_denominator": 1624238988.0,
+       "high_pct": 0.16643708345708053
+      }
+     ],
+     "edge": [
+      {
+       "low_count": 75377.0,
+       "low_denominator": 382688256.0,
+       "low_pct": 0.019696711048274237,
+       "high_count": 392748.0,
+       "high_denominator": 382688256.0,
+       "high_pct": 0.10262870465510182
+      },
+      {
+       "low_count": 98279.0,
+       "low_denominator": 382688256.0,
+       "low_pct": 0.025681216619304878,
+       "high_count": 373612.0,
+       "high_denominator": 382688256.0,
+       "high_pct": 0.09762828990498208
+      },
+      {
+       "low_count": 69833.0,
+       "low_denominator": 382688256.0,
+       "low_pct": 0.01824801229332734,
+       "high_count": 394484.0,
+       "high_denominator": 382688256.0,
+       "high_pct": 0.10308233759857005
+      }
+     ]
+    }
+   },
+   "wbpp": {
+    "low_kind": "outlier_low",
+    "pixels": {
+     "star_core": 16415,
+     "star_annulus": 90538,
+     "subject": 38662,
+     "sky": 1559250,
+     "edge": 316462,
+     "outside_mask_coverage": 52273
+    },
+    "regions": {
+     "star_core": [
+      {
+       "low_count": 1264.0,
+       "low_denominator": 16975706.0,
+       "low_pct": 0.007445934796467375,
+       "high_count": 6043.0,
+       "high_denominator": 16975706.0,
+       "high_pct": 0.03559793036000977
+      },
+      {
+       "low_count": 1463.0,
+       "low_denominator": 16975706.0,
+       "low_pct": 0.008618198265215008,
+       "high_count": 8471.0,
+       "high_denominator": 16975706.0,
+       "high_pct": 0.04990072283297083
+      },
+      {
+       "low_count": 1348.0,
+       "low_denominator": 16975706.0,
+       "low_pct": 0.007940759577245271,
+       "high_count": 5782.0,
+       "high_denominator": 16975706.0,
+       "high_pct": 0.03406043907687845
+      }
+     ],
+     "star_annulus": [
+      {
+       "low_count": 8737.0,
+       "low_denominator": 93570420.0,
+       "low_pct": 0.009337352552227509,
+       "high_count": 19432.0,
+       "high_denominator": 93570420.0,
+       "high_pct": 0.0207672467431481
+      },
+      {
+       "low_count": 9091.0,
+       "low_denominator": 93570420.0,
+       "low_pct": 0.009715677240734839,
+       "high_count": 27865.0,
+       "high_denominator": 93570420.0,
+       "high_pct": 0.029779710297335418
+      },
+      {
+       "low_count": 9259.0,
+       "low_denominator": 93570420.0,
+       "low_pct": 0.00989522116070442,
+       "high_count": 21320.0,
+       "high_denominator": 93570420.0,
+       "high_pct": 0.02278497841518719
+      }
+     ],
+     "subject": [
+      {
+       "low_count": 2958.0,
+       "low_denominator": 40247142.0,
+       "low_pct": 0.007349590189534452,
+       "high_count": 8482.0,
+       "high_denominator": 40247142.0,
+       "high_pct": 0.021074788366339154
+      },
+      {
+       "low_count": 3397.0,
+       "low_denominator": 40247142.0,
+       "low_pct": 0.00844035087013135,
+       "high_count": 12104.0,
+       "high_denominator": 40247142.0,
+       "high_pct": 0.030074185143382354
+      },
+      {
+       "low_count": 4805.0,
+       "low_denominator": 40247142.0,
+       "low_pct": 0.011938735923161949,
+       "high_count": 9398.0,
+       "high_denominator": 40247142.0,
+       "high_pct": 0.023350726369589174
+      }
+     ],
+     "sky": [
+      {
+       "low_count": 161216.0,
+       "low_denominator": 1617717707.0,
+       "low_pct": 0.009965644766228673,
+       "high_count": 335521.0,
+       "high_denominator": 1617717707.0,
+       "high_pct": 0.020740392377988602
+      },
+      {
+       "low_count": 169295.0,
+       "low_denominator": 1617717707.0,
+       "low_pct": 0.010465052046314777,
+       "high_count": 472812.0,
+       "high_denominator": 1617717707.0,
+       "high_pct": 0.029227101734381894
+      },
+      {
+       "low_count": 166711.0,
+       "low_denominator": 1617717707.0,
+       "low_pct": 0.010305320840504345,
+       "high_count": 362254.0,
+       "high_denominator": 1617717707.0,
+       "high_pct": 0.02239290566163037
+      }
+     ],
+     "edge": [
+      {
+       "low_count": 28510.0,
+       "low_denominator": 265310413.0,
+       "low_pct": 0.010745903139504744,
+       "high_count": 68091.0,
+       "high_denominator": 265310413.0,
+       "high_pct": 0.02566465418000763
+      },
+      {
+       "low_count": 27663.0,
+       "low_denominator": 265310413.0,
+       "low_pct": 0.01042665445626516,
+       "high_count": 93696.0,
+       "high_denominator": 265310413.0,
+       "high_pct": 0.03531561348856669
+      },
+      {
+       "low_count": 31151.0,
+       "low_denominator": 265310413.0,
+       "low_pct": 0.011741340887362759,
+       "high_count": 72166.0,
+       "high_denominator": 265310413.0,
+       "high_pct": 0.027200590879182716
+      }
+     ]
+    }
+   }
+  },
+  "ngc281": {
+   "siril": {
+    "low_kind": "low",
+    "pixels": {
+     "star_core": 48074,
+     "star_annulus": 266780,
+     "subject": 81780,
+     "sky": 1309350,
+     "edge": 367615,
+     "outside_mask_coverage": 0
+    },
+    "regions": {
+     "star_core": [
+      {
+       "low_count": 4490.0,
+       "low_denominator": 48795110.0,
+       "low_pct": 0.009201741731907152,
+       "high_count": 70107.0,
+       "high_denominator": 48795110.0,
+       "high_pct": 0.14367628231599436
+      },
+      {
+       "low_count": 7121.0,
+       "low_denominator": 48795110.0,
+       "low_pct": 0.014593675472808649,
+       "high_count": 66887.0,
+       "high_denominator": 48795110.0,
+       "high_pct": 0.13707726040580706
+      },
+      {
+       "low_count": 4484.0,
+       "low_denominator": 48795110.0,
+       "low_pct": 0.00918944541778879,
+       "high_count": 72999.0,
+       "high_denominator": 48795110.0,
+       "high_pct": 0.1496031057210446
+      }
+     ],
+     "star_annulus": [
+      {
+       "low_count": 32914.0,
+       "low_denominator": 270781700.0,
+       "low_pct": 0.012155178876563668,
+       "high_count": 330991.0,
+       "high_denominator": 270781700.0,
+       "high_pct": 0.12223536524070866
+      },
+      {
+       "low_count": 48614.0,
+       "low_denominator": 270781700.0,
+       "low_pct": 0.01795320732531039,
+       "high_count": 334308.0,
+       "high_denominator": 270781700.0,
+       "high_pct": 0.12346033723844706
+      },
+      {
+       "low_count": 34537.0,
+       "low_denominator": 270781700.0,
+       "low_pct": 0.012754554683717547,
+       "high_count": 329299.0,
+       "high_denominator": 270781700.0,
+       "high_pct": 0.1216105076524743
+      }
+     ],
+     "subject": [
+      {
+       "low_count": 15502.0,
+       "low_denominator": 83006700.0,
+       "low_pct": 0.018675600885229748,
+       "high_count": 149048.0,
+       "high_denominator": 83006700.0,
+       "high_pct": 0.17956140889831784
+      },
+      {
+       "low_count": 20762.0,
+       "low_denominator": 83006700.0,
+       "low_pct": 0.02501243875494388,
+       "high_count": 144411.0,
+       "high_denominator": 83006700.0,
+       "high_pct": 0.17397511285233602
+      },
+      {
+       "low_count": 16136.0,
+       "low_denominator": 83006700.0,
+       "low_pct": 0.019439394651275137,
+       "high_count": 148642.0,
+       "high_denominator": 83006700.0,
+       "high_pct": 0.17907229175476197
+      }
+     ],
+     "sky": [
+      {
+       "low_count": 151187.0,
+       "low_denominator": 1328990250.0,
+       "low_pct": 0.011376080449047688,
+       "high_count": 1517125.0,
+       "high_denominator": 1328990250.0,
+       "high_pct": 0.11415621747413121
+      },
+      {
+       "low_count": 220929.0,
+       "low_denominator": 1328990250.0,
+       "low_pct": 0.016623823989679383,
+       "high_count": 1539867.0,
+       "high_denominator": 1328990250.0,
+       "high_pct": 0.11586744146542836
+      },
+      {
+       "low_count": 157707.0,
+       "low_denominator": 1328990250.0,
+       "low_pct": 0.011866678480146864,
+       "high_count": 1512428.0,
+       "high_denominator": 1328990250.0,
+       "high_pct": 0.11380279125448814
+      }
+     ],
+     "edge": [
+      {
+       "low_count": 18164.0,
+       "low_denominator": 373129225.0,
+       "low_pct": 0.004868018579890117,
+       "high_count": 178208.0,
+       "high_denominator": 373129225.0,
+       "high_pct": 0.04776039721895276
+      },
+      {
+       "low_count": 28437.0,
+       "low_denominator": 373129225.0,
+       "low_pct": 0.00762122023542916,
+       "high_count": 196157.0,
+       "high_denominator": 373129225.0,
+       "high_pct": 0.05257079501076336
+      },
+      {
+       "low_count": 17991.0,
+       "low_denominator": 373129225.0,
+       "low_pct": 0.004821653945761016,
+       "high_count": 179069.0,
+       "high_denominator": 373129225.0,
+       "high_pct": 0.04799114837493632
+      }
+     ]
+    }
+   },
+   "wbpp": {
+    "low_kind": "combined_low",
+    "pixels": {
+     "star_core": 37481,
+     "star_annulus": 207020,
+     "subject": 81845,
+     "sky": 959046,
+     "edge": 172956,
+     "outside_mask_coverage": 615252
+    },
+    "regions": {
+     "star_core": [
+      {
+       "low_count": 5232635.0,
+       "low_denominator": 37780848.0,
+       "low_pct": 13.849967052089461,
+       "high_count": 18784.0,
+       "high_denominator": 32550110.0,
+       "high_pct": 0.05770794630187118
+      },
+      {
+       "low_count": 5232958.0,
+       "low_denominator": 37780848.0,
+       "low_pct": 13.850821982608755,
+       "high_count": 26105.0,
+       "high_denominator": 32550110.0,
+       "high_pct": 0.08019942175310621
+      },
+      {
+       "low_count": 5233340.0,
+       "low_denominator": 37780848.0,
+       "low_pct": 13.851833076907115,
+       "high_count": 20355.0,
+       "high_denominator": 32550110.0,
+       "high_pct": 0.06253435088237796
+      }
+     ],
+     "star_annulus": [
+      {
+       "low_count": 29526301.0,
+       "low_denominator": 208676160.0,
+       "low_pct": 14.149340777595294,
+       "high_count": 88681.0,
+       "high_denominator": 179162444.0,
+       "high_pct": 0.04949753866943231
+      },
+      {
+       "low_count": 29529055.0,
+       "low_denominator": 208676160.0,
+       "low_pct": 14.150660525859783,
+       "high_count": 124030.0,
+       "high_denominator": 179162444.0,
+       "high_pct": 0.06922767809530439
+      },
+      {
+       "low_count": 29531703.0,
+       "low_denominator": 208676160.0,
+       "low_pct": 14.15192947771322,
+       "high_count": 98765.0,
+       "high_denominator": 179162444.0,
+       "high_pct": 0.05512595039170151
+      }
+     ],
+     "subject": [
+      {
+       "low_count": 6275.0,
+       "low_denominator": 82499760.0,
+       "low_pct": 0.007606082732846738,
+       "high_count": 35105.0,
+       "high_denominator": 82499760.0,
+       "high_pct": 0.042551638938101155
+      },
+      {
+       "low_count": 7798.0,
+       "low_denominator": 82499760.0,
+       "low_pct": 0.009452148709281094,
+       "high_count": 50081.0,
+       "high_denominator": 82499760.0,
+       "high_pct": 0.060704419018915934
+      },
+      {
+       "low_count": 8903.0,
+       "low_denominator": 82499760.0,
+       "low_pct": 0.0107915465451051,
+       "high_count": 40257.0,
+       "high_denominator": 82499760.0,
+       "high_pct": 0.04879650558983444
+      }
+     ],
+     "sky": [
+      {
+       "low_count": 155949784.0,
+       "low_denominator": 966718368.0,
+       "low_pct": 16.131873476515963,
+       "high_count": 409364.0,
+       "high_denominator": 810812048.0,
+       "high_pct": 0.05048814962848209
+      },
+      {
+       "low_count": 155959970.0,
+       "low_denominator": 966718368.0,
+       "low_pct": 16.132927144299384,
+       "high_count": 574898.0,
+       "high_denominator": 810812048.0,
+       "high_pct": 0.07090397847664938
+      },
+      {
+       "low_count": 155972662.0,
+       "low_denominator": 966718368.0,
+       "low_pct": 16.13424003959755,
+       "high_count": 453535.0,
+       "high_denominator": 810812048.0,
+       "high_pct": 0.05593589798261113
+      }
+     ],
+     "edge": [
+      {
+       "low_count": 79855956.0,
+       "low_denominator": 174339648.0,
+       "low_pct": 45.80481658423447,
+       "high_count": 55979.0,
+       "high_denominator": 94245976.0,
+       "high_pct": 0.05939670039599357
+      },
+      {
+       "low_count": 79858678.0,
+       "low_denominator": 174339648.0,
+       "low_pct": 45.80637790435369,
+       "high_count": 79760.0,
+       "high_denominator": 94245976.0,
+       "high_pct": 0.08462960795270452
+      },
+      {
+       "low_count": 79859624.0,
+       "low_denominator": 174339648.0,
+       "low_pct": 45.80692052332238,
+       "high_count": 63747.0,
+       "high_denominator": 94245976.0,
+       "high_pct": 0.06763896211335325
+      }
+     ]
+    }
+   }
+  }
+ }
+}

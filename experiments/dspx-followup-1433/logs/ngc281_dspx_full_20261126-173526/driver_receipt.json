@@ -1,0 +1,22 @@
+{
+ "driver_sha256": "23cb9b8323dc328115721872314a41f3a3f9963c41f4f0efb0725acfb35ea3be",
+ "app_sha256": "95303a9fb753b41b69c02708fc26edc30902a2ca30f44989569e9d796542bdce",
+ "template_sha256": "35c725a7a051dca42043ac142a0727ff2f71c595d31cb9abbc18d2df30001661",
+ "input_dir": "/tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights",
+ "frames_in": 1015,
+ "settings_session_sha256": "6342edfbdeb3529e2f41a7332e6580d380a1177f7b5e636aa8cbfebff98b3486",
+ "started_epoch": 1795740128.8130138,
+ "driver_wall_seconds": 442.1,
+ "dspx_pid": 1622530,
+ "report": "/tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/DSPX/run-report_settings_only.txt",
+ "report_sha256": "ee9a417e1721278d5167332774cd494add94360b61b0ed5c351c761efeb48435",
+ "frames_integrated": 1012,
+ "master": "/tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/DSPX/masterLight_LP_10s_bin1_1012frames.xisf",
+ "master_sha256": "5ac8a272fa929f3355011cd024984adf66938b692e7a3084be53d6b8980caedc",
+ "master_drizzle1x": "/tmp/dspx_followup/ngc281_dspx_full_20261126-173526/lights/DSPX/masterLight_LP_10s_bin1_1012frames_drizzle1x.xisf",
+ "master_drizzle1x_sha256": "44029a10f97aad8e060075b21416d35bd4096ed1324b3881676251ca663e6b16",
+ "rejected_low_high_per_channel": "178005/832850 260948/1231971 206916/881440",
+ "no_data_per_channel": "690840057 690840057 690840057",
+ "processing_time": "7m 13s (idle time: 0s)",
+ "status": "FAIL: integrated 1012 != staged 1015"
+}

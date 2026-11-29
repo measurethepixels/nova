@@ -1,0 +1,66 @@
+{
+ "round": "followup1433_ngc281_full",
+ "ref": "siril",
+ "engines": {
+  "dspx": {
+   "output": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/ngc281/ngc281_dspx_full_20261126-173526/DSPX/masterLight_LP_10s_bin1_1012frames_drizzle1x.xisf",
+   "output_sha256": "44029a10f97aad8e060075b21416d35bd4096ed1324b3881676251ca663e6b16",
+   "status": "ok",
+   "subs_integrated": 1012,
+   "receipt": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/ngc281/ngc281_dspx_full_20261126-173526/driver_reverify_v15.json",
+   "ledger": {
+    "staged": 1015,
+    "integrated": 1012,
+    "left_out": [
+     {
+      "frame": "Light_NGC 281_10.0s_LP_20240906-205413.fit",
+      "stage": "integration",
+      "reason": "PSF signal weight below 0.050000001 of the best frame's"
+     },
+     {
+      "frame": "Light_NGC 281_10.0s_LP_20240906-210036.fit",
+      "stage": "integration",
+      "reason": "PSF signal weight below 0.050000001 of the best frame's"
+     },
+     {
+      "frame": "Light_NGC 281_10.0s_LP_20240906-211112.fit",
+      "stage": "integration",
+      "reason": "PSF signal weight below 0.050000001 of the best frame's"
+     }
+    ],
+    "source": "driver_reverify_v15.json"
+   }
+  },
+  "wbpp": {
+   "output": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/ngc281/ngc281_wbpp_full_20261126-213146/masterLight_BIN-1_1080x1920_EXPOSURE-10.00s_FILTER-LP_RGB_drizzle_1x.xisf",
+   "output_sha256": "9e03e89ca09f3c7f49dd646a664850a881c3704cbeb12377733716cca51c5377",
+   "status": "ok",
+   "subs_integrated": 1008,
+   "receipt": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/ngc281/ngc281_wbpp_full_20261126-213146/receipt.json",
+   "ledger": {
+    "staged": 1015,
+    "registered": 1012,
+    "registration_not_matched": 3,
+    "registration_reason": "StarAlignment RANSAC: unable to find a valid set of star pair matches (WBPP log)",
+    "integrated": 1008,
+    "weight_exclusions": [
+     "Excluded 4 image(s) with normalized weights smaller than 0.050000 - 1008 images available for integration."
+    ],
+    "drizzle_integrated": 1008
+   }
+  },
+  "siril": {
+   "output": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/ngc281/ngc281_siril_full_20261127-005709/master_siril_drz1_gesdt.fit",
+   "output_sha256": "33417388660ba6ad1f552eafc6a5b4b4dc7d8952890356a23902138b5cd94951",
+   "status": "ok",
+   "subs_integrated": 1015,
+   "receipt": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/ngc281/ngc281_siril_full_20261127-005709/receipt.json",
+   "ledger": {
+    "staged": 1015,
+    "registered": 1015,
+    "registration_failed": 0,
+    "integrated": 1015
+   }
+  }
+ }
+}

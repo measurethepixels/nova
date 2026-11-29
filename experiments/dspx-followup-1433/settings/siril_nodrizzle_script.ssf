@@ -1,0 +1,7 @@
+requires 1.4.0
+set32bits
+cd /tmp/claude-1000/-home-PROJECT/2c4d0c76-02ae-44d9-839c-630fbc38e04e/scratchpad/dspx1433/smoke_siril_nodrz/lights
+convert light -debayer -out=/tmp/claude-1000/-home-PROJECT/2c4d0c76-02ae-44d9-839c-630fbc38e04e/scratchpad/dspx1433/smoke_siril_nodrz/siril/work
+cd /tmp/claude-1000/-home-PROJECT/2c4d0c76-02ae-44d9-839c-630fbc38e04e/scratchpad/dspx1433/smoke_siril_nodrz/siril/work
+register light
+stack r_light rej g 0.3 0.05 -rejmaps -norm=addscale -output_norm -32b -out=/tmp/claude-1000/-home-PROJECT/2c4d0c76-02ae-44d9-839c-630fbc38e04e/scratchpad/dspx1433/smoke_siril_nodrz/siril/master_siril_nodrz_gesdt

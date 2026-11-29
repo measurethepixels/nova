@@ -1,0 +1,209 @@
+{
+ "run": "ngc281_dspx_H1_20261126-175106",
+ "target": "ngc281",
+ "engine": "dspx",
+ "part": "H1",
+ "runner_sha256": "2bb17d78f040ec6872a8ca0cc02f0e4977e784d2994cdeeaf24af328551e3260",
+ "list": "/tmp/claude-1000/-home-PROJECT/2c4d0c76-02ae-44d9-839c-630fbc38e04e/scratchpad/wt1433/docs/analysis/dspx-exp/halves_lists/ngc281_H1.txt",
+ "list_sha256": "fcdc2933303f656e870c07e7cbc8d5650f5dbde75e0ab2d60fdd202fbbbfe06b",
+ "idle_attempts": [
+  {
+   "queue_count": 0,
+   "stack_running": [],
+   "autoprocess_jobs": [
+    {
+     "target": "M 35",
+     "phase": "crop",
+     "started_at": 1795727044.8435562,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack"
+    },
+    {
+     "target": "M 36",
+     "phase": "crop",
+     "started_at": 1795727402.0575264,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack"
+    },
+    {
+     "target": "M 37",
+     "phase": "crop",
+     "started_at": 1795727730.0733957,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack"
+    },
+    {
+     "target": "NGC 281",
+     "phase": "crop",
+     "started_at": 1795728053.7891128,
+     "workflow": "seestar_nebula",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack"
+    }
+   ],
+   "autoprocess_parked_at_crop": [
+    "M 35",
+    "M 36",
+    "M 37",
+    "NGC 281"
+   ],
+   "engine_procs": [],
+   "last_scan_start": "2026-11-26T17:03:56-07:00",
+   "last_scan_end": "2026-11-26T17:05:42-07:00",
+   "next_scan_due": "2026-11-26T18:03:55-07:00",
+   "vmstat_idle_mean": 92.2,
+   "vmstat_wa_mean": 0.17,
+   "d_state_nonkernel": [],
+   "loadavg": [
+    "1.36",
+    "3.08",
+    "2.86"
+   ],
+   "ok": true,
+   "problems": [],
+   "at": "2026-11-26T17:52:17.342790-07:00"
+  }
+ ],
+ "verify_pins": "ok",
+ "frames_listed": 508,
+ "staging_seconds": 4.7,
+ "staged_rehash": "ok",
+ "unit": "dspxfu-ngc281-dspx-h1-20261126-175106",
+ "engine_cmd": [
+  "/home/USER/seestar-venv-312/bin/python3",
+  "/tmp/claude-1000/-home-PROJECT/2c4d0c76-02ae-44d9-839c-630fbc38e04e/scratchpad/wt1433/docs/analysis/dspx-exp/followup_1433/dspx_followup_driver.py",
+  "--in",
+  "/tmp/dspx_followup/ngc281_dspx_H1_20261126-175106/lights",
+  "--template",
+  "/tmp/claude-1000/-home-PROJECT/2c4d0c76-02ae-44d9-839c-630fbc38e04e/scratchpad/wt1433/docs/analysis/dspx-exp/followup_1433/session_template.dspxpre",
+  "--receipt",
+  "/tmp/dspx_followup/ngc281_dspx_H1_20261126-175106/driver_receipt.json",
+  "--timeout",
+  "43200"
+ ],
+ "started": "2026-11-26T17:52:17.342911-07:00",
+ "cgroup": "/system.slice/dspxfu-ngc281-dspx-h1-20261126-175106.service",
+ "ended": "2026-11-26T17:57:47.511688-07:00",
+ "autoprocess_jobs_end": [
+  [
+   "M 35",
+   "crop"
+  ],
+  [
+   "M 36",
+   "crop"
+  ],
+  [
+   "M 37",
+   "crop"
+  ],
+  [
+   "NGC 281",
+   "crop"
+  ]
+ ],
+ "wall_seconds": 330.2,
+ "autoprocess_phase_transitions": [
+  [
+   "2026-11-26T17:52:17.389114-07:00",
+   [
+    [
+     "M 35",
+     "crop"
+    ],
+    [
+     "M 36",
+     "crop"
+    ],
+    [
+     "M 37",
+     "crop"
+    ],
+    [
+     "NGC 281",
+     "crop"
+    ]
+   ]
+  ]
+ ],
+ "service_activity_in_window": {
+  "capture": "ok",
+  "journalctl_rc": 0,
+  "total_journal_lines": 11,
+  "matching_lines": 0,
+  "activity": "none",
+  "artifact": "service_log_window.txt",
+  "artifact_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "unit_props": {
+  "Result": "success",
+  "ExecMainStatus": "0",
+  "MemoryPeak": "13569064960",
+  "CPUUsageNSec": "733997158000"
+ },
+ "cpu_seconds": 734.0,
+ "memory_peak_bytes_cgroup_incl_page_cache": "13569064960",
+ "cgroup_proc_samples": {
+  "python3": 11,
+  "DSPX": 11
+ },
+ "cgroup_scope_note": "Engine and all children ran in the unit (cgroup.procs sampled every 30 s). The Xvfb display server is shared and outside the unit.",
+ "scan_overlaps": [],
+ "wall_time_label": "scan-free",
+ "loadavg_end": [
+  "3.74",
+  "3.64",
+  "3.13"
+ ],
+ "driver": {
+  "driver_sha256": "23ef17af54c3e0b9ec3ca6332a49d7c429bf52b96b6840b2631ec9a741dcd5a4",
+  "app_sha256": "95303a9fb753b41b69c02708fc26edc30902a2ca30f44989569e9d796542bdce",
+  "template_sha256": "35c725a7a051dca42043ac142a0727ff2f71c595d31cb9abbc18d2df30001661",
+  "input_dir": "/tmp/dspx_followup/ngc281_dspx_H1_20261126-175106/lights",
+  "frames_in": 508,
+  "settings_session_sha256": "a190e2a7f0b3f06418db5e5184291a1b2b135bb43b6622653983ea97cc2f80a0",
+  "started_epoch": 1795740829.4870472,
+  "driver_wall_seconds": 212.1,
+  "dspx_pid": 1628064,
+  "left_out": [
+   {
+    "frame": "Light_NGC 281_10.0s_LP_20240906-211112.fit",
+    "stage": "integration",
+    "reason": "PSF signal weight below 0.050000001 of the best frame's"
+   }
+  ],
+  "report": "/tmp/dspx_followup/ngc281_dspx_H1_20261126-175106/lights/DSPX/run-report_settings_only.txt",
+  "report_sha256": "936241f8540fca972ea47aeb3434978c19f16e179561c7d48f8f4c67458f6f0c",
+  "frames_integrated": 507,
+  "master": "/tmp/dspx_followup/ngc281_dspx_H1_20261126-175106/lights/DSPX/masterLight_LP_10s_bin1_507frames.xisf",
+  "master_sha256": "c2ff5b18f6d0d509bdaf8a64c1ca18426455a877eb28e825c020113c39be9316",
+  "master_drizzle1x": "/tmp/dspx_followup/ngc281_dspx_H1_20261126-175106/lights/DSPX/masterLight_LP_10s_bin1_507frames_drizzle1x.xisf",
+  "master_drizzle1x_sha256": "2044a3136233123242c4c5b2949a078f5b0872a453d4d62ba7e28fbe21ae243e",
+  "rejected_low_high_per_channel": "136495/579650 198670/840036 174250/629865",
+  "no_data_per_channel": "346508926 346508926 346508926",
+  "processing_time": "3m 29s (idle time: 0s)",
+  "status": "ok"
+ },
+ "frames_integrated": 507,
+ "status": "ok",
+ "finished": "2026-11-26T17:57:48.591815-07:00"
+}

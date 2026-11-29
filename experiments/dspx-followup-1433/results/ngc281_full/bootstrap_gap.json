@@ -1,0 +1,28 @@
+{
+ "set": "followup1433_ngc281_full",
+ "ref": "siril",
+ "blocks": 354,
+ "sky_px": 1057879,
+ "block_px": 64,
+ "n_boot": 2000,
+ "seed": 1433,
+ "guard": "rebuilt 2-4px sigma == scores.json",
+ "arms": {
+  "dspx": {
+   "gap_point_pct": 8.098,
+   "boot_pct_2.5_50_97.5": [
+    7.654,
+    8.096,
+    8.511
+   ]
+  },
+  "wbpp": {
+   "gap_point_pct": 7.4,
+   "boot_pct_2.5_50_97.5": [
+    6.836,
+    7.397,
+    7.938
+   ]
+  }
+ }
+}

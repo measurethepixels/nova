@@ -1,0 +1,48 @@
+{
+ "round": "followup1433_m51_H2",
+ "ref": "siril",
+ "engines": {
+  "dspx": {
+   "output": "/tmp/dspx_followup/m51_dspx_H2_20261126-172842/lights/DSPX/masterLight_IRCUT_10s_bin1_520frames_drizzle1x.xisf",
+   "output_sha256": "917fa38cef0a7ee3c57036a9662c863de38bef3ab605c52c07c7d2240d8849c1",
+   "status": "ok",
+   "subs_integrated": 520,
+   "receipt": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/m51/m51_dspx_H2_20261126-172842/driver_receipt.json",
+   "ledger": {
+    "staged": 520,
+    "integrated": 520,
+    "left_out": [],
+    "source": "driver_receipt.json"
+   }
+  },
+  "wbpp": {
+   "output": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/m51/m51_wbpp_H2_20261126-205939/masterLight_BIN-1_1080x1920_EXPOSURE-10.00s_FILTER-IRCUT_RGB_drizzle_1x.xisf",
+   "output_sha256": "00db06473e72e6772523fe568cc7aef6633d286532fa162f35fc20e1fe094209",
+   "status": "ok",
+   "subs_integrated": 519,
+   "receipt": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/m51/m51_wbpp_H2_20261126-205939/receipt.json",
+   "ledger": {
+    "staged": 520,
+    "registered": 519,
+    "registration_not_matched": 1,
+    "registration_reason": "StarAlignment RANSAC: unable to find a valid set of star pair matches (WBPP log)",
+    "integrated": 519,
+    "weight_exclusions": [],
+    "drizzle_integrated": 519
+   }
+  },
+  "siril": {
+   "output": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/m51/m51_siril_H2_20261127-004455/master_siril_drz1_gesdt.fit",
+   "output_sha256": "6097247b760ca810cf33a2e76d3280d913474f23176a192a47d375b74b8a483b",
+   "status": "ok",
+   "subs_integrated": 520,
+   "receipt": "/mnt/nas_data/SeeStar/_analysis/dspx-exp-20261120/followup_1433/cohort/m51/m51_siril_H2_20261127-004455/receipt.json",
+   "ledger": {
+    "staged": 520,
+    "registered": 520,
+    "registration_failed": 0,
+    "integrated": 520
+   }
+  }
+ }
+}
