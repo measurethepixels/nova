@@ -1,0 +1,56 @@
+{
+ "deps_ok": true,
+ "score_py_sha256": "ca84c04900dce9fcc0538eb64ffae73a9e3ab6aa03babbaf28da78f63a36bdec",
+ "settings_json_sha256": "2338fb6d9c5651a3ec0b864a5f520b355ad79ef3f5dd7f156b6595fa14034614",
+ "arms_sha256": "ca17394d4cb8bbb2300dd69b0993c0e6cf9d7d5d61f4a51cbc8be71e0c0282ba",
+ "deps_pre": {
+  "checkout_commit": "f9313e060272bbfc5b1c26cdcb2cd41f9f22c9db",
+  "nas_server": {
+   "__init__": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "config": "284550719906556c346506f7e22ff0fe4f30a3a8e64d6acb7dda3ff9a29f97b3",
+   "image_analysis_runner": "e8a5dbdaa5cc0ee78ff8ea68d24d45c886dc8eeff2fcf654126a49854b2a8ad1",
+   "image_analyzer": "cdbbbe595799bc71d7d42dcc3f6cdeb6ad4266cc0d00bfd1a32808f64f51a168",
+   "image_analyzer_worker": "5a6cdecf00e7296e85a81f27e19eeb4b4cd5220961206c6806ebdb645cf2fe98",
+   "seti_astro": "07990fbd52aefa95a69679fa6ffc0722bcf12de6e07d6c3fb5ad7d1db0c72b98",
+   "stack_config": "00887a88f7bbc104fab8ffc880f6d3df13872f8fe030bf3bcc7c2c7e23b46832"
+  },
+  "astap_cli": "2d707916305b8d10c04c7b5ad2b6c9b40e0367666b39a66c0dcf4f050727b547",
+  "libs": {
+   "numpy": "2.4.4",
+   "scipy": "1.17.1",
+   "astropy": "7.2.0",
+   "reproject": "0.19.0",
+   "xisf": "0.9.6",
+   "sep": "1.4.1"
+  },
+  "python": "3.12.3"
+ },
+ "deps_post": {
+  "checkout_commit": "f9313e060272bbfc5b1c26cdcb2cd41f9f22c9db",
+  "nas_server": {
+   "__init__": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "config": "284550719906556c346506f7e22ff0fe4f30a3a8e64d6acb7dda3ff9a29f97b3",
+   "image_analysis_runner": "e8a5dbdaa5cc0ee78ff8ea68d24d45c886dc8eeff2fcf654126a49854b2a8ad1",
+   "image_analyzer": "cdbbbe595799bc71d7d42dcc3f6cdeb6ad4266cc0d00bfd1a32808f64f51a168",
+   "image_analyzer_worker": "5a6cdecf00e7296e85a81f27e19eeb4b4cd5220961206c6806ebdb645cf2fe98",
+   "seti_astro": "07990fbd52aefa95a69679fa6ffc0722bcf12de6e07d6c3fb5ad7d1db0c72b98",
+   "stack_config": "00887a88f7bbc104fab8ffc880f6d3df13872f8fe030bf3bcc7c2c7e23b46832"
+  },
+  "astap_cli": "2d707916305b8d10c04c7b5ad2b6c9b40e0367666b39a66c0dcf4f050727b547",
+  "libs": {
+   "numpy": "2.4.4",
+   "scipy": "1.17.1",
+   "astropy": "7.2.0",
+   "reproject": "0.19.0",
+   "xisf": "0.9.6",
+   "sep": "1.4.1"
+  },
+  "python": "3.12.3"
+ },
+ "post_run_problems": [],
+ "post_run_arm_hashes": {
+  "dspx": "0494a68c87e28989de58ac943c02a9d6f494ab39139e8310461f3236cc83c5ec",
+  "siril": "47a7d96de7b2daff88abaa2e031bb186fa58e8fb664e7e5bcd51f2996ba2adab",
+  "wbpp": "439d777a261d21f516d0e70177b18158544900d580ee6b163eabb97958ed12d4"
+ }
+}

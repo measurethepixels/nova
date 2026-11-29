@@ -1,0 +1,34 @@
+{
+ "driver_sha256": "23ef17af54c3e0b9ec3ca6332a49d7c429bf52b96b6840b2631ec9a741dcd5a4",
+ "app_sha256": "95303a9fb753b41b69c02708fc26edc30902a2ca30f44989569e9d796542bdce",
+ "template_sha256": "35c725a7a051dca42043ac142a0727ff2f71c595d31cb9abbc18d2df30001661",
+ "input_dir": "/tmp/dspx_followup/ngc281_dspx_H2_20261126-175748/lights",
+ "frames_in": 507,
+ "settings_session_sha256": "5a37b63a08315db094a656e1de2ea75473ce4d9440a835d29796f523ef287364",
+ "started_epoch": 1795741773.6349707,
+ "driver_wall_seconds": 212.1,
+ "dspx_pid": 1635812,
+ "left_out": [
+  {
+   "frame": "Light_NGC 281_10.0s_LP_20240906-205413.fit",
+   "stage": "integration",
+   "reason": "PSF signal weight below 0.050000001 of the best frame's"
+  },
+  {
+   "frame": "Light_NGC 281_10.0s_LP_20240906-210036.fit",
+   "stage": "integration",
+   "reason": "PSF signal weight below 0.050000001 of the best frame's"
+  }
+ ],
+ "report": "/tmp/dspx_followup/ngc281_dspx_H2_20261126-175748/lights/DSPX/run-report_settings_only.txt",
+ "report_sha256": "b3e6fcb75fb9c41ec7a2f2d7bde763a6429ee3463ee401ed20cd78ed12969515",
+ "frames_integrated": 505,
+ "master": "/tmp/dspx_followup/ngc281_dspx_H2_20261126-175748/lights/DSPX/masterLight_LP_10s_bin1_505frames.xisf",
+ "master_sha256": "4280d88e6dad536aa6d7f474d1fd3d1ff6de337403b560c95c8c3e33a12796d2",
+ "master_drizzle1x": "/tmp/dspx_followup/ngc281_dspx_H2_20261126-175748/lights/DSPX/masterLight_LP_10s_bin1_505frames_drizzle1x.xisf",
+ "master_drizzle1x_sha256": "0494a68c87e28989de58ac943c02a9d6f494ab39139e8310461f3236cc83c5ec",
+ "rejected_low_high_per_channel": "118983/546765 214064/848391 165944/624972",
+ "no_data_per_channel": "343438634 343438634 343438634",
+ "processing_time": "3m 27s (idle time: 0s)",
+ "status": "ok"
+}

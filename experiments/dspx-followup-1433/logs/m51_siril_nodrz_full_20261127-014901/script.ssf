@@ -1,0 +1,7 @@
+requires 1.4.0
+set32bits
+cd /tmp/dspx_followup/m51_siril_nodrz_full_20261127-014901/lights
+convert light -debayer -out=/tmp/dspx_followup/m51_siril_nodrz_full_20261127-014901/siril/work
+cd /tmp/dspx_followup/m51_siril_nodrz_full_20261127-014901/siril/work
+register light
+stack r_light rej g 0.3 0.05 -rejmaps -norm=addscale -output_norm -32b -out=/tmp/dspx_followup/m51_siril_nodrz_full_20261127-014901/siril/master_siril_nodrz_gesdt

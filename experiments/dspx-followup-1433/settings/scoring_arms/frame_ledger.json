@@ -1,0 +1,244 @@
+{
+ "m51_full": {
+  "dspx": {
+   "staged": 1041,
+   "integrated": 1041,
+   "left_out": [],
+   "source": "driver_receipt.json"
+  },
+  "wbpp": {
+   "staged": 1041,
+   "pre_registration_weight_rejected": [],
+   "staralignment_succeeded": 1041,
+   "staralignment_failed": 0,
+   "staralignment_errors": [],
+   "integration_weight_exclusions": [],
+   "integrated": 1041,
+   "drizzle_integrated": 1041
+  },
+  "siril": {
+   "staged": 1041,
+   "registered": 1041,
+   "registration_failed": 0,
+   "integrated": 1041
+  }
+ },
+ "m51_H1": {
+  "dspx": {
+   "staged": 521,
+   "integrated": 521,
+   "left_out": [],
+   "source": "driver_receipt.json"
+  },
+  "wbpp": {
+   "staged": 521,
+   "pre_registration_weight_rejected": [],
+   "staralignment_succeeded": 521,
+   "staralignment_failed": 0,
+   "staralignment_errors": [],
+   "integration_weight_exclusions": [],
+   "integrated": 521,
+   "drizzle_integrated": 521
+  },
+  "siril": {
+   "staged": 521,
+   "registered": 521,
+   "registration_failed": 0,
+   "integrated": 521
+  }
+ },
+ "m51_H2": {
+  "dspx": {
+   "staged": 520,
+   "integrated": 520,
+   "left_out": [],
+   "source": "driver_receipt.json"
+  },
+  "wbpp": {
+   "staged": 520,
+   "pre_registration_weight_rejected": [],
+   "staralignment_succeeded": 519,
+   "staralignment_failed": 1,
+   "staralignment_errors": [
+    "Unable to find an initial linear transformation."
+   ],
+   "integration_weight_exclusions": [],
+   "integrated": 519,
+   "drizzle_integrated": 519
+  },
+  "siril": {
+   "staged": 520,
+   "registered": 520,
+   "registration_failed": 0,
+   "integrated": 520
+  }
+ },
+ "ngc281_full": {
+  "dspx": {
+   "staged": 1015,
+   "integrated": 1012,
+   "left_out": [
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-205413.fit",
+     "stage": "integration",
+     "reason": "PSF signal weight below 0.050000001 of the best frame's"
+    },
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-210036.fit",
+     "stage": "integration",
+     "reason": "PSF signal weight below 0.050000001 of the best frame's"
+    },
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-211112.fit",
+     "stage": "integration",
+     "reason": "PSF signal weight below 0.050000001 of the best frame's"
+    }
+   ],
+   "source": "driver_reverify_v15.json"
+  },
+  "wbpp": {
+   "staged": 1015,
+   "pre_registration_weight_rejected": [
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-210036_d.xisf",
+     "weight": 0.006,
+     "threshold": 0.05
+    },
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-205725_d.xisf",
+     "weight": 0.031,
+     "threshold": 0.05
+    },
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-211132_d.xisf",
+     "weight": 0.031,
+     "threshold": 0.05
+    }
+   ],
+   "staralignment_succeeded": 1012,
+   "staralignment_failed": 0,
+   "staralignment_errors": [],
+   "integration_weight_exclusions": [
+    "Excluded 4 image(s) with normalized weights smaller than 0.050000 - 1008 images available for integration."
+   ],
+   "integrated": 1008,
+   "drizzle_integrated": 1008
+  },
+  "siril": {
+   "staged": 1015,
+   "registered": 1015,
+   "registration_failed": 0,
+   "integrated": 1015
+  }
+ },
+ "ngc281_H1": {
+  "dspx": {
+   "staged": 508,
+   "integrated": 507,
+   "left_out": [
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-211112.fit",
+     "stage": "integration",
+     "reason": "PSF signal weight below 0.050000001 of the best frame's"
+    }
+   ],
+   "source": "driver_receipt.json"
+  },
+  "wbpp": {
+   "staged": 508,
+   "pre_registration_weight_rejected": [
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-205725_d.xisf",
+     "weight": 0.035,
+     "threshold": 0.05
+    }
+   ],
+   "staralignment_succeeded": 507,
+   "staralignment_failed": 0,
+   "staralignment_errors": [],
+   "integration_weight_exclusions": [
+    "Excluded 3 image(s) with normalized weights smaller than 0.050000 - 504 images available for integration."
+   ],
+   "integrated": 504,
+   "drizzle_integrated": 504
+  },
+  "siril": {
+   "staged": 508,
+   "registered": 508,
+   "registration_failed": 0,
+   "integrated": 508
+  }
+ },
+ "ngc281_H2": {
+  "dspx": {
+   "staged": 507,
+   "integrated": 505,
+   "left_out": [
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-205413.fit",
+     "stage": "integration",
+     "reason": "PSF signal weight below 0.050000001 of the best frame's"
+    },
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-210036.fit",
+     "stage": "integration",
+     "reason": "PSF signal weight below 0.050000001 of the best frame's"
+    }
+   ],
+   "source": "driver_receipt.json"
+  },
+  "wbpp": {
+   "staged": 507,
+   "pre_registration_weight_rejected": [
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-210036_d.xisf",
+     "weight": 0.006,
+     "threshold": 0.05
+    },
+    {
+     "frame": "Light_NGC 281_10.0s_LP_20240906-211132_d.xisf",
+     "weight": 0.031,
+     "threshold": 0.05
+    }
+   ],
+   "staralignment_succeeded": 505,
+   "staralignment_failed": 0,
+   "staralignment_errors": [],
+   "integration_weight_exclusions": [
+    "Excluded 1 image(s) with normalized weights smaller than 0.050000 - 504 images available for integration."
+   ],
+   "integrated": 504,
+   "drizzle_integrated": 504
+  },
+  "siril": {
+   "staged": 507,
+   "registered": 507,
+   "registration_failed": 0,
+   "integrated": 507
+  }
+ },
+ "m51_full_nodrz": {
+  "dspx": {
+   "staged": 1041,
+   "integrated": 1041,
+   "left_out": [],
+   "source": "driver_receipt.json"
+  },
+  "wbpp": {
+   "staged": 1041,
+   "pre_registration_weight_rejected": [],
+   "staralignment_succeeded": 1041,
+   "staralignment_failed": 0,
+   "staralignment_errors": [],
+   "integration_weight_exclusions": [],
+   "integrated": 1041,
+   "drizzle_integrated": 1041
+  },
+  "siril": {
+   "staged": 1041,
+   "registered": 1041,
+   "registration_failed": 0,
+   "integrated": 1041
+  }
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "dspx": {
+  "version": "1.0.0 Beta 11 build 2026-11-19 04:32",
+  "tarball_sha256": "2ff5725d094674b54426acd8bd86e491d17bca100385d6426851de07b0a2f3eb",
+  "binary_sha256": "6662bfb5a34e1b94cd0c9f63628de03f5b9e1a51296b540a744e2b914c85ef14",
+  "list_processes_json_sha256": "90b1563ddeb72010fdb11f0c7962fb562dc91846a3b4c5c332cab7e0117910f4",
+  "update_checks": "Never check"
+ },
+ "siril": {
+  "binary": "/usr/local/bin/siril-cli",
+  "binary_sha256": "db54f91bb16b47aa48f785b8f6ca768d9c78271335e192ffd85a3402dc4d84e7",
+  "version": "siril 1.4.3",
+  "seestar_register.ssf": "f648f2cd1b969dc9ba08979d33099f0497b75106c6e5eed35ecb891735b21cf3",
+  "seestar_stack_only.ssf": "7bb68d2bee90eecd18b5dee3bf7e39fb22d41d87ed75343dd33963375d28c291",
+  "checkout": "573e5520"
+ },
+ "wbpp": {
+  "WBPP.js": "4773a772a9de341fdbb0b17edb1c53b6e86a6d5bea2a39fa72a34f238e753641",
+  "BPP-Global.js": "0872b4108032866d2bee5d64aa148c47845b7cc92956ff6c68a1df0ff86848f6"
+ },
+ "scorer": {
+  "score.py": "ca84c04900dce9fcc0538eb64ffae73a9e3ab6aa03babbaf28da78f63a36bdec",
+  "lane2_v3.py": "c01d8c151ab5248f38afa8c5a1b8ccbda6245a28e282d8166fa6602577721eb4",
+  "build_halves.py": "7034593c16ae4e0bc9eb27ed20c959d22ce204195e5a82a0b77844cf3a25bbb8",
+  "score_halves_v2.py": "e8d3c98a63198c22b45b8c60a1694811847b34eca570f2c0a5a5b4db3fd3e7bb",
+  "make_session_templates.py": "644d1c5766075879674d30f3ba783bf4c5e8f975cef5d3468b27274f6a3f264a",
+  "DEPS.json": "1efb9994410c925c0dea610720fb82d191c956d56f1d308f7f31e611575f2d04",
+  "superseded_not_for_execution": {
+   "make_halves.py": "1f6e3cbb043d13de5039f063e04b24e3cd8f85b6ab608b09c9ef2227a12447b6",
+   "score_halves.py": "40780df472695402c6c089be8abdbfc55107269f4cbdc9de07d0766358d66dd7"
+  },
+  "score.py_note": "pinned scorer; live scripts/stackexp/score.py differs (fe9dda0c) and is never used"
+ },
+ "frame_lists": {
+  "m51_roundB.txt": "b81ae7db35fb2f68df8a5b8c936923696ef5080dea59a0e796f8f22073221e83",
+  "ngc281_roundB.txt": "ab7f26879389c3c26dd8a8ec6863325e6dcb6f14c77ca1bb076c3a23663182d3",
+  "halves_manifests": {
+   "m51_halves.json": "15d18b27bb5813eb769df3fd96355be4652c560d4e9d4b4f29f9a247c0ba689b",
+   "ngc281_halves.json": "524184c0c8d081608d2aae5af8f141844ef569df050e52af11a92cf6cb1800a7"
+  }
+ },
+ "pip_freeze_sha256": "bc0e18703cf1a590afa32c1e057e563250c2fed1d8d33bd438f65995b290621f",
+ "pi_container": {
+  "image": "nova-pi-runtime:1.9.5",
+  "image_id": "sha256:d063fff9fc038a5a3118f362dc540e94f9f59bcb21a3c963a102f3c5ad553769"
+ },
+ "pip_freeze_file": "pip_freeze.txt",
+ "session_templates": {
+  "session_roundA_template.dspxpre": "82771e7cf41dc5276b1f438d38e79810cb77999e3ab54ef21340a866f81c8f56",
+  "session_roundB_template.dspxpre": "9510f0724397d2d1630b6efd85714027044c8f9a1acfa6e3d953cd3a57a60733",
+  "roundB_keep_literal_verified": true,
+  "roundB_keep_evidence": {
+   "receipt": "driver_check/smoke_roundB_final.json",
+   "session": "driver_check/run_B2/session_f9061480.dspxpre",
+   "literal": "setting.easy.when.{trails,focus,clouds,stretch}=keep (.by=user)",
+   "frames": "20/20"
+  }
+ },
+ "gui_driver": {
+  "file": "dspx_gui_driver.py",
+  "sha256": "966863556462b74a84d1df3a3c70200bb61d749adf275de1a3e7a2c500a20ede",
+  "status": "FROZEN (plan v1.4)",
+  "receipts": {
+   "roundA": "driver_check/smoke_roundA.json",
+   "roundB": "driver_check/smoke_roundB_final.json",
+   "negative": "driver_check/negative_B_output_checked_as_A.json"
+  }
+ },
+ "gui_driver_v2": {
+  "file": "dspx_gui_driver_v2.py",
+  "sha256": "569df2fa442d34c67df9cb795138f8e891d6876255c971caa108cc54bb3259ad",
+  "status": "FROZEN (plan v1.6/v1.6.1, dspx_ln512 arm only; v1 unchanged)",
+  "smoke": {
+   "frames": "non-cohort NGC 281 2024-05-10, 362 listed (driver_check/smoke_ln_ngc281_20240510.txt), 275 integrated",
+   "receipt": "driver_check/smoke_ln512_ngc281_20240510.json",
+   "ln": "ln.scale=512 [user], ln.enabled=true [auto:ln-when-sky-changes]"
+  },
+  "runner_sha256": "57ff9b386f9afc1f6acd2e61d48753f10498c538ca5f1eb74431f6cdc04b21c2"
+ }
+}

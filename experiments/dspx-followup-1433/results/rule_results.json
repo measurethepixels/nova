@@ -1,0 +1,272 @@
+{
+ "m51_dspx_vs_siril": {
+  "N_gap_pct": {
+   "full": -0.02,
+   "H1": -0.37,
+   "H2": -0.46
+  },
+  "N_verdict": "unresolved under this test",
+  "F_dfwhm_px": {
+   "full": 0.001,
+   "H1": -0.032,
+   "H2": -0.014
+  },
+  "F_verdict": "unresolved under this test",
+  "descriptive": {
+   "full": {
+    "ecc": 0.35355168189778025,
+    "stars": 477,
+    "neighbour_corr": 0.26831362896665556,
+    "flux_scale": 1.0209065440059577,
+    "subs": 1041
+   },
+   "H1": {
+    "ecc": 0.35031706166981597,
+    "stars": 418,
+    "neighbour_corr": 0.25377657133125886,
+    "flux_scale": 1.0227415744989878,
+    "subs": 521
+   },
+   "H2": {
+    "ecc": 0.33786139857971614,
+    "stars": 406,
+    "neighbour_corr": 0.25307811523156665,
+    "flux_scale": 1.024170187583071,
+    "subs": 520
+   }
+  },
+  "siril_descriptive": {
+   "full": {
+    "fwhm": 2.8035631200671194,
+    "ecc": 0.3501316181231337,
+    "stars": 483,
+    "neighbour_corr": 0.27154713281862053,
+    "subs": 1041
+   },
+   "H1": {
+    "fwhm": 2.779014417529106,
+    "ecc": 0.35303276091890995,
+    "stars": 419,
+    "neighbour_corr": 0.2573722048193324,
+    "subs": 521
+   },
+   "H2": {
+    "fwhm": 2.7797106474637987,
+    "ecc": 0.34759997572451296,
+    "stars": 415,
+    "neighbour_corr": 0.25652813889301157,
+    "subs": 520
+   }
+  },
+  "common_frac": {
+   "full": 0.8747477816358025,
+   "H1": 0.8878539737654321,
+   "H2": 0.8656838348765432
+  }
+ },
+ "m51_wbpp_vs_siril": {
+  "N_gap_pct": {
+   "full": 3.98,
+   "H1": 3.44,
+   "H2": 3.56
+  },
+  "N_verdict": "resolved: higher noise than Siril",
+  "F_dfwhm_px": {
+   "full": 0.016,
+   "H1": -0.045,
+   "H2": -0.015
+  },
+  "F_verdict": "unresolved under this test",
+  "descriptive": {
+   "full": {
+    "ecc": 0.3479935659186536,
+    "stars": 479,
+    "neighbour_corr": 0.26737672394960443,
+    "flux_scale": 1.0364654902587556,
+    "subs": 1041
+   },
+   "H1": {
+    "ecc": 0.3452015498406981,
+    "stars": 421,
+    "neighbour_corr": 0.2513695690553995,
+    "flux_scale": 1.0372038431980717,
+    "subs": 521
+   },
+   "H2": {
+    "ecc": 0.34741749143790734,
+    "stars": 399,
+    "neighbour_corr": 0.24782031571758179,
+    "flux_scale": 1.034745303072916,
+    "subs": 519
+   }
+  },
+  "siril_descriptive": {
+   "full": {
+    "fwhm": 2.8035631200671194,
+    "ecc": 0.3501316181231337,
+    "stars": 483,
+    "neighbour_corr": 0.27154713281862053,
+    "subs": 1041
+   },
+   "H1": {
+    "fwhm": 2.779014417529106,
+    "ecc": 0.35303276091890995,
+    "stars": 419,
+    "neighbour_corr": 0.2573722048193324,
+    "subs": 521
+   },
+   "H2": {
+    "fwhm": 2.7797106474637987,
+    "ecc": 0.34759997572451296,
+    "stars": 415,
+    "neighbour_corr": 0.25652813889301157,
+    "subs": 520
+   }
+  },
+  "common_frac": {
+   "full": 0.8747477816358025,
+   "H1": 0.8878539737654321,
+   "H2": 0.8656838348765432
+  }
+ },
+ "ngc281_dspx_vs_siril": {
+  "N_gap_pct": {
+   "full": 8.1,
+   "H1": 9.46,
+   "H2": 7.0
+  },
+  "N_verdict": "resolved: higher noise than Siril",
+  "F_dfwhm_px": {
+   "full": -0.027,
+   "H1": -0.017,
+   "H2": -0.024
+  },
+  "F_verdict": "unresolved under this test",
+  "descriptive": {
+   "full": {
+    "ecc": 0.43217572171967705,
+    "stars": 2080,
+    "neighbour_corr": 0.3528351121723042,
+    "flux_scale": 1.1178156840457543,
+    "subs": 1012
+   },
+   "H1": {
+    "ecc": 0.43638022430205625,
+    "stars": 1674,
+    "neighbour_corr": 0.303093035157218,
+    "flux_scale": 1.1280936937329749,
+    "subs": 507
+   },
+   "H2": {
+    "ecc": 0.43696632107008426,
+    "stars": 1694,
+    "neighbour_corr": 0.3248744515954565,
+    "flux_scale": 1.1171301569192578,
+    "subs": 505
+   }
+  },
+  "siril_descriptive": {
+   "full": {
+    "fwhm": 2.7250022046267985,
+    "ecc": 0.42986120233606867,
+    "stars": 2118,
+    "neighbour_corr": 0.39405730246634635,
+    "subs": 1015
+   },
+   "H1": {
+    "fwhm": 2.6993083021044733,
+    "ecc": 0.4327869993400242,
+    "stars": 1712,
+    "neighbour_corr": 0.3433227353309191,
+    "subs": 508
+   },
+   "H2": {
+    "fwhm": 2.6994429159164426,
+    "ecc": 0.43065128148128945,
+    "stars": 1706,
+    "neighbour_corr": 0.3618196589633572,
+    "subs": 507
+   }
+  },
+  "common_frac": {
+   "full": 0.6251162229938272,
+   "H1": 0.6251364776234568,
+   "H2": 0.5313146219135803
+  }
+ },
+ "ngc281_wbpp_vs_siril": {
+  "N_gap_pct": {
+   "full": 7.4,
+   "H1": 7.69,
+   "H2": 6.37
+  },
+  "N_verdict": "resolved: higher noise than Siril",
+  "F_dfwhm_px": {
+   "full": -0.037,
+   "H1": -0.046,
+   "H2": -0.052
+  },
+  "F_verdict": "unresolved under this test",
+  "descriptive": {
+   "full": {
+    "ecc": 0.41711353435990783,
+    "stars": 2078,
+    "neighbour_corr": 0.3524952292916926,
+    "flux_scale": 1.1252562933885297,
+    "subs": 1008
+   },
+   "H1": {
+    "ecc": 0.41813919476041583,
+    "stars": 1719,
+    "neighbour_corr": 0.30169522726156356,
+    "flux_scale": 1.112615101748407,
+    "subs": 504
+   },
+   "H2": {
+    "ecc": 0.4135419484372791,
+    "stars": 1703,
+    "neighbour_corr": 0.32344021047423027,
+    "flux_scale": 1.1270820942281818,
+    "subs": 504
+   }
+  },
+  "siril_descriptive": {
+   "full": {
+    "fwhm": 2.7250022046267985,
+    "ecc": 0.42986120233606867,
+    "stars": 2118,
+    "neighbour_corr": 0.39405730246634635,
+    "subs": 1015
+   },
+   "H1": {
+    "fwhm": 2.6993083021044733,
+    "ecc": 0.4327869993400242,
+    "stars": 1712,
+    "neighbour_corr": 0.3433227353309191,
+    "subs": 508
+   },
+   "H2": {
+    "fwhm": 2.6994429159164426,
+    "ecc": 0.43065128148128945,
+    "stars": 1706,
+    "neighbour_corr": 0.3618196589633572,
+    "subs": 507
+   }
+  },
+  "common_frac": {
+   "full": 0.6251162229938272,
+   "H1": 0.6251364776234568,
+   "H2": 0.5313146219135803
+  }
+ },
+ "m51_nodrz_control_descriptive": {
+  "dspx": {
+   "N_gap_pct_full": -2.17,
+   "dFWHM_full": -0.021
+  },
+  "wbpp": {
+   "N_gap_pct_full": 1.48,
+   "dFWHM_full": -0.027
+  }
+ }
+}

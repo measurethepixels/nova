@@ -1,0 +1,6 @@
+{
+ "note": "runner v1.3 bug: wall_seconds only set in the except branch; derived here from receipt started/ended (receipt itself unmodified). Timing is not an endpoint.",
+ "started": "2026-11-26T16:07:36.474779-07:00",
+ "ended": "2026-11-26T16:18:06.744628-07:00",
+ "wall_seconds_derived": 630.3
+}

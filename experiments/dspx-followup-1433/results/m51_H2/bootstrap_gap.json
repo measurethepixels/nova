@@ -1,0 +1,28 @@
+{
+ "set": "followup1433_m51_H2",
+ "ref": "siril",
+ "blocks": 478,
+ "sky_px": 1677830,
+ "block_px": 64,
+ "n_boot": 2000,
+ "seed": 1433,
+ "guard": "rebuilt 2-4px sigma == scores.json",
+ "arms": {
+  "dspx": {
+   "gap_point_pct": -0.464,
+   "boot_pct_2.5_50_97.5": [
+    -0.629,
+    -0.451,
+    -0.287
+   ]
+  },
+  "wbpp": {
+   "gap_point_pct": 3.558,
+   "boot_pct_2.5_50_97.5": [
+    3.28,
+    3.562,
+    3.843
+   ]
+  }
+ }
+}

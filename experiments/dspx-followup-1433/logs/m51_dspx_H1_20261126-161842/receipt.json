@@ -1,0 +1,247 @@
+{
+ "run": "m51_dspx_H1_20261126-161842",
+ "target": "m51",
+ "engine": "dspx",
+ "part": "H1",
+ "runner_sha256": "10b21880094b642c704df512b0be913c3cf479b603be8b345d7da9b7d331f623",
+ "list": "/tmp/claude-1000/-home-PROJECT/2c4d0c76-02ae-44d9-839c-630fbc38e04e/scratchpad/wt1433/docs/analysis/dspx-exp/halves_lists/m51_H1.txt",
+ "list_sha256": "c1606be4efcb3fad3ffeb4b718f359c431f0fab693fec34c1f8582175191605d",
+ "idle_attempts": [
+  {
+   "queue_count": 0,
+   "stack_running": [],
+   "autoprocess_jobs": [
+    {
+     "target": "M 35",
+     "phase": "crop",
+     "started_at": 1795727044.8435562,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack"
+    },
+    {
+     "target": "M 36",
+     "phase": "crop",
+     "started_at": 1795727402.0575264,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack"
+    },
+    {
+     "target": "M 37",
+     "phase": "crop",
+     "started_at": 1795727730.0733957,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack"
+    },
+    {
+     "target": "NGC 281",
+     "phase": "crop",
+     "started_at": 1795728053.7891128,
+     "workflow": "seestar_nebula",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack"
+    }
+   ],
+   "autoprocess_parked_at_crop": [
+    "M 35",
+    "M 36",
+    "M 37",
+    "NGC 281"
+   ],
+   "engine_procs": [],
+   "last_scan_start": "2026-11-26T16:03:56-07:00",
+   "last_scan_end": "2026-11-26T16:05:59-07:00",
+   "next_scan_due": "2026-11-26T17:03:55-07:00",
+   "vmstat_idle_mean": 88,
+   "vmstat_wa_mean": 0.33,
+   "d_state_nonkernel": [],
+   "loadavg": [
+    "2.27",
+    "3.68",
+    "2.97"
+   ],
+   "ok": false,
+   "problems": [
+    "1-min load > 2.0"
+   ],
+   "at": "2026-11-26T16:19:54.400845-07:00"
+  },
+  {
+   "queue_count": 0,
+   "stack_running": [],
+   "autoprocess_jobs": [
+    {
+     "target": "M 35",
+     "phase": "crop",
+     "started_at": 1795727044.8435562,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack"
+    },
+    {
+     "target": "M 36",
+     "phase": "crop",
+     "started_at": 1795727402.0575264,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack"
+    },
+    {
+     "target": "M 37",
+     "phase": "crop",
+     "started_at": 1795727730.0733957,
+     "workflow": "seestar_globular",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack"
+    },
+    {
+     "target": "NGC 281",
+     "phase": "crop",
+     "started_at": 1795728053.7891128,
+     "workflow": "seestar_nebula",
+     "dry_run": false,
+     "status": null,
+     "reason_code": null,
+     "terminal_code": null,
+     "error": null,
+     "source_kind": "pipeline_stack"
+    }
+   ],
+   "autoprocess_parked_at_crop": [
+    "M 35",
+    "M 36",
+    "M 37",
+    "NGC 281"
+   ],
+   "engine_procs": [],
+   "last_scan_start": "2026-11-26T16:03:56-07:00",
+   "last_scan_end": "2026-11-26T16:05:59-07:00",
+   "next_scan_due": "2026-11-26T17:03:55-07:00",
+   "vmstat_idle_mean": 92.8,
+   "vmstat_wa_mean": 0,
+   "d_state_nonkernel": [],
+   "loadavg": [
+    "1.31",
+    "2.65",
+    "2.70"
+   ],
+   "ok": true,
+   "problems": [],
+   "at": "2026-11-26T16:22:54.495422-07:00"
+  }
+ ],
+ "verify_pins": "ok",
+ "frames_listed": 521,
+ "staging_seconds": 5.6,
+ "staged_rehash": "ok",
+ "unit": "dspxfu-m51-dspx-h1-20261126-161842",
+ "engine_cmd": [
+  "/home/USER/seestar-venv-312/bin/python3",
+  "/tmp/claude-1000/-home-PROJECT/2c4d0c76-02ae-44d9-839c-630fbc38e04e/scratchpad/wt1433/docs/analysis/dspx-exp/followup_1433/dspx_followup_driver.py",
+  "--in",
+  "/tmp/dspx_followup/m51_dspx_H1_20261126-161842/lights",
+  "--template",
+  "/tmp/claude-1000/-home-PROJECT/2c4d0c76-02ae-44d9-839c-630fbc38e04e/scratchpad/wt1433/docs/analysis/dspx-exp/followup_1433/session_template.dspxpre",
+  "--receipt",
+  "/tmp/dspx_followup/m51_dspx_H1_20261126-161842/driver_receipt.json",
+  "--timeout",
+  "43200"
+ ],
+ "started": "2026-11-26T16:22:54.495545-07:00",
+ "cgroup": "/system.slice/dspxfu-m51-dspx-h1-20261126-161842.service",
+ "ended": "2026-11-26T16:28:24.666848-07:00",
+ "autoprocess_jobs_end": [
+  [
+   "M 35",
+   "crop"
+  ],
+  [
+   "M 36",
+   "crop"
+  ],
+  [
+   "M 37",
+   "crop"
+  ],
+  [
+   "NGC 281",
+   "crop"
+  ]
+ ],
+ "wall_seconds": 330.2,
+ "unit_props": {
+  "Result": "success",
+  "ExecMainStatus": "0",
+  "MemoryPeak": "14030815232",
+  "CPUUsageNSec": "746674370000"
+ },
+ "cpu_seconds": 746.7,
+ "memory_peak_bytes_cgroup_incl_page_cache": "14030815232",
+ "cgroup_proc_samples": {
+  "python3": 11,
+  "DSPX": 11
+ },
+ "cgroup_scope_note": "Engine and all children ran in the unit (cgroup.procs sampled every 30 s). The Xvfb display server is shared and outside the unit.",
+ "scan_overlaps": [],
+ "wall_time_label": "scan-free",
+ "loadavg_end": [
+  "4.32",
+  "3.77",
+  "3.13"
+ ],
+ "driver": {
+  "driver_sha256": "23cb9b8323dc328115721872314a41f3a3f9963c41f4f0efb0725acfb35ea3be",
+  "app_sha256": "95303a9fb753b41b69c02708fc26edc30902a2ca30f44989569e9d796542bdce",
+  "template_sha256": "35c725a7a051dca42043ac142a0727ff2f71c595d31cb9abbc18d2df30001661",
+  "input_dir": "/tmp/dspx_followup/m51_dspx_H1_20261126-161842/lights",
+  "frames_in": 521,
+  "settings_session_sha256": "d5c195095d2b64f4874f77d5040e1e3297b078c21c18e0d858c03002665755ea",
+  "started_epoch": 1795735467.9058738,
+  "driver_wall_seconds": 222.1,
+  "dspx_pid": 1581148,
+  "report": "/tmp/dspx_followup/m51_dspx_H1_20261126-161842/lights/DSPX/run-report_settings_only.txt",
+  "report_sha256": "f4e0b58db1ef303a0b421b35d7544e807afb583aba731909ff5ce2b837398a20",
+  "frames_integrated": 521,
+  "master": "/tmp/dspx_followup/m51_dspx_H1_20261126-161842/lights/DSPX/masterLight_IRCUT_10s_bin1_521frames.xisf",
+  "master_sha256": "0014fdd7fb8e31467be864547db6fccc0e82306bc89d2245c8d42ce374e5431a",
+  "master_drizzle1x": "/tmp/dspx_followup/m51_dspx_H1_20261126-161842/lights/DSPX/masterLight_IRCUT_10s_bin1_521frames_drizzle1x.xisf",
+  "master_drizzle1x_sha256": "74236003a19f40f2f9d178fbecaeb6bcdae80dc87d8b308ff44623dd477eef35",
+  "rejected_low_high_per_channel": "113089/321822 123142/458048 121559/342832",
+  "no_data_per_channel": "44747975 44747975 44747975",
+  "processing_time": "3m 37s (idle time: 0s)",
+  "status": "ok"
+ },
+ "frames_integrated": 521,
+ "status": "ok",
+ "finished": "2026-11-26T16:28:25.708900-07:00"
+}
