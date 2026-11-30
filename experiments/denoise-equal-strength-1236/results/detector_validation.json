@@ -1,0 +1,1279 @@
+{
+ "plan": "v4 + v5 D1/D2 as amended by Codex 5812",
+ "seed": "S2",
+ "arms_opened": [
+  "none",
+  "nxt dn0.70"
+ ],
+ "k_sigma": 5.0,
+ "min_component_px": 12,
+ "ref_gate": "2*sigma_ref at component extremum (explicit engineering threshold)",
+ "fields": {
+  "seeds": [
+   1236,
+   1237
+  ],
+  "sites_per_field": 40,
+  "signs": "alternate by placement order"
+ },
+ "targets": {
+  "M-16": {
+   "sigma_S": 2.774904224704898e-05,
+   "sigma_ref": 4.556402243626866e-06,
+   "detection_area_MP": 0.266625,
+   "gate_coverage": {
+    "faint": 0.09512382415050874,
+    "sky": 0.11830684323897167
+   },
+   "nxt_provenance": {
+    "file": "<archive>/B2/equal-strength-20261128/outputs/M-16/S2/nxt/dn0.70.fits",
+    "sha256": "cd88e7d95f1646efb6606f92b90d6b0d50050aee160b316cada1441c57ed2bec",
+    "flipped_rows": true,
+    "input_corr": 0.99527
+   },
+   "null": {
+    "per_MP": {
+     "none": {
+      "pos": 0.0,
+      "neg": 0.0
+     },
+     "shift64": {
+      "pos": 0.0,
+      "neg": 0.0
+     },
+     "shift128": {
+      "pos": 0.0,
+      "neg": 0.0
+     },
+     "shift192": {
+      "pos": 0.0,
+      "neg": 0.0
+     }
+    },
+    "pass": true
+   },
+   "nxt_counts_per_MP": {
+    "pos": 0.0,
+    "neg": 0.0
+   },
+   "placement": [
+    {
+     "seed": 1236,
+     "placed": 40,
+     "shortfall": 0,
+     "n_faint": 5
+    },
+    {
+     "seed": 1237,
+     "placed": 40,
+     "shortfall": 0,
+     "n_faint": 7
+    }
+   ],
+   "injection": {
+    "sigma1.5_k8": {
+     "pooled_recovery_pos": 0.975,
+     "pooled_recovery_neg": 0.95,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       3,
+       4
+      ],
+      "pos_sky": [
+       36,
+       36
+      ],
+      "neg_faint": [
+       6,
+       8
+      ],
+      "neg_sky": [
+       32,
+       32
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        1,
+        1
+       ],
+       "pos_sky": [
+        19,
+        19
+       ],
+       "neg_faint": [
+        3,
+        4
+       ],
+       "neg_sky": [
+        16,
+        16
+       ]
+      },
+      {
+       "pos_faint": [
+        2,
+        3
+       ],
+       "pos_sky": [
+        17,
+        17
+       ],
+       "neg_faint": [
+        3,
+        4
+       ],
+       "neg_sky": [
+        16,
+        16
+       ]
+      }
+     ]
+    },
+    "sigma1.5_k6": {
+     "pooled_recovery_pos": 0.0,
+     "pooled_recovery_neg": 0.0,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       0,
+       4
+      ],
+      "pos_sky": [
+       0,
+       36
+      ],
+      "neg_faint": [
+       0,
+       8
+      ],
+      "neg_sky": [
+       0,
+       32
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        0,
+        1
+       ],
+       "pos_sky": [
+        0,
+        19
+       ],
+       "neg_faint": [
+        0,
+        4
+       ],
+       "neg_sky": [
+        0,
+        16
+       ]
+      },
+      {
+       "pos_faint": [
+        0,
+        3
+       ],
+       "pos_sky": [
+        0,
+        17
+       ],
+       "neg_faint": [
+        0,
+        4
+       ],
+       "neg_sky": [
+        0,
+        16
+       ]
+      }
+     ]
+    },
+    "sigma1.5_k5": {
+     "pooled_recovery_pos": 0.0,
+     "pooled_recovery_neg": 0.0,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       0,
+       4
+      ],
+      "pos_sky": [
+       0,
+       36
+      ],
+      "neg_faint": [
+       0,
+       8
+      ],
+      "neg_sky": [
+       0,
+       32
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        0,
+        1
+       ],
+       "pos_sky": [
+        0,
+        19
+       ],
+       "neg_faint": [
+        0,
+        4
+       ],
+       "neg_sky": [
+        0,
+        16
+       ]
+      },
+      {
+       "pos_faint": [
+        0,
+        3
+       ],
+       "pos_sky": [
+        0,
+        17
+       ],
+       "neg_faint": [
+        0,
+        4
+       ],
+       "neg_sky": [
+        0,
+        16
+       ]
+      }
+     ]
+    },
+    "sigma3.0_k8": {
+     "pooled_recovery_pos": 1.0,
+     "pooled_recovery_neg": 1.0,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       4,
+       4
+      ],
+      "pos_sky": [
+       36,
+       36
+      ],
+      "neg_faint": [
+       8,
+       8
+      ],
+      "neg_sky": [
+       32,
+       32
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        1,
+        1
+       ],
+       "pos_sky": [
+        19,
+        19
+       ],
+       "neg_faint": [
+        4,
+        4
+       ],
+       "neg_sky": [
+        16,
+        16
+       ]
+      },
+      {
+       "pos_faint": [
+        3,
+        3
+       ],
+       "pos_sky": [
+        17,
+        17
+       ],
+       "neg_faint": [
+        4,
+        4
+       ],
+       "neg_sky": [
+        16,
+        16
+       ]
+      }
+     ]
+    },
+    "sigma3.0_k6": {
+     "pooled_recovery_pos": 0.45,
+     "pooled_recovery_neg": 0.575,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       2,
+       4
+      ],
+      "pos_sky": [
+       16,
+       36
+      ],
+      "neg_faint": [
+       3,
+       8
+      ],
+      "neg_sky": [
+       20,
+       32
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        1,
+        1
+       ],
+       "pos_sky": [
+        11,
+        19
+       ],
+       "neg_faint": [
+        0,
+        4
+       ],
+       "neg_sky": [
+        10,
+        16
+       ]
+      },
+      {
+       "pos_faint": [
+        1,
+        3
+       ],
+       "pos_sky": [
+        5,
+        17
+       ],
+       "neg_faint": [
+        3,
+        4
+       ],
+       "neg_sky": [
+        10,
+        16
+       ]
+      }
+     ]
+    },
+    "sigma3.0_k5": {
+     "pooled_recovery_pos": 0.0,
+     "pooled_recovery_neg": 0.0,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       0,
+       4
+      ],
+      "pos_sky": [
+       0,
+       36
+      ],
+      "neg_faint": [
+       0,
+       8
+      ],
+      "neg_sky": [
+       0,
+       32
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        0,
+        1
+       ],
+       "pos_sky": [
+        0,
+        19
+       ],
+       "neg_faint": [
+        0,
+        4
+       ],
+       "neg_sky": [
+        0,
+        16
+       ]
+      },
+      {
+       "pos_faint": [
+        0,
+        3
+       ],
+       "pos_sky": [
+        0,
+        17
+       ],
+       "neg_faint": [
+        0,
+        4
+       ],
+       "neg_sky": [
+        0,
+        16
+       ]
+      }
+     ]
+    }
+   },
+   "injection_pass": true,
+   "pass": true
+  },
+  "M-51": {
+   "sigma_S": 6.725013296681782e-06,
+   "sigma_ref": 2.6735555158732814e-06,
+   "detection_area_MP": 0.526809,
+   "gate_coverage": {
+    "faint": 0.4585951216680935,
+    "sky": 0.5771579324382169
+   },
+   "nxt_provenance": {
+    "file": "<archive>/B2/equal-strength-20261128/outputs/M-51/S2/nxt/dn0.70.fits",
+    "sha256": "6fd4b1136a2995982ce66725b122d9b33de11449f6ca73fa325082b1dc843398",
+    "flipped_rows": true,
+    "input_corr": 0.99535
+   },
+   "null": {
+    "per_MP": {
+     "none": {
+      "pos": 0.0,
+      "neg": 0.0
+     },
+     "shift64": {
+      "pos": 0.0,
+      "neg": 17.083990592415848
+     },
+     "shift128": {
+      "pos": 3.7964423538701886,
+      "neg": 13.287548238545659
+     },
+     "shift192": {
+      "pos": 7.592884707740377,
+      "neg": 28.473317654026413
+     }
+    },
+    "pass": false
+   },
+   "nxt_counts_per_MP": {
+    "pos": 0.0,
+    "neg": 0.0
+   },
+   "placement": [
+    {
+     "seed": 1236,
+     "placed": 40,
+     "shortfall": 0,
+     "n_faint": 6
+    },
+    {
+     "seed": 1237,
+     "placed": 40,
+     "shortfall": 0,
+     "n_faint": 7
+    }
+   ],
+   "injection": {
+    "sigma1.5_k8": {
+     "pooled_recovery_pos": 0.9,
+     "pooled_recovery_neg": 0.85,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       4,
+       4
+      ],
+      "pos_sky": [
+       32,
+       36
+      ],
+      "neg_faint": [
+       6,
+       9
+      ],
+      "neg_sky": [
+       28,
+       31
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        1,
+        1
+       ],
+       "pos_sky": [
+        18,
+        19
+       ],
+       "neg_faint": [
+        3,
+        5
+       ],
+       "neg_sky": [
+        13,
+        15
+       ]
+      },
+      {
+       "pos_faint": [
+        3,
+        3
+       ],
+       "pos_sky": [
+        14,
+        17
+       ],
+       "neg_faint": [
+        3,
+        4
+       ],
+       "neg_sky": [
+        15,
+        16
+       ]
+      }
+     ]
+    },
+    "sigma1.5_k6": {
+     "pooled_recovery_pos": 0.0,
+     "pooled_recovery_neg": 0.025,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       0,
+       4
+      ],
+      "pos_sky": [
+       0,
+       36
+      ],
+      "neg_faint": [
+       1,
+       9
+      ],
+      "neg_sky": [
+       0,
+       31
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        0,
+        1
+       ],
+       "pos_sky": [
+        0,
+        19
+       ],
+       "neg_faint": [
+        0,
+        5
+       ],
+       "neg_sky": [
+        0,
+        15
+       ]
+      },
+      {
+       "pos_faint": [
+        0,
+        3
+       ],
+       "pos_sky": [
+        0,
+        17
+       ],
+       "neg_faint": [
+        1,
+        4
+       ],
+       "neg_sky": [
+        0,
+        16
+       ]
+      }
+     ]
+    },
+    "sigma1.5_k5": {
+     "pooled_recovery_pos": 0.0,
+     "pooled_recovery_neg": 0.0,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       0,
+       4
+      ],
+      "pos_sky": [
+       0,
+       36
+      ],
+      "neg_faint": [
+       0,
+       9
+      ],
+      "neg_sky": [
+       0,
+       31
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        0,
+        1
+       ],
+       "pos_sky": [
+        0,
+        19
+       ],
+       "neg_faint": [
+        0,
+        5
+       ],
+       "neg_sky": [
+        0,
+        15
+       ]
+      },
+      {
+       "pos_faint": [
+        0,
+        3
+       ],
+       "pos_sky": [
+        0,
+        17
+       ],
+       "neg_faint": [
+        0,
+        4
+       ],
+       "neg_sky": [
+        0,
+        16
+       ]
+      }
+     ]
+    },
+    "sigma3.0_k8": {
+     "pooled_recovery_pos": 0.95,
+     "pooled_recovery_neg": 0.95,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       4,
+       4
+      ],
+      "pos_sky": [
+       34,
+       36
+      ],
+      "neg_faint": [
+       8,
+       9
+      ],
+      "neg_sky": [
+       30,
+       31
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        1,
+        1
+       ],
+       "pos_sky": [
+        19,
+        19
+       ],
+       "neg_faint": [
+        5,
+        5
+       ],
+       "neg_sky": [
+        14,
+        15
+       ]
+      },
+      {
+       "pos_faint": [
+        3,
+        3
+       ],
+       "pos_sky": [
+        15,
+        17
+       ],
+       "neg_faint": [
+        3,
+        4
+       ],
+       "neg_sky": [
+        16,
+        16
+       ]
+      }
+     ]
+    },
+    "sigma3.0_k6": {
+     "pooled_recovery_pos": 0.4,
+     "pooled_recovery_neg": 0.475,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       2,
+       4
+      ],
+      "pos_sky": [
+       14,
+       36
+      ],
+      "neg_faint": [
+       3,
+       9
+      ],
+      "neg_sky": [
+       16,
+       31
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        0,
+        1
+       ],
+       "pos_sky": [
+        8,
+        19
+       ],
+       "neg_faint": [
+        2,
+        5
+       ],
+       "neg_sky": [
+        7,
+        15
+       ]
+      },
+      {
+       "pos_faint": [
+        2,
+        3
+       ],
+       "pos_sky": [
+        6,
+        17
+       ],
+       "neg_faint": [
+        1,
+        4
+       ],
+       "neg_sky": [
+        9,
+        16
+       ]
+      }
+     ]
+    },
+    "sigma3.0_k5": {
+     "pooled_recovery_pos": 0.0,
+     "pooled_recovery_neg": 0.025,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       0,
+       4
+      ],
+      "pos_sky": [
+       0,
+       36
+      ],
+      "neg_faint": [
+       1,
+       9
+      ],
+      "neg_sky": [
+       0,
+       31
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        0,
+        1
+       ],
+       "pos_sky": [
+        0,
+        19
+       ],
+       "neg_faint": [
+        0,
+        5
+       ],
+       "neg_sky": [
+        0,
+        15
+       ]
+      },
+      {
+       "pos_faint": [
+        0,
+        3
+       ],
+       "pos_sky": [
+        0,
+        17
+       ],
+       "neg_faint": [
+        1,
+        4
+       ],
+       "neg_sky": [
+        0,
+        16
+       ]
+      }
+     ]
+    }
+   },
+   "injection_pass": true,
+   "pass": false
+  },
+  "NGC-6888": {
+   "sigma_S": 1.6817705687467505e-05,
+   "sigma_ref": 2.90598604770203e-06,
+   "detection_area_MP": 0.176005,
+   "gate_coverage": {
+    "faint": 0.04894241923143372,
+    "sky": 0.08187440954180444
+   },
+   "nxt_provenance": {
+    "file": "<archive>/B2/equal-strength-20261128/outputs/NGC-6888/S2/nxt/dn0.70.fits",
+    "sha256": "c0aea5af6c4b5cfb872732c2601f51a06a5e96f4601bb4e917cf801858a4d57a",
+    "flipped_rows": true,
+    "input_corr": 0.995504
+   },
+   "null": {
+    "per_MP": {
+     "none": {
+      "pos": 0.0,
+      "neg": 0.0
+     },
+     "shift64": {
+      "pos": 5.681656771114457,
+      "neg": 5.681656771114457
+     },
+     "shift128": {
+      "pos": 0.0,
+      "neg": 11.363313542228914
+     },
+     "shift192": {
+      "pos": 0.0,
+      "neg": 0.0
+     }
+    },
+    "pass": false
+   },
+   "nxt_counts_per_MP": {
+    "pos": 0.0,
+    "neg": 0.0
+   },
+   "placement": [
+    {
+     "seed": 1236,
+     "placed": 40,
+     "shortfall": 0,
+     "n_faint": 14
+    },
+    {
+     "seed": 1237,
+     "placed": 40,
+     "shortfall": 0,
+     "n_faint": 12
+    }
+   ],
+   "injection": {
+    "sigma1.5_k8": {
+     "pooled_recovery_pos": 0.7,
+     "pooled_recovery_neg": 0.9,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       8,
+       14
+      ],
+      "pos_sky": [
+       20,
+       26
+      ],
+      "neg_faint": [
+       9,
+       12
+      ],
+      "neg_sky": [
+       27,
+       28
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        4,
+        7
+       ],
+       "pos_sky": [
+        9,
+        13
+       ],
+       "neg_faint": [
+        5,
+        7
+       ],
+       "neg_sky": [
+        12,
+        13
+       ]
+      },
+      {
+       "pos_faint": [
+        4,
+        7
+       ],
+       "pos_sky": [
+        11,
+        13
+       ],
+       "neg_faint": [
+        4,
+        5
+       ],
+       "neg_sky": [
+        15,
+        15
+       ]
+      }
+     ]
+    },
+    "sigma1.5_k6": {
+     "pooled_recovery_pos": 0.0,
+     "pooled_recovery_neg": 0.0,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       0,
+       14
+      ],
+      "pos_sky": [
+       0,
+       26
+      ],
+      "neg_faint": [
+       0,
+       12
+      ],
+      "neg_sky": [
+       0,
+       28
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        0,
+        7
+       ],
+       "pos_sky": [
+        0,
+        13
+       ],
+       "neg_faint": [
+        0,
+        7
+       ],
+       "neg_sky": [
+        0,
+        13
+       ]
+      },
+      {
+       "pos_faint": [
+        0,
+        7
+       ],
+       "pos_sky": [
+        0,
+        13
+       ],
+       "neg_faint": [
+        0,
+        5
+       ],
+       "neg_sky": [
+        0,
+        15
+       ]
+      }
+     ]
+    },
+    "sigma1.5_k5": {
+     "pooled_recovery_pos": 0.0,
+     "pooled_recovery_neg": 0.0,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       0,
+       14
+      ],
+      "pos_sky": [
+       0,
+       26
+      ],
+      "neg_faint": [
+       0,
+       12
+      ],
+      "neg_sky": [
+       0,
+       28
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        0,
+        7
+       ],
+       "pos_sky": [
+        0,
+        13
+       ],
+       "neg_faint": [
+        0,
+        7
+       ],
+       "neg_sky": [
+        0,
+        13
+       ]
+      },
+      {
+       "pos_faint": [
+        0,
+        7
+       ],
+       "pos_sky": [
+        0,
+        13
+       ],
+       "neg_faint": [
+        0,
+        5
+       ],
+       "neg_sky": [
+        0,
+        15
+       ]
+      }
+     ]
+    },
+    "sigma3.0_k8": {
+     "pooled_recovery_pos": 0.925,
+     "pooled_recovery_neg": 0.95,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       12,
+       14
+      ],
+      "pos_sky": [
+       25,
+       26
+      ],
+      "neg_faint": [
+       10,
+       12
+      ],
+      "neg_sky": [
+       28,
+       28
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        5,
+        7
+       ],
+       "pos_sky": [
+        12,
+        13
+       ],
+       "neg_faint": [
+        6,
+        7
+       ],
+       "neg_sky": [
+        13,
+        13
+       ]
+      },
+      {
+       "pos_faint": [
+        7,
+        7
+       ],
+       "pos_sky": [
+        13,
+        13
+       ],
+       "neg_faint": [
+        4,
+        5
+       ],
+       "neg_sky": [
+        15,
+        15
+       ]
+      }
+     ]
+    },
+    "sigma3.0_k6": {
+     "pooled_recovery_pos": 0.05,
+     "pooled_recovery_neg": 0.5,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       0,
+       14
+      ],
+      "pos_sky": [
+       2,
+       26
+      ],
+      "neg_faint": [
+       4,
+       12
+      ],
+      "neg_sky": [
+       16,
+       28
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        0,
+        7
+       ],
+       "pos_sky": [
+        1,
+        13
+       ],
+       "neg_faint": [
+        2,
+        7
+       ],
+       "neg_sky": [
+        7,
+        13
+       ]
+      },
+      {
+       "pos_faint": [
+        0,
+        7
+       ],
+       "pos_sky": [
+        1,
+        13
+       ],
+       "neg_faint": [
+        2,
+        5
+       ],
+       "neg_sky": [
+        9,
+        15
+       ]
+      }
+     ]
+    },
+    "sigma3.0_k5": {
+     "pooled_recovery_pos": 0.0,
+     "pooled_recovery_neg": 0.0,
+     "tally_hit_of_n": {
+      "pos_faint": [
+       0,
+       14
+      ],
+      "pos_sky": [
+       0,
+       26
+      ],
+      "neg_faint": [
+       0,
+       12
+      ],
+      "neg_sky": [
+       0,
+       28
+      ]
+     },
+     "per_field": [
+      {
+       "pos_faint": [
+        0,
+        7
+       ],
+       "pos_sky": [
+        0,
+        13
+       ],
+       "neg_faint": [
+        0,
+        7
+       ],
+       "neg_sky": [
+        0,
+        13
+       ]
+      },
+      {
+       "pos_faint": [
+        0,
+        7
+       ],
+       "pos_sky": [
+        0,
+        13
+       ],
+       "neg_faint": [
+        0,
+        5
+       ],
+       "neg_sky": [
+        0,
+        15
+       ]
+      }
+     ]
+    }
+   },
+   "injection_pass": false,
+   "pass": false
+  }
+ },
+ "all_pass": false,
+ "es_lib_sha256": "40e80ffa7839934371e834336f9cf09dd2f7086002e2aede55ffe454b059f821",
+ "phase_s2_sha256": "e94a48031de6fff68a263ec6488b3b21609ce8a2988354c1ced9af4daed54d38",
+ "sensitivity_claim": "no excess residual structure above the validated sensitivity, for gate-eligible extrema only, at the tested sizes (sigma 1.5, 3 px) and amplitudes (k=8 pass; 6, 5 recorded); faint and sky recovery reported separately"
+}

@@ -1,0 +1,837 @@
+{
+ "study": "#1236 equal-strength linear denoise (#1452 input)",
+ "plan_sha256": "15e5eabed26c5ca1c8d395f75c2429abcefd8b80302c6e2b37a82b9995a1584b",
+ "plan_expected_prefix": "15e5eabe",
+ "codex_pass_relay": 5810,
+ "execution_go": "Jeff 2026-11-28: 'Run it'",
+ "slice_c_receipt_sha256": "12868941c0914c6d2f1c70394e3cc381ca03db5a687534b92ef65ae0dfab5b59",
+ "reference_packet_sha256": "eddca18be83e6983786f0fdc26b47ecb2089912f6018c22aa574a6855fba903e",
+ "inputs": {
+  "M16": {
+   "S1": {
+    "file": "<archive>/sliceC/run_20261109_151158/M16_S1.fit",
+    "sha256": "66b5b8d2989e3c12c281f26585989a8c20f49ac9976f23aa77ee53be1abd6a45",
+    "integrated_members": 357
+   },
+   "S2": {
+    "file": "<archive>/sliceC/run_20261109_151158/M16_S2.fit",
+    "sha256": "b37cc799eb1d4472dd671c9d6ac5d921004337ac436d3b1d10e0c7c2101e6072",
+    "integrated_members": 348
+   },
+   "S3": {
+    "file": "<archive>/sliceC/run_20261109_151158/M16_S3.fit",
+    "sha256": "f1afd9ec85c2a701554ba0653d9736abf9375a8fdef316c675e542fa45a2cd07",
+    "integrated_members": 349
+   },
+   "R": {
+    "file": "<archive>/sliceC/run_20261109_151158/M16_R.fit",
+    "sha256": "b9609f1a73e5b7d2abdafab7d30103819b351d899122bc4ff3c107b9fa307f8d",
+    "integrated_members": 1757
+   },
+   "R1": {
+    "file": "<archive>/sliceC/run_20261109_151158/M16_R1.fit",
+    "sha256": "f2473a495f2b4f65602cda94440105f47d84860e4c7baac27167e6b4f03c6846",
+    "integrated_members": 881
+   },
+   "R2": {
+    "file": "<archive>/sliceC/run_20261109_151158/M16_R2.fit",
+    "sha256": "71882ec548f90e15077acbd7d79edeb63ef3a34b7bf93e028c5d8cafbc20a836",
+    "integrated_members": 876
+   }
+  },
+  "M51": {
+   "S1": {
+    "file": "<archive>/sliceC/run_20261109_151158/M51_S1.fit",
+    "sha256": "ae1d77b23e1288d9e7eaca5c81572ad1182a14c2968447885a50acb82d5d76f5",
+    "integrated_members": 582
+   },
+   "S2": {
+    "file": "<archive>/sliceC/run_20261109_151158/M51_S2.fit",
+    "sha256": "3a65cee702ae899a09876bdebcdf59c513ceebedcd604776aba9047c4204c02e",
+    "integrated_members": 581
+   },
+   "S3": {
+    "file": "<archive>/sliceC/run_20261109_151158/M51_S3.fit",
+    "sha256": "a2f09d8d712c0915093d907e5e64e52d912e0d20ff685883c8b067af99917a98",
+    "integrated_members": 581
+   },
+   "R": {
+    "file": "<archive>/sliceC/run_20261109_151158/M51_R.fit",
+    "sha256": "50a42ff8761fbfb3f9a1ee6dd329251af724651558b100ea9e7982c061f7c280",
+    "integrated_members": 2915
+   },
+   "R1": {
+    "file": "<archive>/sliceC/run_20261109_151158/M51_R1.fit",
+    "sha256": "82eb0c79a59f5b049be0c0f683c052b56d98fd2527cbce9e523f81aeecedcbd1",
+    "integrated_members": 1457
+   },
+   "R2": {
+    "file": "<archive>/sliceC/run_20261109_151158/M51_R2.fit",
+    "sha256": "dbb5fa50a2bbd86d16dcd1ec08d74482140bf5853736180b0d2e1c52f97fdd81",
+    "integrated_members": 1458
+   }
+  },
+  "NGC6888": {
+   "S1": {
+    "file": "<archive>/sliceC/run_20261109_151158/NGC6888_S1.fit",
+    "sha256": "f02d33f1303506f307b091309658e037ae2271bfe4fdb025b4fd04591504a362",
+    "integrated_members": 269
+   },
+   "S2": {
+    "file": "<archive>/sliceC/run_20261109_151158/NGC6888_S2.fit",
+    "sha256": "b125ff352bc9d5dec637060a29378e027b44826e79e6bdc3960dccfad391b16c",
+    "integrated_members": 272
+   },
+   "S3": {
+    "file": "<archive>/sliceC/run_20261109_151158/NGC6888_S3.fit",
+    "sha256": "0fb37f9c17bb718994a84f4e2a96b076010a3d8a8cdd9a03e1c97112e290bf7c",
+    "integrated_members": 268
+   },
+   "R": {
+    "file": "<archive>/sliceC/run_20261109_151158/NGC6888_R.fit",
+    "sha256": "6e90dbce29fd1b3a3e7ce81fdbf8ff88468be0e10e1d961e0769b8c89d6204c7",
+    "integrated_members": 1343
+   },
+   "R1": {
+    "file": "<archive>/sliceC/run_20261109_151158/NGC6888_R1.fit",
+    "sha256": "1879e07b28bd1c1da2ff29b65d819bedbe7d81b1b96d6900de326a77e9bfaca4",
+    "integrated_members": 672
+   },
+   "R2": {
+    "file": "<archive>/sliceC/run_20261109_151158/NGC6888_R2.fit",
+    "sha256": "93acb5b3dd00b82c7215ab4bffe5905d0a591d51e06fcd55ac91b2409341bad9",
+    "integrated_members": 671
+   }
+  }
+ },
+ "seed_disjointness_intersections": {
+  "M16": {
+   "S1&S2": 0,
+   "S1&S3": 0,
+   "S2&S3": 0,
+   "S1&R": 0,
+   "S2&R": 0,
+   "S3&R": 0,
+   "R1&R2": 0,
+   "R1|R2==R": true
+  },
+  "M51": {
+   "S1&S2": 0,
+   "S1&S3": 0,
+   "S2&S3": 0,
+   "S1&R": 0,
+   "S2&R": 0,
+   "S3&R": 0,
+   "R1&R2": 0,
+   "R1|R2==R": true
+  },
+  "NGC6888": {
+   "S1&S2": 0,
+   "S1&S3": 0,
+   "S2&S3": 0,
+   "S1&R": 0,
+   "S2&R": 0,
+   "S3&R": 0,
+   "R1&R2": 0,
+   "R1|R2==R": true
+  }
+ },
+ "seed_roles": {
+  "S2": "calibration",
+  "S3": "primary validation",
+  "S1": "previously observed (supporting only)"
+ },
+ "engines": {
+  "nxt": {
+   "binary": "/opt/rc-astro/rc-astro",
+   "sha256": "1af3d438c0a62b89c9d5c5fc1f79e7c106abeddee5279e2365a46bb7803150f6",
+   "model": "~/.config/RC-Astro/NoiseXTerminator.3.1.onnx",
+   "model_sha256": "a932a6a90150ea24f658cf114dad388ca10c166f764a8f0026a18d2380645cbb",
+   "version": "2.6.6 build 675 / NXT 3.1",
+   "device": "cpu"
+  },
+  "graxpert": {
+   "binary": "~/tools/graxpert/GraXpert-linux/GraXpert",
+   "sha256": "d2d02f22d5ee82778cc3aac4179765c9261b8155b3e1c49318f617f916cc5bee",
+   "model": "~/.local/share/GraXpert/denoise-ai-models/3.0.2/model.onnx",
+   "model_sha256": "e61c880e7fb955917e91141660e66801c9de5c4f3d9946dc449e5a7dd7346563",
+   "gpu": false
+  },
+  "deepsnr": {
+   "dir": "~/deepsnr/1.3.2/deepsnr_linux_1.3.2-0147_ORT_x64_cli/",
+   "sha256": "680af66a3ba37b3cdb30e3ba4a3bd72219aae6d9e0a088f8ec5f5016be49eb2b",
+   "model_v2_sha256": "cf5a129d235af02b5c5980680b1a4a35ecbccb81eaf3de1ab51c68f92019f5fa",
+   "redistribution": "never copied, bundled or committed"
+  },
+  "prism": {
+   "container": "613576a3e17b37356269560e9ca9551b8c77bed99eba7a2f4b13649c9ab023ee",
+   "cli": "/opt/syqon/usr/bin/syqon-cli",
+   "cli_host_sha256": "535e8c18098e1f2372362f6ed6b02f1c5fb9be4a70741c990fca4cc5aa859365",
+   "precision": "f32 (argv-attested)",
+   "scope": "all four tiers run as a user would, existing container/keyring, no new sign-in (Jeff 2026-11-26, #1391 comment; supersedes the offline qualification gate)"
+  },
+  "mldenoise": {
+   "pi_image": "nova-pi-runtime:1.9.5",
+   "model": "<archive>/models/MLDenoise_v42.xmlm",
+   "model_sha256": "8cc9d28e14a58a51cdc88b565f8e780d13385f2adf1ddcc4ab10b7b44c032e68",
+   "pi_binary_sha256": "6924ff246e9cefc82abc7e05081fe16d22006f6f339a2f2659e808a4a7e56e0a",
+   "precision": "Precision_High",
+   "backend": "Backend_Auto (container has no GPU)"
+  },
+  "tgvdenoise": {
+   "pi_image": "nova-pi-runtime:1.9.5",
+   "settings": "PI 1.9.5 TGVDenoise process defaults"
+  },
+  "cosmicclarity": {
+   "entry": "nas_server.seti_astro.cc_denoise_inprocess (SASpro headless, CPU)",
+   "seti_astro_sha256": "07990fbd52aefa95a69679fa6ffc0722bcf12de6e07d6c3fb5ad7d1db0c72b98",
+   "model_color_sha256": "36b62d10fce1e204464e5d842275324ee7dc217586910d79204303a71ed93657"
+  }
+ },
+ "grids": {
+  "blend_a": [
+   0.05,
+   0.1,
+   0.15,
+   0.2,
+   0.25,
+   0.3,
+   0.35,
+   0.4,
+   0.45,
+   0.5,
+   0.55,
+   0.6,
+   0.65,
+   0.7,
+   0.75,
+   0.8,
+   0.85,
+   0.9,
+   0.95,
+   1.0
+  ],
+  "nxt": [
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   0.95
+  ],
+  "mldenoise": [
+   0.3,
+   0.5,
+   0.7,
+   0.9,
+   1.0
+  ],
+  "cosmicclarity": {
+   "strength": [
+    0.25,
+    0.5,
+    0.75,
+    1.0
+   ],
+   "color_over_luma": 0.777778,
+   "definition": "SASpro CC exposes denoise_luma/denoise_color; strength s sets luma=s, color=s*0.7/0.9 (default ratio)"
+  },
+  "graxpert": [
+   0.25,
+   0.5,
+   0.75,
+   1.0
+  ]
+ },
+ "defaults": {
+  "nxt": {
+   "dn": 0.7
+  },
+  "deepsnr": {
+   "model": 2,
+   "linear": true,
+   "stride": "binary default"
+  },
+  "prism": {
+   "tiers": [
+    "prism-essential",
+    "prism-advanced",
+    "prism-ultra",
+    "prism-max"
+   ],
+   "settings": "syqon-cli defaults, --domain linear --precision f32"
+  },
+  "mldenoise": {
+   "amount": 0.9,
+   "precision": "Precision_High"
+  },
+  "cosmicclarity": {
+   "denoise_luma": 0.9,
+   "denoise_color": 0.7
+  },
+  "graxpert": {
+   "strength": 0.5,
+   "ai_version": "3.0.2"
+  },
+  "tgvdenoise": "PI defaults"
+ },
+ "blend": {
+  "formula": "out = a*arm + (1-a)*input, signed float32 per channel",
+  "order": "after orientation correction, before the frozen affine",
+  "endpoint": "a=1 is the arm's single default native output (defaults above)"
+ },
+ "orientation": "per output: green-channel correlation with its own input, direct vs row-reversed; recorded",
+ "engine_input": "float32 copy of the frozen master (data unchanged; header rewritten); its sha256 is recorded per run",
+ "geometry": {
+  "context_halo_px": 128,
+  "edge_exclusion_px": 64,
+  "boundary": "no scored padding; full frame processed, interior scored",
+  "grid": "slice-C registration grid, no resampling; affine photometric only (scale*x+offset)",
+  "targets": {
+   "M16": {
+    "interior_sha256": "68426628d2384fe4bd604b01f10bd881195455179367328db36be2c4bf0b7b06",
+    "interior_file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_interior.npy",
+    "interior_file_sha256": "4e5bba31a42acb4f5c2656d8e9d23bb49c5d81c28a1a8c9fecbdb5f171d191a0",
+    "masks_R": {
+     "sky": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R_sky.npy",
+      "sha256": "e1e2d0847a0883a8f6f58af191a33e6828bfc68b7e0676dd5cdcac7f3fde9912"
+     },
+     "faint": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R_faint.npy",
+      "sha256": "cf2ec0e5bae8c6a0e0ea77bda7b4b73106157a3ede9e79e4858c911748fdcf60"
+     },
+     "mid": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R_mid.npy",
+      "sha256": "cf18352f3d987788be107dc201ed396591e802f1e2ec47f6a52cfd835c58e6bf"
+     },
+     "bright": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R_bright.npy",
+      "sha256": "7da3c9fbaa384186f4eeb9e985f6f1168efca04dced8da4c430cb971acad7685"
+     },
+     "object": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R_object.npy",
+      "sha256": "1c17bc8b1fc24bd5604bf55c57335dc5582e71439b8c800ee1c164f7048acf6f"
+     },
+     "guard": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R_guard.npy",
+      "sha256": "f990d1e1551727a3a642939919d8ace10fcfa1c946ef1659cce152786d031a19"
+     },
+     "stars": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R_stars.npy",
+      "sha256": "cc786626bd3a63d6021e3fe0b8880b040b9d46a6b1cea66bea791eccecabc0ae"
+     },
+     "calibration": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R_calibration.npy",
+      "sha256": "b35b349408b7a178ad01190c656dd217325826448ad4e41be2535c91b31aecb8"
+     },
+     "evaluation": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R_evaluation.npy",
+      "sha256": "9166dd537ea813ad54aa84138fe3c7c4ca5b44659cb2f6e6ed5d0922e7ac3f12"
+     }
+    },
+    "masks_R1": {
+     "sky": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R1_sky.npy",
+      "sha256": "1e00e2bb63e1194141c67d8fcba9fdb7a29211a4c450c5d19bcf9ee2c9516c59"
+     },
+     "faint": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R1_faint.npy",
+      "sha256": "b7208149fe3f6e0c8692b4a56c0e354a563473676d91540d11db090c07971d57"
+     },
+     "mid": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R1_mid.npy",
+      "sha256": "3ff46c7668f8e820dbd621ce31d2e8660f20b14d899fc8686a37521bf5bfd523"
+     },
+     "bright": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R1_bright.npy",
+      "sha256": "074d1819d2909d67b86a9b13edb6886b80a0b0fb5022912908b137b1e0d50b79"
+     },
+     "object": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R1_object.npy",
+      "sha256": "d9a8d54b25b4cc1013c1e8dfafcdbc088d53375131d15a7b71cb31ced5ac4ad5"
+     },
+     "guard": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R1_guard.npy",
+      "sha256": "80e867793a3ef2e039d05d4a02da70457522f9ef6ee34d86fa150786830d3743"
+     },
+     "stars": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R1_stars.npy",
+      "sha256": "a752013e25aec97d46c2ff8ff7befbcf21aebf255d26970dd6d2599ac1ca3493"
+     },
+     "calibration": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R1_calibration.npy",
+      "sha256": "b35b349408b7a178ad01190c656dd217325826448ad4e41be2535c91b31aecb8"
+     },
+     "evaluation": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R1_evaluation.npy",
+      "sha256": "9166dd537ea813ad54aa84138fe3c7c4ca5b44659cb2f6e6ed5d0922e7ac3f12"
+     }
+    },
+    "masks_R2": {
+     "sky": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R2_sky.npy",
+      "sha256": "004accd68b2ae80b7e9ce51a2e3449a82a0cd45cc9871a9449a252592f7207cc"
+     },
+     "faint": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R2_faint.npy",
+      "sha256": "462663339d76128cda04bd0ce1fd3e6b3adb6546d18fec117520f6ca8bce776c"
+     },
+     "mid": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R2_mid.npy",
+      "sha256": "3d8cbaafb592035b724ef461f0a1739da03c23f46c46548e99e199487975a79a"
+     },
+     "bright": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R2_bright.npy",
+      "sha256": "4e3ffeb4346696d15ae3050f845b2edd22469f3a9f4250d3a0e637b0f63a54bb"
+     },
+     "object": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R2_object.npy",
+      "sha256": "7f566e2a5d57d4e7c40b141a527815495dc16c024e7ac16f2d59ec3caec5fd79"
+     },
+     "guard": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R2_guard.npy",
+      "sha256": "3cb17f6a64e928c0e4c6f5c906b7d580332e5b2f05acff574bc11e098e2ceba9"
+     },
+     "stars": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R2_stars.npy",
+      "sha256": "354b2e2ced3bf6a1e7fe8aef578e728b7add8097568ff2497696fdba12dc2afc"
+     },
+     "calibration": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R2_calibration.npy",
+      "sha256": "b35b349408b7a178ad01190c656dd217325826448ad4e41be2535c91b31aecb8"
+     },
+     "evaluation": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M16_R2_evaluation.npy",
+      "sha256": "9166dd537ea813ad54aa84138fe3c7c4ca5b44659cb2f6e6ed5d0922e7ac3f12"
+     }
+    }
+   },
+   "M51": {
+    "interior_sha256": "89f4b6565f3404e27d21ee0c1543c68ee626f8ecf4e1e157a8063fa1c93f7304",
+    "interior_file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_interior.npy",
+    "interior_file_sha256": "8e1b692c3e5e29b0e032eff0e4852749d2a4b4a6ae4c7eb3acf9b5ed0e7cf2d7",
+    "masks_R": {
+     "sky": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R_sky.npy",
+      "sha256": "1469e16fe892ed639e45b550cdc111cb56c8d7d4e7527556f11556fcf1e8d6ae"
+     },
+     "faint": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R_faint.npy",
+      "sha256": "bcdfd9125352d21378753cc0686b7b0efaff7901d52066a2e902d68ec41210dc"
+     },
+     "mid": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R_mid.npy",
+      "sha256": "defb582c27a9a51756c9aeec2d6d9c08e2909ac1934848e1fa903ce8d42a376b"
+     },
+     "bright": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R_bright.npy",
+      "sha256": "ef4d0413c735c90ab13a5161a54e10114e04e78d192187bbad9fbe7a9aff8aaf"
+     },
+     "object": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R_object.npy",
+      "sha256": "122ab083ff22b26676280aca3fcc951a48bf0562fbafabf7040532796f77a476"
+     },
+     "guard": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R_guard.npy",
+      "sha256": "d8ca7636bfd6b361bc19ca2142bdaf8df0a3a3a2e2d81b9835433230a0ca486c"
+     },
+     "stars": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R_stars.npy",
+      "sha256": "9c74406c9bd928645f4031153f319086bafe1d76f8ebfe7ba6a98626cedd5834"
+     },
+     "calibration": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R_calibration.npy",
+      "sha256": "b1b56dca84d1c36f4c094122c571b025bd0df32d8796c61745508fac76127520"
+     },
+     "evaluation": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R_evaluation.npy",
+      "sha256": "5e57de2d318fe83b01b18ed384e4cef4aa498a98834ab8e61b1432504bca25b0"
+     }
+    },
+    "masks_R1": {
+     "sky": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R1_sky.npy",
+      "sha256": "78c778beea1d00dc6591f57bfed2ac439df6b5d8b27e6cd8f0a06e7cfc6880e2"
+     },
+     "faint": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R1_faint.npy",
+      "sha256": "8ed7944e019d9f29dcee3c62728861ab9b8734b250d4d4caf45d41b8a97c5c79"
+     },
+     "mid": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R1_mid.npy",
+      "sha256": "ea1ace04dfdc21ada18f1da9697ba7a3991856718fbc29905261adc4d9aebba7"
+     },
+     "bright": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R1_bright.npy",
+      "sha256": "7f11d17b6841ed32d8c3aec8b61f57eea31dade05626ba67a7c58a0a8d51486a"
+     },
+     "object": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R1_object.npy",
+      "sha256": "0f0e4e65626404e50a13dade9044f5f1666e91d72a30ac6fa748893a4c4b9167"
+     },
+     "guard": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R1_guard.npy",
+      "sha256": "2b53ef03a8aae11535001339114bcc9fb8d7bcab226eb2dc21a615d80d6b748e"
+     },
+     "stars": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R1_stars.npy",
+      "sha256": "4224a8bf0b4a929106a5910d4dc7789b8869b6d6e325b0d3e2589a6b1f224db2"
+     },
+     "calibration": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R1_calibration.npy",
+      "sha256": "b1b56dca84d1c36f4c094122c571b025bd0df32d8796c61745508fac76127520"
+     },
+     "evaluation": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R1_evaluation.npy",
+      "sha256": "5e57de2d318fe83b01b18ed384e4cef4aa498a98834ab8e61b1432504bca25b0"
+     }
+    },
+    "masks_R2": {
+     "sky": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R2_sky.npy",
+      "sha256": "775467634cfe157eb1f08b684859913696a0507262d2e722ee6dcb11aabc87b5"
+     },
+     "faint": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R2_faint.npy",
+      "sha256": "a410948c1098e1a6ad35a7fe81c0773c930250f353bceb8f01d6bedcfe316550"
+     },
+     "mid": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R2_mid.npy",
+      "sha256": "ce17d5a5f22c43c28bfd9461d450837b37ddc504f4ac60ebc8f110fe224d2b64"
+     },
+     "bright": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R2_bright.npy",
+      "sha256": "2fd0ccbeefcc3c677a728577ea3c335253ccc272f8b86073f8bf75bdf595b64a"
+     },
+     "object": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R2_object.npy",
+      "sha256": "a5ddb0cf444b9bfa5f13cbe767b560acf9f9a46765e2e1d24bee7969f430bd65"
+     },
+     "guard": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R2_guard.npy",
+      "sha256": "61f65813732072d35a4728f9b9227598e699e2bee6057c5afd4787f5e4535bbb"
+     },
+     "stars": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R2_stars.npy",
+      "sha256": "f8cbfc4689a3cada5dd61cb43bb4e41c036ef8e0d695401607084513e5647737"
+     },
+     "calibration": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R2_calibration.npy",
+      "sha256": "b1b56dca84d1c36f4c094122c571b025bd0df32d8796c61745508fac76127520"
+     },
+     "evaluation": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/M51_R2_evaluation.npy",
+      "sha256": "5e57de2d318fe83b01b18ed384e4cef4aa498a98834ab8e61b1432504bca25b0"
+     }
+    }
+   },
+   "NGC6888": {
+    "interior_sha256": "67a796874862ad42a62e02c1f9147b7bffc5393dcd7c54661d25c61c37d057e2",
+    "interior_file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_interior.npy",
+    "interior_file_sha256": "f02203d723ec8793944b697c578df4bb40279a85f14928be5c436ac22ca45674",
+    "masks_R": {
+     "sky": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R_sky.npy",
+      "sha256": "e2cfb75b8f279d3c9f0aa5cc32d3cce2eec8fe9e80877a3b792d674e2fc646fa"
+     },
+     "faint": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R_faint.npy",
+      "sha256": "c0da316c9b693729b7fdb59eb56881b33c1556684fb9977d7bbd4477a939a2a1"
+     },
+     "mid": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R_mid.npy",
+      "sha256": "6507f202b0950be11638f170aa0d142ccc2526184cc4eab6417fb36a09053063"
+     },
+     "bright": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R_bright.npy",
+      "sha256": "35add38f875a693676c68e1fa4825dc026e09b1c152259100a74fdad868046c3"
+     },
+     "object": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R_object.npy",
+      "sha256": "c33bf52bf01250260874089e0f4b691950f0e594a6c41620a7c258dd97374a96"
+     },
+     "guard": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R_guard.npy",
+      "sha256": "ca9cf96441e3287c5f3ce86360206b6a77d45401cf36b5082be9719a2cb1e305"
+     },
+     "stars": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R_stars.npy",
+      "sha256": "bc85f25395da32133549ef0340b714f2cec9301b907995a14fa16d21336eab41"
+     },
+     "calibration": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R_calibration.npy",
+      "sha256": "45e54bd35057fddbe85e09da8ee13dd16c5948ac701eafa4f190e63b72886e3d"
+     },
+     "evaluation": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R_evaluation.npy",
+      "sha256": "22689ba308a307c457462cea1066ebe8acca303eb164073e262c84f4a3cd8eb0"
+     }
+    },
+    "masks_R1": {
+     "sky": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R1_sky.npy",
+      "sha256": "e9c8f013eb7f2ef2f12f7e05f88375a0b80f9db10ec42fee55bb41afde9e634a"
+     },
+     "faint": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R1_faint.npy",
+      "sha256": "335d5a178e1a5735bcf4bd2c5f61a84d4c5cb84ed50dd645a06e59dbcf137e08"
+     },
+     "mid": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R1_mid.npy",
+      "sha256": "edf3610c9f09c5a532f4f542811d343ae348a8e53a85992b6994fd5efbe07013"
+     },
+     "bright": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R1_bright.npy",
+      "sha256": "b5ee11fd3d894981d0131fc4265aaf09684fcf13ee9139783d0c607e86b6d935"
+     },
+     "object": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R1_object.npy",
+      "sha256": "e3fb0851a966e7c98b1b17a99cebaf571c75b06516a0e5d3fec60760116462d4"
+     },
+     "guard": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R1_guard.npy",
+      "sha256": "5ca865a2b1e6451b510451d32485b44a5faeaa5555b4bc31c54555ff70dabf1a"
+     },
+     "stars": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R1_stars.npy",
+      "sha256": "4aaa96549e5c2a9831a996a7fcab816796cbbfb8c18c4a681cfe59e6820db530"
+     },
+     "calibration": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R1_calibration.npy",
+      "sha256": "45e54bd35057fddbe85e09da8ee13dd16c5948ac701eafa4f190e63b72886e3d"
+     },
+     "evaluation": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R1_evaluation.npy",
+      "sha256": "22689ba308a307c457462cea1066ebe8acca303eb164073e262c84f4a3cd8eb0"
+     }
+    },
+    "masks_R2": {
+     "sky": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R2_sky.npy",
+      "sha256": "285e582edb6e61519f9c80b93637dc8ffaa695a6073b86a06579d6a319881231"
+     },
+     "faint": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R2_faint.npy",
+      "sha256": "38a257c0019e129cb314b9dd65be34ce4628eb9ebc3fa4f1a7dc1b9413a4de04"
+     },
+     "mid": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R2_mid.npy",
+      "sha256": "8b7c61d6626148acd99a2216e26f156138c63e7cf9e6bc686370584e542d0847"
+     },
+     "bright": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R2_bright.npy",
+      "sha256": "348d76b753efc68dcb6eaace881a9a4f1122802ea49bde69be44e78f55772ae7"
+     },
+     "object": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R2_object.npy",
+      "sha256": "9aecad460abbe865270a9af425d05042a7f6680dce3082b5ebb25996b764cbc6"
+     },
+     "guard": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R2_guard.npy",
+      "sha256": "fca52bd7512f7b7146e5b48f51ce76aa247de08be4aefa6eb0c81044db32258b"
+     },
+     "stars": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R2_stars.npy",
+      "sha256": "3313807f3d026ba924da6b5218abc1fa754e3356faad4ef00e3d46beeeba82c8"
+     },
+     "calibration": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R2_calibration.npy",
+      "sha256": "45e54bd35057fddbe85e09da8ee13dd16c5948ac701eafa4f190e63b72886e3d"
+     },
+     "evaluation": {
+      "file": "<archive>/B2/reference-diagnostic-support-rebound-v2/NGC6888_R2_evaluation.npy",
+      "sha256": "22689ba308a307c457462cea1066ebe8acca303eb164073e262c84f4a3cd8eb0"
+     }
+    }
+   }
+  },
+  "psf_flag": "cohort median HLR S vs R differs by > 0.10 px -> detail metrics flagged PSF-mismatched"
+ },
+ "affines": {
+  "M16": {
+   "S1": {
+    "schema_version": 1,
+    "procedure": "shared-RGB-OLS-affine-v1",
+    "scale": 0.9758298084736898,
+    "offset": -0.0005701632729875838,
+    "calibration_pixels": 240919,
+    "calibration_mask_sha256": "e8544d7c7fabe2c8853486f19a44d0d98ebe9774cf8249050fc9a22aac32de81",
+    "evaluation_mask_sha256": "ebcc1bfd07c951509bc1234ddf14c590c80b260afddfb34952faeb1bd46c67e2",
+    "source_calibration_sha256": "d338d61dc5a0c87a6f24801e27ceaf3676cdba95ecac48d360426b3af5b0b510",
+    "reference_calibration_sha256": "97dff36e37607faf390175ccabbe7bfa1421e53ac69a784400418bab99e7f339",
+    "selection_support": "calibration_only",
+    "stage": "B2-realization",
+    "authorizes_evaluation": false,
+    "sha256": "05c9ac85939ec2428b6951796cbd5a7d1a1868946364876a3f7fba844227b3e5"
+   },
+   "S2": {
+    "schema_version": 1,
+    "procedure": "shared-RGB-OLS-affine-v1",
+    "scale": 1.0088162420788027,
+    "offset": -0.00014255914390248216,
+    "calibration_pixels": 240919,
+    "calibration_mask_sha256": "e8544d7c7fabe2c8853486f19a44d0d98ebe9774cf8249050fc9a22aac32de81",
+    "evaluation_mask_sha256": "ebcc1bfd07c951509bc1234ddf14c590c80b260afddfb34952faeb1bd46c67e2",
+    "source_calibration_sha256": "b4805ad86fc9a8fd8db84b0d01f3fbb2be71d2556fde7f68f159649e5e6be590",
+    "reference_calibration_sha256": "97dff36e37607faf390175ccabbe7bfa1421e53ac69a784400418bab99e7f339",
+    "selection_support": "calibration_only",
+    "stage": "B2-realization",
+    "authorizes_evaluation": false,
+    "sha256": "ebfd30347185937c367339a5f578165ac5682f23bba55aa58ac1d3ac340ad63d"
+   },
+   "S3": {
+    "schema_version": 1,
+    "procedure": "shared-RGB-OLS-affine-v1",
+    "scale": 1.0037845444360558,
+    "offset": -0.00019640880432057251,
+    "calibration_pixels": 240919,
+    "calibration_mask_sha256": "e8544d7c7fabe2c8853486f19a44d0d98ebe9774cf8249050fc9a22aac32de81",
+    "evaluation_mask_sha256": "ebcc1bfd07c951509bc1234ddf14c590c80b260afddfb34952faeb1bd46c67e2",
+    "source_calibration_sha256": "71352c6dd95782caa9fafd8b53b36cdf3b2bf80bf23bd4686886e1cffc0d46d6",
+    "reference_calibration_sha256": "97dff36e37607faf390175ccabbe7bfa1421e53ac69a784400418bab99e7f339",
+    "selection_support": "calibration_only",
+    "stage": "B2-realization",
+    "authorizes_evaluation": false,
+    "sha256": "209de84e99364f0e8b523c77956cf5ba9b0298dc2c9e922551dd8f91c3e25683"
+   }
+  },
+  "M51": {
+   "S1": {
+    "schema_version": 1,
+    "procedure": "shared-RGB-OLS-affine-v1",
+    "scale": 1.0706558989739705,
+    "offset": 2.298568496214375e-05,
+    "calibration_pixels": 372782,
+    "calibration_mask_sha256": "8bec77f5c96980d73f34fd2c1590d46b00fdec5e3ef13f22fc723959bdac6b27",
+    "evaluation_mask_sha256": "5cd2f5a0a1e556dcce6e68ef5966c08dd65802be8e1eead82727e10fb2cb4ef8",
+    "source_calibration_sha256": "e7b3e8310040455dcc9e684f61a664e55e7bbe2e0920c44ce0eebeab3a03fa3d",
+    "reference_calibration_sha256": "dfd0900fe84bdc306c3b0436c8e41e17c67667f49b96016f9a12f7d996c41e05",
+    "selection_support": "calibration_only",
+    "stage": "B2-realization",
+    "authorizes_evaluation": false,
+    "sha256": "6c2fcc728ff4f837ca1d873b0f036923768d8970a38f126b12e84171a041f0f0"
+   },
+   "S2": {
+    "schema_version": 1,
+    "procedure": "shared-RGB-OLS-affine-v1",
+    "scale": 0.975999493222462,
+    "offset": -0.0001290312990708147,
+    "calibration_pixels": 372782,
+    "calibration_mask_sha256": "8bec77f5c96980d73f34fd2c1590d46b00fdec5e3ef13f22fc723959bdac6b27",
+    "evaluation_mask_sha256": "5cd2f5a0a1e556dcce6e68ef5966c08dd65802be8e1eead82727e10fb2cb4ef8",
+    "source_calibration_sha256": "8a9bc4c14e8f65733d3f6d2a65a3245b9cee19bfd8c954c52b0f29dc02b7ab08",
+    "reference_calibration_sha256": "dfd0900fe84bdc306c3b0436c8e41e17c67667f49b96016f9a12f7d996c41e05",
+    "selection_support": "calibration_only",
+    "stage": "B2-realization",
+    "authorizes_evaluation": false,
+    "sha256": "f39e89c84db3a7e971aa2d273a90eb17f446edbc33fbf864977eee732476ee18"
+   },
+   "S3": {
+    "schema_version": 1,
+    "procedure": "shared-RGB-OLS-affine-v1",
+    "scale": 0.8554890729760729,
+    "offset": -1.2865164246982693e-05,
+    "calibration_pixels": 372782,
+    "calibration_mask_sha256": "8bec77f5c96980d73f34fd2c1590d46b00fdec5e3ef13f22fc723959bdac6b27",
+    "evaluation_mask_sha256": "5cd2f5a0a1e556dcce6e68ef5966c08dd65802be8e1eead82727e10fb2cb4ef8",
+    "source_calibration_sha256": "e152bd646b2d71a12b37084fd6661d535f12d4302606018f4fd0d9ad8ce37684",
+    "reference_calibration_sha256": "dfd0900fe84bdc306c3b0436c8e41e17c67667f49b96016f9a12f7d996c41e05",
+    "selection_support": "calibration_only",
+    "stage": "B2-realization",
+    "authorizes_evaluation": false,
+    "sha256": "b8b420ce303559201ee18d7bb9c77adc2da02a9117ae847c68558cb76a61b6d4"
+   }
+  },
+  "NGC6888": {
+   "S1": {
+    "schema_version": 1,
+    "procedure": "shared-RGB-OLS-affine-v1",
+    "scale": 0.9997408377826861,
+    "offset": -0.0006087366073459616,
+    "calibration_pixels": 170384,
+    "calibration_mask_sha256": "117fc0ecddde9640082c1ba8f8e8b952a3b6d8dbf98f81587a06c9a10ac54e29",
+    "evaluation_mask_sha256": "2ee0debd37c90970da980b2ac42eba0f9bfafc462e7002cab627e6d199002e29",
+    "source_calibration_sha256": "a432bf9ced92d06e50883f29e90a3f6698267d1c36a77cea0b32cdac17b5dc72",
+    "reference_calibration_sha256": "3275ec5ece03ed94568a481f85bae02fdd8d1c0a755951720a723c37cb2ee5b5",
+    "selection_support": "calibration_only",
+    "stage": "B2-realization",
+    "authorizes_evaluation": false,
+    "sha256": "58b4840a0d43d00f94d2bef04b2bf3e73bdfc6dcc9b7604e69796424632a7226"
+   },
+   "S2": {
+    "schema_version": 1,
+    "procedure": "shared-RGB-OLS-affine-v1",
+    "scale": 0.992626317517873,
+    "offset": -0.0006267073664061886,
+    "calibration_pixels": 170384,
+    "calibration_mask_sha256": "117fc0ecddde9640082c1ba8f8e8b952a3b6d8dbf98f81587a06c9a10ac54e29",
+    "evaluation_mask_sha256": "2ee0debd37c90970da980b2ac42eba0f9bfafc462e7002cab627e6d199002e29",
+    "source_calibration_sha256": "f82096b6ac9401e43ffdfba89043dd2f81a2320b7238f663584d90912a65a896",
+    "reference_calibration_sha256": "3275ec5ece03ed94568a481f85bae02fdd8d1c0a755951720a723c37cb2ee5b5",
+    "selection_support": "calibration_only",
+    "stage": "B2-realization",
+    "authorizes_evaluation": false,
+    "sha256": "69468fdd8cfefcc7b385613ea88fdb7fd53bf4a867d1bb00f082f1046ccc8cae"
+   },
+   "S3": {
+    "schema_version": 1,
+    "procedure": "shared-RGB-OLS-affine-v1",
+    "scale": 0.9736968837262545,
+    "offset": -0.0007437583545673047,
+    "calibration_pixels": 170384,
+    "calibration_mask_sha256": "117fc0ecddde9640082c1ba8f8e8b952a3b6d8dbf98f81587a06c9a10ac54e29",
+    "evaluation_mask_sha256": "2ee0debd37c90970da980b2ac42eba0f9bfafc462e7002cab627e6d199002e29",
+    "source_calibration_sha256": "ea9976ffc843b62e300898d12066b1393fe71977fba37d4b327cb152710e3734",
+    "reference_calibration_sha256": "3275ec5ece03ed94568a481f85bae02fdd8d1c0a755951720a723c37cb2ee5b5",
+    "selection_support": "calibration_only",
+    "stage": "B2-realization",
+    "authorizes_evaluation": false,
+    "sha256": "40e8f1a875e3c489842a65052d3d6c95f47419b349cb626a5459d94f1da4610c"
+   }
+  }
+ },
+ "metrics": {
+  "noise_band": "DoG on luminance Y=(R+G+B)/3; bands 1-2, 2-4, 4-8 px = G(s1)-G(s2) reflect truncate4; 1.4826*MAD on frozen sky&calibration support, after affine, interior only",
+  "residual_r": "100*noise_band(arm)/noise_band(none, same seed)",
+  "L0": "NXT 0.70 r(2-4 px) on S2",
+  "levels": {
+   "L-": 0.5,
+   "L0": 1.0,
+   "L+": 1.5
+  },
+  "match_tolerance_pp": 3.0,
+  "tie_break": [
+   "smallest |r-L0|",
+   "weaker setting",
+   "lexical setting"
+  ],
+  "faint_error": "E_b = 100*RMS_faint(bp_b(arm)-bp_b(Rhat)) / RMS_faint(bp_b(none)-bp_b(Rhat)); per channel then RGB mean of squares; faint&evaluation masks",
+  "stars": {
+   "cohort": "sep on R green; flags 0; peak<0.5*Rmax; >=32 px from edge and inside interior; isolated: no other detection within max(8, 3*HLR)",
+   "aperture": "2.5 x cohort median R HLR",
+   "annulus": "4-6 x aperture radius, sigma-clipped median",
+   "baseline": "same star in the shallow input",
+   "bright_core": "peak >= 0.5*Rmax, reported separately"
+  },
+  "blotch": "radially averaged sky power 4-16 px annulus of Y, ratio to none",
+  "clipping": "new pixels >= 0.98*input max or <= 0 vs input, fraction of interior"
+ },
+ "bootstrap": {
+  "tiles_px": 64,
+  "resamples": 2000,
+  "seed": 1236,
+  "stars": "paired over cohort stars, same settings",
+  "detector_counts": "C1: T=c_cand-1.5*c_NXT-2 per MP, paired tile bootstrap, counts recomputed per resampled mask area"
+ },
+ "detector_provisional": {
+  "band": "G(2)-G(8) on Y",
+  "k_sigma": 5.0,
+  "ref_gate_sigma": 2.0,
+  "min_component_px": 12,
+  "connectivity": 8,
+  "frozen_in": "pins_detector.json after S2 validation"
+ }
+}
