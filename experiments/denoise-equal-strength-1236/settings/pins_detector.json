@@ -1,0 +1,15 @@
+{
+ "plan": "v5 D1/D2 (Codex AMEND 5812)",
+ "gate": "component-extremum",
+ "k_sigma": 5.0,
+ "min_component_px": 8,
+ "ref_gate_sigma": 2.0,
+ "band": "G(2)-G(8) on Y",
+ "connectivity": 8,
+ "area": "(faint|sky)&interior",
+ "validation_file": "detector_validation_attempt2.json",
+ "validation_sha256": "9e101d7bdd0b862f9d5ce8c6d4ac8224ec725a859909b853c09b585947984d33",
+ "es_lib_sha256": "40e80ffa7839934371e834336f9cf09dd2f7086002e2aede55ffe454b059f821",
+ "phase_s2_sha256": "4781553a6670de4ca2c3eff0982a80d0d9374cd1bb07243eaf3ad0bda99c83ed",
+ "frozen_before_candidate_scoring": true
+}

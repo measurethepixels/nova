@@ -1,0 +1,1050 @@
+{
+ "plan_sha256": "15e5eabed26c5ca1c8d395f75c2429abcefd8b80302c6e2b37a82b9995a1584b",
+ "pins_sha256": "e8763a0f0052d9b64c5b9574c9f0fec3b7afb81c65afa147891d1e44802b1e29",
+ "es_lib_sha256": "40e80ffa7839934371e834336f9cf09dd2f7086002e2aede55ffe454b059f821",
+ "phase_s2_sha256": "4781553a6670de4ca2c3eff0982a80d0d9374cd1bb07243eaf3ad0bda99c83ed",
+ "seed": "S2",
+ "rule": "A1 (plan v4): |r_S2 - target| <= 3 pp; tie-break smallest gap, weaker, lexical",
+ "targets": {
+  "M-16": {
+   "L0_r_2_4": 67.26129899315478,
+   "levels": {
+    "L-": {
+     "target_r": 33.63064949657739,
+     "native": {
+      "nxt": {
+       "status": "unmatched",
+       "nearest": "dn0.95",
+       "nearest_r": 55.52158609392333
+      },
+      "mldenoise": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 50.8883243400954
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "s1.00",
+       "nearest_r": 60.69172712077312
+      },
+      "cosmicclarity": {
+       "status": "unmatched",
+       "nearest": "s1.00",
+       "nearest_r": 56.259531777491176
+      }
+     },
+     "blend": {
+      "nxt": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 67.26129899315478
+      },
+      "mldenoise": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 55.61934543199971
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 79.686412676745
+      },
+      "cosmicclarity": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 60.65064415431411
+      },
+      "deepsnr": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 49.18626884999283
+      },
+      "prism-essential": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 57.343952624292726
+      },
+      "prism-advanced": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 69.07852049387112
+      },
+      "prism-ultra": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 55.223776228690355
+      },
+      "prism-max": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 49.11353060824494
+      },
+      "tgvdenoise": {
+       "status": "unmatched",
+       "nearest": "a0.80",
+       "nearest_r": 64.45794241589635
+      }
+     }
+    },
+    "L0": {
+     "target_r": 67.26129899315478,
+     "native": {
+      "nxt": {
+       "status": "matched",
+       "setting": "dn0.70",
+       "r": 67.26129899315478,
+       "qualifying": [
+        "dn0.70"
+       ],
+       "sens_low": "dn0.70",
+       "sens_high": "dn0.70"
+      },
+      "mldenoise": {
+       "status": "matched",
+       "setting": "a0.70",
+       "r": 66.03412238846823,
+       "qualifying": [
+        "a0.70"
+       ],
+       "sens_low": "a0.70",
+       "sens_high": "a0.70"
+      },
+      "graxpert": {
+       "status": "matched",
+       "setting": "s0.75",
+       "r": 69.90771850368989,
+       "qualifying": [
+        "s0.75"
+       ],
+       "sens_low": "s0.75",
+       "sens_high": "s0.75"
+      },
+      "cosmicclarity": {
+       "status": "matched",
+       "setting": "s0.75",
+       "r": 67.09404892153356,
+       "qualifying": [
+        "s0.75"
+       ],
+       "sens_low": "s0.75",
+       "sens_high": "s0.75"
+      }
+     },
+     "blend": {
+      "nxt": {
+       "status": "matched",
+       "setting": "a1.00",
+       "r": 67.26129899315478,
+       "qualifying": [
+        "a1.00",
+        "a0.95"
+       ],
+       "sens_low": "a1.00",
+       "sens_high": "a0.95"
+      },
+      "mldenoise": {
+       "status": "matched",
+       "setting": "a0.75",
+       "r": 67.30638213281507,
+       "qualifying": [
+        "a0.75",
+        "a0.70",
+        "a0.80"
+       ],
+       "sens_low": "a0.80",
+       "sens_high": "a0.70"
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 79.686412676745
+      },
+      "cosmicclarity": {
+       "status": "matched",
+       "setting": "a0.85",
+       "r": 66.40443580313114,
+       "qualifying": [
+        "a0.85",
+        "a0.80",
+        "a0.90"
+       ],
+       "sens_low": "a0.90",
+       "sens_high": "a0.80"
+      },
+      "deepsnr": {
+       "status": "matched",
+       "setting": "a0.65",
+       "r": 66.1396768778452,
+       "qualifying": [
+        "a0.65",
+        "a0.60"
+       ],
+       "sens_low": "a0.65",
+       "sens_high": "a0.60"
+      },
+      "prism-essential": {
+       "status": "matched",
+       "setting": "a0.80",
+       "r": 66.30625879142325,
+       "qualifying": [
+        "a0.80",
+        "a0.75"
+       ],
+       "sens_low": "a0.80",
+       "sens_high": "a0.75"
+      },
+      "prism-advanced": {
+       "status": "matched",
+       "setting": "a1.00",
+       "r": 69.07852049387112,
+       "qualifying": [
+        "a1.00"
+       ],
+       "sens_low": "a1.00",
+       "sens_high": "a1.00"
+      },
+      "prism-ultra": {
+       "status": "matched",
+       "setting": "a0.75",
+       "r": 66.55502247375945,
+       "qualifying": [
+        "a0.75",
+        "a0.70"
+       ],
+       "sens_low": "a0.75",
+       "sens_high": "a0.70"
+      },
+      "prism-max": {
+       "status": "matched",
+       "setting": "a0.65",
+       "r": 67.25516936639066,
+       "qualifying": [
+        "a0.65",
+        "a0.60",
+        "a0.70"
+       ],
+       "sens_low": "a0.70",
+       "sens_high": "a0.60"
+      },
+      "tgvdenoise": {
+       "status": "matched",
+       "setting": "a0.90",
+       "r": 67.31397317769421,
+       "qualifying": [
+        "a0.90",
+        "a0.70",
+        "a0.65",
+        "a0.85",
+        "a0.75",
+        "a0.80"
+       ],
+       "sens_low": "a0.80",
+       "sens_high": "a0.65"
+      }
+     }
+    },
+    "L+": {
+     "target_r": 100.89194848973217,
+     "native": {
+      "nxt": {
+       "status": "unmatched",
+       "nearest": "dn0.30",
+       "nearest_r": 85.82097853369262
+      },
+      "mldenoise": {
+       "status": "unmatched",
+       "nearest": "a0.30",
+       "nearest_r": 85.35209244545929
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "s0.25",
+       "nearest_r": 89.63847443240678
+      },
+      "cosmicclarity": {
+       "status": "unmatched",
+       "nearest": "s0.25",
+       "nearest_r": 88.83714518581296
+      }
+     },
+     "blend": {
+      "nxt": {
+       "status": "matched",
+       "setting": "a0.05",
+       "r": 98.46243503664545,
+       "qualifying": [
+        "a0.05"
+       ]
+      },
+      "mldenoise": {
+       "status": "matched",
+       "setting": "a0.05",
+       "r": 97.94352355864714,
+       "qualifying": [
+        "a0.05"
+       ]
+      },
+      "graxpert": {
+       "status": "matched",
+       "setting": "a0.05",
+       "r": 99.12992329362456,
+       "qualifying": [
+        "a0.05",
+        "a0.10"
+       ]
+      },
+      "cosmicclarity": {
+       "status": "matched",
+       "setting": "a0.05",
+       "r": 98.16280873504235,
+       "qualifying": [
+        "a0.05"
+       ]
+      },
+      "deepsnr": {
+       "status": "unmatched",
+       "nearest": "a0.05",
+       "nearest_r": 97.520980210412
+      },
+      "prism-essential": {
+       "status": "matched",
+       "setting": "a0.05",
+       "r": 98.06530703865944,
+       "qualifying": [
+        "a0.05"
+       ]
+      },
+      "prism-advanced": {
+       "status": "matched",
+       "setting": "a0.05",
+       "r": 98.61199116466345,
+       "qualifying": [
+        "a0.05"
+       ]
+      },
+      "prism-ultra": {
+       "status": "matched",
+       "setting": "a0.05",
+       "r": 97.96094446973242,
+       "qualifying": [
+        "a0.05"
+       ]
+      },
+      "prism-max": {
+       "status": "unmatched",
+       "nearest": "a0.05",
+       "nearest_r": 97.70235441081812
+      },
+      "tgvdenoise": {
+       "status": "unmatched",
+       "nearest": "a0.05",
+       "nearest_r": 96.23948721583697
+      }
+     }
+    }
+   }
+  },
+  "M-51": {
+   "L0_r_2_4": 31.75328328268781,
+   "levels": {
+    "L-": {
+     "target_r": 15.876641641343905,
+     "native": {
+      "nxt": {
+       "status": "unmatched",
+       "nearest": "dn0.90",
+       "nearest_r": 11.657326588997192
+      },
+      "mldenoise": {
+       "status": "unmatched",
+       "nearest": "a0.90",
+       "nearest_r": 11.582096048573334
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "s1.00",
+       "nearest_r": 12.723733440990411
+      },
+      "cosmicclarity": {
+       "status": "matched",
+       "setting": "s1.00",
+       "r": 14.694721317289465,
+       "qualifying": [
+        "s1.00"
+       ]
+      }
+     },
+     "blend": {
+      "nxt": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 31.75328328268781
+      },
+      "mldenoise": {
+       "status": "matched",
+       "setting": "a0.95",
+       "r": 16.160764324956524,
+       "qualifying": [
+        "a0.95"
+       ]
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 56.728758090023646
+      },
+      "cosmicclarity": {
+       "status": "matched",
+       "setting": "a1.00",
+       "r": 17.177469047344342,
+       "qualifying": [
+        "a1.00"
+       ]
+      },
+      "deepsnr": {
+       "status": "matched",
+       "setting": "a0.85",
+       "r": 17.397009439063932,
+       "qualifying": [
+        "a0.85"
+       ]
+      },
+      "prism-essential": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 33.61771988719719
+      },
+      "prism-advanced": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 32.53970195142426
+      },
+      "prism-ultra": {
+       "status": "matched",
+       "setting": "a1.00",
+       "r": 17.60403652812869,
+       "qualifying": [
+        "a1.00"
+       ]
+      },
+      "prism-max": {
+       "status": "matched",
+       "setting": "a0.90",
+       "r": 14.04141503930835,
+       "qualifying": [
+        "a0.90"
+       ]
+      },
+      "tgvdenoise": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 21.293398274167306
+      }
+     }
+    },
+    "L0": {
+     "target_r": 31.75328328268781,
+     "native": {
+      "nxt": {
+       "status": "matched",
+       "setting": "dn0.70",
+       "r": 31.75328328268781,
+       "qualifying": [
+        "dn0.70"
+       ],
+       "sens_low": "dn0.70",
+       "sens_high": "dn0.70"
+      },
+      "mldenoise": {
+       "status": "matched",
+       "setting": "a0.70",
+       "r": 31.664537814382594,
+       "qualifying": [
+        "a0.70"
+       ],
+       "sens_low": "a0.70",
+       "sens_high": "a0.70"
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "s0.75",
+       "nearest_r": 34.99691054292867
+      },
+      "cosmicclarity": {
+       "status": "unmatched",
+       "nearest": "s0.75",
+       "nearest_r": 28.39535872335418
+      }
+     },
+     "blend": {
+      "nxt": {
+       "status": "matched",
+       "setting": "a1.00",
+       "r": 31.75328328268781,
+       "qualifying": [
+        "a1.00"
+       ],
+       "sens_low": "a1.00",
+       "sens_high": "a1.00"
+      },
+      "mldenoise": {
+       "status": "matched",
+       "setting": "a0.80",
+       "r": 29.696841320164797,
+       "qualifying": [
+        "a0.80",
+        "a0.75"
+       ],
+       "sens_low": "a0.80",
+       "sens_high": "a0.75"
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 56.728758090023646
+      },
+      "cosmicclarity": {
+       "status": "matched",
+       "setting": "a0.80",
+       "r": 31.12457371653888,
+       "qualifying": [
+        "a0.80"
+       ],
+       "sens_low": "a0.80",
+       "sens_high": "a0.80"
+      },
+      "deepsnr": {
+       "status": "matched",
+       "setting": "a0.70",
+       "r": 32.23653792812312,
+       "qualifying": [
+        "a0.70"
+       ],
+       "sens_low": "a0.70",
+       "sens_high": "a0.70"
+      },
+      "prism-essential": {
+       "status": "matched",
+       "setting": "a1.00",
+       "r": 33.61771988719719,
+       "qualifying": [
+        "a1.00"
+       ],
+       "sens_low": "a1.00",
+       "sens_high": "a1.00"
+      },
+      "prism-advanced": {
+       "status": "matched",
+       "setting": "a1.00",
+       "r": 32.53970195142426,
+       "qualifying": [
+        "a1.00"
+       ],
+       "sens_low": "a1.00",
+       "sens_high": "a1.00"
+      },
+      "prism-ultra": {
+       "status": "matched",
+       "setting": "a0.80",
+       "r": 33.55287558226032,
+       "qualifying": [
+        "a0.80",
+        "a0.85"
+       ],
+       "sens_low": "a0.85",
+       "sens_high": "a0.80"
+      },
+      "prism-max": {
+       "status": "matched",
+       "setting": "a0.70",
+       "r": 33.34338240896537,
+       "qualifying": [
+        "a0.70"
+       ],
+       "sens_low": "a0.70",
+       "sens_high": "a0.70"
+      },
+      "tgvdenoise": {
+       "status": "matched",
+       "setting": "a0.80",
+       "r": 30.940782485842885,
+       "qualifying": [
+        "a0.80"
+       ],
+       "sens_low": "a0.80",
+       "sens_high": "a0.80"
+      }
+     }
+    },
+    "L+": {
+     "target_r": 47.62992492403171,
+     "native": {
+      "nxt": {
+       "status": "unmatched",
+       "nearest": "dn0.50",
+       "nearest_r": 51.37589490403551
+      },
+      "mldenoise": {
+       "status": "unmatched",
+       "nearest": "a0.50",
+       "nearest_r": 51.25187508590657
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "s0.50",
+       "nearest_r": 56.728758090023646
+      },
+      "cosmicclarity": {
+       "status": "unmatched",
+       "nearest": "s0.50",
+       "nearest_r": 51.64905716712251
+      }
+     },
+     "blend": {
+      "nxt": {
+       "status": "matched",
+       "setting": "a0.75",
+       "r": 48.91694667478128,
+       "qualifying": [
+        "a0.75",
+        "a0.80"
+       ]
+      },
+      "mldenoise": {
+       "status": "matched",
+       "setting": "a0.60",
+       "r": 47.31853446111603,
+       "qualifying": [
+        "a0.60"
+       ]
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 56.728758090023646
+      },
+      "cosmicclarity": {
+       "status": "matched",
+       "setting": "a0.60",
+       "r": 47.91704549064262,
+       "qualifying": [
+        "a0.60"
+       ]
+      },
+      "deepsnr": {
+       "status": "matched",
+       "setting": "a0.55",
+       "r": 46.86253092759031,
+       "qualifying": [
+        "a0.55"
+       ]
+      },
+      "prism-essential": {
+       "status": "matched",
+       "setting": "a0.80",
+       "r": 46.84807732383189,
+       "qualifying": [
+        "a0.80",
+        "a0.75"
+       ]
+      },
+      "prism-advanced": {
+       "status": "matched",
+       "setting": "a0.75",
+       "r": 49.24610899085085,
+       "qualifying": [
+        "a0.75",
+        "a0.80"
+       ]
+      },
+      "prism-ultra": {
+       "status": "matched",
+       "setting": "a0.65",
+       "r": 46.01482673238524,
+       "qualifying": [
+        "a0.65",
+        "a0.60"
+       ]
+      },
+      "prism-max": {
+       "status": "matched",
+       "setting": "a0.55",
+       "r": 47.712480398276554,
+       "qualifying": [
+        "a0.55"
+       ]
+      },
+      "tgvdenoise": {
+       "status": "matched",
+       "setting": "a0.60",
+       "r": 48.0350092330076,
+       "qualifying": [
+        "a0.60"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "NGC-6888": {
+   "L0_r_2_4": 64.39313867214207,
+   "levels": {
+    "L-": {
+     "target_r": 32.196569336071036,
+     "native": {
+      "nxt": {
+       "status": "unmatched",
+       "nearest": "dn0.95",
+       "nearest_r": 54.74117385840001
+      },
+      "mldenoise": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 59.77029643446103
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "s1.00",
+       "nearest_r": 64.99618188839214
+      },
+      "cosmicclarity": {
+       "status": "unmatched",
+       "nearest": "s1.00",
+       "nearest_r": 49.33707528400424
+      }
+     },
+     "blend": {
+      "nxt": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 64.39313867214207
+      },
+      "mldenoise": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 60.73720128943134
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 80.51362921707569
+      },
+      "cosmicclarity": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 53.324155394760595
+      },
+      "deepsnr": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 56.20494667754314
+      },
+      "prism-essential": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 60.10343578204362
+      },
+      "prism-advanced": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 67.01340347018134
+      },
+      "prism-ultra": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 58.240917487931085
+      },
+      "prism-max": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 53.78942318547108
+      },
+      "tgvdenoise": {
+       "status": "unmatched",
+       "nearest": "a0.80",
+       "nearest_r": 54.42523352301179
+      }
+     }
+    },
+    "L0": {
+     "target_r": 64.39313867214207,
+     "native": {
+      "nxt": {
+       "status": "matched",
+       "setting": "dn0.70",
+       "r": 64.39313867214207,
+       "qualifying": [
+        "dn0.70"
+       ],
+       "sens_low": "dn0.70",
+       "sens_high": "dn0.70"
+      },
+      "mldenoise": {
+       "status": "matched",
+       "setting": "a0.70",
+       "r": 65.6615381062232,
+       "qualifying": [
+        "a0.70"
+       ],
+       "sens_low": "a0.70",
+       "sens_high": "a0.70"
+      },
+      "graxpert": {
+       "status": "matched",
+       "setting": "s1.00",
+       "r": 64.99618188839214,
+       "qualifying": [
+        "s1.00"
+       ],
+       "sens_low": "s1.00",
+       "sens_high": "s1.00"
+      },
+      "cosmicclarity": {
+       "status": "unmatched",
+       "nearest": "s0.75",
+       "nearest_r": 59.97732674310504
+      }
+     },
+     "blend": {
+      "nxt": {
+       "status": "matched",
+       "setting": "a1.00",
+       "r": 64.39313867214207,
+       "qualifying": [
+        "a1.00",
+        "a0.95"
+       ],
+       "sens_low": "a1.00",
+       "sens_high": "a0.95"
+      },
+      "mldenoise": {
+       "status": "matched",
+       "setting": "a0.80",
+       "r": 64.9423972793122,
+       "qualifying": [
+        "a0.80",
+        "a0.85",
+        "a0.90",
+        "a0.75",
+        "a0.95"
+       ],
+       "sens_low": "a0.95",
+       "sens_high": "a0.75"
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "a1.00",
+       "nearest_r": 80.51362921707569
+      },
+      "cosmicclarity": {
+       "status": "matched",
+       "setting": "a0.75",
+       "r": 63.65782114891297,
+       "qualifying": [
+        "a0.75",
+        "a0.70",
+        "a0.80"
+       ],
+       "sens_low": "a0.80",
+       "sens_high": "a0.70"
+      },
+      "deepsnr": {
+       "status": "matched",
+       "setting": "a0.70",
+       "r": 64.63903661399759,
+       "qualifying": [
+        "a0.70",
+        "a0.75",
+        "a0.65"
+       ],
+       "sens_low": "a0.75",
+       "sens_high": "a0.65"
+      },
+      "prism-essential": {
+       "status": "matched",
+       "setting": "a0.90",
+       "r": 63.542740954271395,
+       "qualifying": [
+        "a0.90",
+        "a0.85",
+        "a0.95"
+       ],
+       "sens_low": "a0.95",
+       "sens_high": "a0.85"
+      },
+      "prism-advanced": {
+       "status": "matched",
+       "setting": "a1.00",
+       "r": 67.01340347018134,
+       "qualifying": [
+        "a1.00"
+       ],
+       "sens_low": "a1.00",
+       "sens_high": "a1.00"
+      },
+      "prism-ultra": {
+       "status": "matched",
+       "setting": "a0.80",
+       "r": 65.18118514820533,
+       "qualifying": [
+        "a0.80",
+        "a0.85",
+        "a0.75",
+        "a0.90"
+       ],
+       "sens_low": "a0.90",
+       "sens_high": "a0.75"
+      },
+      "prism-max": {
+       "status": "matched",
+       "setting": "a0.70",
+       "r": 64.40215840919046,
+       "qualifying": [
+        "a0.70",
+        "a0.75",
+        "a0.65"
+       ],
+       "sens_low": "a0.75",
+       "sens_high": "a0.65"
+      },
+      "tgvdenoise": {
+       "status": "matched",
+       "setting": "a0.55",
+       "r": 64.42251945647416,
+       "qualifying": [
+        "a0.55",
+        "a1.00",
+        "a0.60",
+        "a0.50"
+       ],
+       "sens_low": "a0.60",
+       "sens_high": "a0.50"
+      }
+     }
+    },
+    "L+": {
+     "target_r": 96.58970800821311,
+     "native": {
+      "nxt": {
+       "status": "unmatched",
+       "nearest": "dn0.30",
+       "nearest_r": 83.78289177738864
+      },
+      "mldenoise": {
+       "status": "unmatched",
+       "nearest": "a0.30",
+       "nearest_r": 83.68275963832549
+      },
+      "graxpert": {
+       "status": "unmatched",
+       "nearest": "s0.25",
+       "nearest_r": 89.91428496943188
+      },
+      "cosmicclarity": {
+       "status": "unmatched",
+       "nearest": "s0.25",
+       "nearest_r": 85.86838623666763
+      }
+     },
+     "blend": {
+      "nxt": {
+       "status": "matched",
+       "setting": "a0.10",
+       "r": 96.04862040894722,
+       "qualifying": [
+        "a0.10",
+        "a0.05",
+        "a0.15"
+       ]
+      },
+      "mldenoise": {
+       "status": "matched",
+       "setting": "a0.05",
+       "r": 97.50884978347729,
+       "qualifying": [
+        "a0.05",
+        "a0.10"
+       ]
+      },
+      "graxpert": {
+       "status": "matched",
+       "setting": "a0.15",
+       "r": 96.85588715890358,
+       "qualifying": [
+        "a0.15",
+        "a0.20",
+        "a0.10",
+        "a0.25",
+        "a0.05",
+        "a0.30"
+       ]
+      },
+      "cosmicclarity": {
+       "status": "matched",
+       "setting": "a0.05",
+       "r": 97.34280856063786,
+       "qualifying": [
+        "a0.05",
+        "a0.10"
+       ]
+      },
+      "deepsnr": {
+       "status": "matched",
+       "setting": "a0.05",
+       "r": 97.19806509570377,
+       "qualifying": [
+        "a0.05",
+        "a0.10"
+       ]
+      },
+      "prism-essential": {
+       "status": "matched",
+       "setting": "a0.10",
+       "r": 95.62481009985453,
+       "qualifying": [
+        "a0.10",
+        "a0.05"
+       ]
+      },
+      "prism-advanced": {
+       "status": "matched",
+       "setting": "a0.10",
+       "r": 96.41999167114416,
+       "qualifying": [
+        "a0.10",
+        "a0.05",
+        "a0.15"
+       ]
+      },
+      "prism-ultra": {
+       "status": "matched",
+       "setting": "a0.05",
+       "r": 97.63288718693242,
+       "qualifying": [
+        "a0.05",
+        "a0.10"
+       ]
+      },
+      "prism-max": {
+       "status": "matched",
+       "setting": "a0.05",
+       "r": 97.26064198469278,
+       "qualifying": [
+        "a0.05",
+        "a0.10"
+       ]
+      },
+      "tgvdenoise": {
+       "status": "matched",
+       "setting": "a0.05",
+       "r": 95.57875005968394,
+       "qualifying": [
+        "a0.05"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}
