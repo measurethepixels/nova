@@ -974,6 +974,7 @@ def generate_critical_eval(
     step_records: list[dict],
     final_jpeg: str | None,
     meta: dict,
+    report_grade: dict | None = None,
 ) -> str | None:
     """
     Generate a critical evaluation of the completed auto-process run.
@@ -993,6 +994,9 @@ def generate_critical_eval(
             for k, v in s.items()
             if isinstance(v, (int, float)) and k not in ("input_tokens", "output_tokens")
         )
+
+    from nas_server.report_grade import text as _report_text
+    _delivered_grade_text = _report_text({"report_grade": report_grade, "final_scores": final_scores})
 
     steps_summary = []
     for sr in step_records:
@@ -1022,7 +1026,7 @@ def generate_critical_eval(
         f"Stack info: {meta.get('frame_count', '?')} frames, "
         f"{meta.get('total_hours', '?')}h integration, filter={meta.get('filter', 'IRCUT')}\n\n"
         f"Initial scores: {_fmt_scores(initial_scores) or 'not assessed'}\n"
-        f"Final scores:   {_fmt_scores(final_scores) or 'not assessed'}\n\n"
+        f"Delivered final report (separate scale; do not compare with initial control scores):\n{_delivered_grade_text}\n\n"
         f"Steps applied:\n" + ("\n".join(steps_summary) or "  (none)") + "\n\n"
         "Write a critical evaluation covering:\n"
         "1. What the pipeline achieved — where did scores improve and why?\n"

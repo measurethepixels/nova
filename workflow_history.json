@@ -1,18 +1,18 @@
 {
-  "current": "2.10.0",
+  "current": "2.24.1",
   "semver_policy": {
     "major": "scoring model or step add/remove; scores no longer comparable across versions (resets the critique baseline)",
     "minor": "param/threshold/gate tuning that changes output but keeps comparability",
     "patch": "bug fix not expected to change good-run output"
   },
   "tool_versions": {
-    "detected": "2026-10-20",
-    "note": "Authoring-time snapshot from environment_components. Values are frozen with this workflow version; UNKNOWN means no successful installed identity was recorded at capture time. Status is not approval.",
+    "detected": "2026-11-25",
+    "note": "No live environment snapshot available in this implementation session; all tool identities unknown. Not deployment evidence.",
     "pixinsight": "UNKNOWN",
-    "siril": "1.4.3",
-    "setiastrosuitepro": "1.21.0",
-    "rcastro_local": "2.6.6",
-    "rcastro_runpod": "sha256:da30b586ec4a51cda32b2dd25b692d6220dd3457413bc7b500a271d55f095603",
+    "siril": "UNKNOWN",
+    "setiastrosuitepro": "UNKNOWN",
+    "rcastro_local": "UNKNOWN",
+    "rcastro_runpod": "UNKNOWN",
     "graxpert": "UNKNOWN"
   },
   "versions": [
@@ -1723,6 +1723,486 @@
         "rcastro_runpod": "sha256:da30b586ec4a51cda32b2dd25b692d6220dd3457413bc7b500a271d55f095603",
         "graxpert": "UNKNOWN"
       }
+    },
+    {
+      "version": "2.12.0",
+      "date": "2026-10-21",
+      "bump": "minor",
+      "summary": "Retain full-resolution GraXpert background evidence and reject unverifiable/rescaled new candidates.",
+      "rationale": "Issue1104; native subtraction identity and exact retained float32 checks, evidence-first output publication, variant receipts. Remote GraXpert candidates refuse before dispatch until the worker returns evidence. Merged and deployed 2026-10-21 (Henry). 2.11.0 was reserved for #984, which did not merge first; it stays unused.",
+      "critiques_evaluated": []
+    },
+    {
+      "version": "2.13.0",
+      "date": "2026-10-21",
+      "bump": "minor",
+      "summary": "Add delivered-artifact report_grade; exclude saturated inherited DR/detail and pseudo-gradient from reported grade; legacy control scores and decisions unchanged.",
+      "changes": [
+        "New separate report-physics-nl/1 scale with hash-bound dimensions, fixed weights and evidence coverage; separate same-artifact visual evidence.",
+        "Missing evidence is unavailable, never imputed; no historical backfill or control-policy recalibration."
+      ],
+      "driven_by": [
+        "#1118; Claude Advisor decision 6326768565"
+      ]
+    },
+    {
+      "version": "2.13.1",
+      "date": "2026-10-23",
+      "bump": "patch",
+      "summary": "Omit inherited dynamic_range/detail_level from new delivered final_scores snapshots; preserve evaluator overall, step/control/learning scores and report_grade.",
+      "rationale": "Issue1118 Henry-authorized bounded reporting correction after run486 exposed legacy detail10. No pixel behavior, control-model recalibration or historical-row rewrite. Merged and deployed October 23; real-run validation remains pending.",
+      "changes": [
+        "Filter final DB/run.log/status/return and critical-evaluation payloads after all pixel decisions; leave internal current_scores unchanged.",
+        "Historical pre-fix final_scores DR/detail remain legacy step evidence; no historical backfill."
+      ],
+      "driven_by": [
+        "#1118; Henry direction6372314132"
+      ],
+      "delivery_status": "Merged + deployed (2026-10-23); validation pending.",
+      "delivery_evidence": "private development record #1118"
+    },
+    {
+      "version": "2.13.2",
+      "date": "2026-10-23",
+      "bump": "patch",
+      "summary": "Route supernova remnants through nebula stretch placement and exclude degenerate candidates from stretch selection.",
+      "rationale": "Issue #1147 frozen Claude design and Codex Advisor refinements; near-black GHS metrics must not set a near-zero grain cap or win. Healthy branch ranking and historical rows remain unchanged. Merged and deployed at the 2026-10-26 restart; actual-input M1 replay remains pending.",
+      "critiques_evaluated": [],
+      "changes": [
+        "Normalize nebula picker routing and returned is_nebula, explicitly including supernova_remnant; retain its existing depth-relaxed p99 threshold (0.70 at full depth).",
+        "Before guards/ranking, require finite nonnegative grain and finite p99 >= half the existing per-type depth-relaxed threshold. Keep all rejection rows; return None with no_eligible_candidate telemetry when no candidate qualifies.",
+        "Broadband grain reference and winner pool now contain only eligible candidates; existing cap, nebula/galaxy ranking and tie preferences are preserved."
+      ],
+      "tool_versions": {
+        "detected": "2026-10-23",
+        "note": "Authoring-time snapshot from environment_components. Values are frozen with this workflow version; UNKNOWN means no successful installed identity was recorded at capture time. Status is not approval.",
+        "pixinsight": "UNKNOWN",
+        "siril": "1.4.3",
+        "setiastrosuitepro": "1.21.0",
+        "rcastro_local": "2.6.6",
+        "rcastro_runpod": "sha256:da30b586ec4a51cda32b2dd25b692d6220dd3457413bc7b500a271d55f095603",
+        "graxpert": "UNKNOWN"
+      },
+      "delivery_status": "Merged + deployed (2026-10-26 restart); validation pending.",
+      "delivery_evidence": "private development record #1195"
+    },
+    {
+      "version": "2.14.0",
+      "date": "2026-10-24",
+      "bump": "minor",
+      "summary": "Add quarantined manual Seestar S50 native-stack processing with immutable input receipts and isolated output/history.",
+      "rationale": "Issue #1155 frozen v1 design and Henry start gate #3764. Existing pipeline-stack processing is unchanged; native promotion, learning, queue and remote dispatch remain unsupported.",
+      "critiques_evaluated": [],
+      "changes": [
+        "Validate unsigned-16 RGB S50 metadata, exposure conventions and celestial SIP WCS; preserve original bytes and atomically publish unique float32 input snapshots.",
+        "Run locally in _native_runs under the pipeline lock; isolate crop, assessments, steps, learning, final publication, hero and narrative state.",
+        "Expose an explicit viewer action and separately labelled native history; refuse native discovery/default selection, shared processed-file registration and queue/remote use."
+      ],
+      "tool_versions": {
+        "detected": "2026-10-24",
+        "note": "Authoring-time snapshot from environment_components. Values are frozen with this workflow version; UNKNOWN means no successful installed identity was recorded at capture time. Status is not approval.",
+        "pixinsight": "UNKNOWN",
+        "siril": "1.4.3",
+        "setiastrosuitepro": "1.21.0",
+        "rcastro_local": "2.6.6",
+        "rcastro_runpod": "sha256:da30b586ec4a51cda32b2dd25b692d6220dd3457413bc7b500a271d55f095603",
+        "graxpert": "UNKNOWN"
+      },
+      "delivery_status": "Merged + deployed (2026-10-26 restart); validation pending.",
+      "delivery_evidence": "private development record #1195"
+    },
+    {
+      "version": "2.14.1",
+      "date": "2026-10-24",
+      "bump": "patch",
+      "summary": "Queue isolated local native processing with pinned input identity and durable lifecycle evidence (#1157).",
+      "rationale": "Preserve good-run output while replacing busy refusal with FIFO durable admission.",
+      "critiques_evaluated": [],
+      "changes": [
+        "Always durably enqueue validated native_process jobs; preserve dedup through parking, enforce local-only execution and digest binding, record interrupted active jobs without replay."
+      ],
+      "delivery_status": "Merged + deployed (2026-10-26 restart); validation pending.",
+      "delivery_evidence": "private development record #1195"
+    },
+    {
+      "version": "2.14.2",
+      "date": "2026-10-26",
+      "bump": "patch",
+      "summary": "Record passive frozen-reference broadband colour diagnostics (#1180 Slice 1).",
+      "rationale": "Records only; no pixels, selection, scores, learning, retry or success changes. Unverified engine lineage remains unavailable. Merged and deployed at the 2026-10-26 restart; production validation remains pending.",
+      "critiques_evaluated": [],
+      "changes": [
+        "Freeze bounded sampled calibration-grid masks and support; report regional ratios, paired spatial-block uncertainty and invalid/clipped support.",
+        "Bound observer child time/address space, retain skipped/rejected chronology, and observe delivered final after overrides/guards. No enforcement or colour tolerance."
+      ],
+      "delivery_status": "Merged + deployed (2026-10-26 restart); validation pending.",
+      "delivery_evidence": "private development record #1195"
+    },
+    {
+      "version": "2.14.3",
+      "date": "2026-10-28",
+      "bump": "patch",
+      "summary": "Fail closed on required luminance mask failure and record actual weights (#1218 Slice 1).",
+      "rationale": "Preserve successful mask math; refuse unrecorded unmasked fallback and retain input on failure.",
+      "critiques_evaluated": [],
+      "changes": [
+        "Record mask source/hash, actual weights and coverage, explicit NBN policy and separate preview status.",
+        "Atomic Python blend promotion; required PI mask failure stops the variant. Parity/unification excluded."
+      ],
+      "delivery_status": "Implemented; independent review and deployment pending."
+    },
+    {
+      "version": "2.15.0",
+      "date": "2026-10-29",
+      "bump": "minor",
+      "summary": "Max-framing Siril stacks default to a 25-pixel feather (was 100), keeping overlap normalization (#1103, option B).",
+      "rationale": "Experiment 2 mosaics, same subs, flux-matched on the production grid: overlap norm + 25 px gave 12-20% lower 2-4 px noise on all five walking mosaics, panel offsets 0.03-0.06 sigma vs production, same wall time. Changes stack output, not scoring.",
+      "critiques_evaluated": [],
+      "changes": [
+        {
+          "file": "nas_server/config.py, nas_server/stack_config.py, nas_server/settings.example.json",
+          "param": "max_framing_feather_px default",
+          "from": "100",
+          "to": "25",
+          "reason": "Jeff chose option B on #1103 (2026-10-29); an explicit settings value still wins."
+        }
+      ],
+      "delivery_status": "Implemented; independent review and deployment pending."
+    },
+    {
+      "version": "2.16.0",
+      "date": "2026-10-30",
+      "bump": "minor",
+      "summary": "Build and apply real headless PI CIELab luminance masks with native range selection (#1227).",
+      "rationale": "Legacy PixelMath L extraction failed; RangeSelection bounds were ignored and its generated output was not used. Previously fail-closed PI steps now apply actual bounded masks, changing delivered pixels.",
+      "critiques_evaluated": [],
+      "changes": [
+        {
+          "file": "nas_server/pi_postprocess.js, nas_server/pixinsight.py, nas_server/experiments.py",
+          "param": "required PI luminance mask construction",
+          "from": "failing PixelMath extraction, ignored lower/upper fields and unshaped input window",
+          "to": "native CIELab L extraction, lowRange/highRange, fresh generated mask, explicit four-float32-epsilon roundoff bound and actual-weight receipt",
+          "reason": "Henry-approved #1227 and independent Claude Advisor decisions; real M51 masked-curves/USM/ColorSat scratch proofs passed."
+        }
+      ],
+      "delivery_status": "Implemented and scratch-validated on M51; independent review, merge/deployment and live workflow acceptance pending."
+    },
+    {
+      "version": "2.16.1",
+      "date": "2026-10-31",
+      "bump": "patch",
+      "summary": "Preserve literal mask evidence paths during archive numbering (#1241).",
+      "rationale": "Curves mask weights and preview were renamed after run.log recorded their original paths. Leave generated mask sidecars unnumbered consistently, without changing science pixels or rewriting historical runs.",
+      "critiques_evaluated": [
+        "M 51/20261031_215720_seestar_galaxy"
+      ],
+      "changes": [
+        "Skip .mask.fit and .mask.png sidecars before matching archive numbering patterns; ordinary outputs retain numeric prefixes."
+      ],
+      "tool_versions": {
+        "detected": "2026-10-31",
+        "note": "Authoring-time snapshot from environment_components. Values are frozen with this workflow version; UNKNOWN means no successful installed identity was recorded at capture time. Status is not approval.",
+        "pixinsight": "UNKNOWN",
+        "siril": "1.4.3",
+        "setiastrosuitepro": "1.21.0",
+        "rcastro_local": "2.6.6",
+        "rcastro_runpod": "sha256:da30b586ec4a51cda32b2dd25b692d6220dd3457413bc7b500a271d55f095603",
+        "graxpert": "UNKNOWN"
+      }
+    },
+    {
+      "version": "2.17.0",
+      "date": "2026-11-01",
+      "bump": "minor",
+      "summary": "Preserve XP science units and isolate SSSC race prior caches (#1237 PR A).",
+      "rationale": "Global extrema normalization altered unit-float pedestals, and rejected race candidates seeded later solves. Preserve declared FITS values, bypass race priors and version other sessions; selection/scoring rules remain unchanged.",
+      "critiques_evaluated": [
+        "NGC 7000/20261030_154921_seestar_nebula",
+        "NGC 7000/20261031_141722_seestar_nebula"
+      ],
+      "changes": [
+        {
+          "file": "nas_server/xp_stars.py",
+          "param": "XP loader",
+          "from": "observed min/max normalization and nonfinite fill",
+          "to": "existing FITS unit_range contract; explicit invalid/ambiguous input failure",
+          "reason": "Diagnosed #304/#305 pedestal/scale changes; approved PR A."
+        },
+        {
+          "file": "nas_server/seti_astro.py",
+          "param": "SSSC prior and receipt contract",
+          "from": "shared mutable priors for every candidate, old pixel-domain session identity",
+          "to": "no session-cache access for automatic or explicit race candidates; versioned direct sessions; range/grid/hash/applied-fit receipts",
+          "reason": "Independent Advisor split; existing three-way selector and thresholds retained."
+        }
+      ],
+      "tool_versions": {
+        "detected": "2026-11-01",
+        "note": "Authoring-time snapshot from environment_components. Values are frozen with this workflow version; UNKNOWN means no successful installed identity was recorded at capture time. Status is not approval.",
+        "pixinsight": "UNKNOWN",
+        "siril": "1.4.3",
+        "setiastrosuitepro": "1.21.0",
+        "rcastro_local": "2.6.6",
+        "rcastro_runpod": "sha256:da30b586ec4a51cda32b2dd25b692d6220dd3457413bc7b500a271d55f095603",
+        "graxpert": "UNKNOWN"
+      }
+    },
+    {
+      "version": "2.18.0",
+      "date": "2026-11-03",
+      "bump": "minor",
+      "summary": "Repair the bounded PI MOSPOL serialization defect and refuse incomplete production delivery (#1272).",
+      "rationale": "M50/M93/M37 stretch failures and M106 starless delivery exposed independent FITS-header and score-only publication failures. Preserve diagnostic runs while refusing publication and automatic heroes after required processing failure or unqualified delivered sky.",
+      "critiques_evaluated": [
+        "M 50/20261103_014725_seestar_globular",
+        "M 93/20261103_013136_seestar_globular",
+        "M 37/20261103_013651_seestar_globular",
+        "M 106/20261103_014208_seestar_galaxy"
+      ],
+      "changes": [
+        {
+          "file": "nas_server/fits_header_repair.py",
+          "param": "invalid MOSPOL continuation",
+          "from": "downstream VerifyError",
+          "to": "MOSPOL-only copied-header repair; unknown corruption refuses; atomic destination writes",
+          "reason": "Preserve physical pixels and essential metadata without broad header deletion."
+        },
+        {
+          "file": "nas_server/auto_process.py",
+          "param": "publication eligibility",
+          "from": "score/checkpoint success despite failed required processing",
+          "to": "sticky refusal for all-primary-stretch failure, incomplete star chain and crushed/unavailable delivered-sky evidence",
+          "reason": "A fallback score or starless diagnostic is not publication acceptance."
+        },
+        {
+          "file": "nas_server/database.py",
+          "param": "persisted refusal visibility and best selection",
+          "from": "score-only selection; score JSON reader precedence error",
+          "to": "persist explicit eligibility with scores, recover it after reload, refuse best/acceptance/hero/materialization/export bypasses",
+          "reason": "Keep invalid runs diagnostic and existing valid heroes unchanged."
+        }
+      ],
+      "tool_versions": {
+        "detected": "2026-11-03",
+        "note": "Authoring-time snapshot from environment_components. Values are frozen with this workflow version; UNKNOWN means no successful installed identity was recorded at capture time. Status is not approval.",
+        "pixinsight": "UNKNOWN",
+        "siril": "1.4.3",
+        "setiastrosuitepro": "1.21.0",
+        "rcastro_local": "2.6.6",
+        "rcastro_runpod": "sha256:da30b586ec4a51cda32b2dd25b692d6220dd3457413bc7b500a271d55f095603",
+        "graxpert": "UNKNOWN"
+      }
+    },
+    {
+      "version": "2.19.0",
+      "date": "2026-11-04",
+      "bump": "minor",
+      "summary": "Bounded supported-edge crop trim and fixed-reference frame-fill delivery evidence (#1285).",
+      "rationale": "Pilot edge slivers stopped otherwise supported saved crops; frame-filling targets had an unconditional publication refusal. Use explicit bounded processing-copy geometry and a distinct dark-reference evidence contract without pretending it is blank sky.",
+      "critiques_evaluated": [
+        "NGC7000/20261103_215437",
+        "IC1396/20261104_010107",
+        "M101/NGC7331/M39 pilot unsupported crop edges"
+      ],
+      "changes": [
+        {
+          "file": "nas_server/crop_edge_support.py",
+          "param": "unsupported crop edges",
+          "from": "every unsupported pixel stops processing",
+          "to": "<=0.2% unsupported, <=2% symmetric area trim, <=0.2% aspect error; otherwise refuse",
+          "reason": "No inpainting, exact centre, saved choice unchanged; every delivered science pixel supported."
+        },
+        {
+          "file": "nas_server/sky_finishing.py",
+          "param": "frame-fill delivery support",
+          "from": "unconditional unavailable-sky refusal",
+          "to": "fixed darkest10% on smoothed linear reference; >=500 pixels; reference/support hashes; separate dark-support clipping/crush contract",
+          "reason": "A frame-filling field is not blank sky, but delivery can be checked without final-dependent support."
+        }
+      ],
+      "tool_versions": {
+        "detected": "2026-11-03",
+        "note": "Authoring-time snapshot from environment_components. Values are frozen with this workflow version; UNKNOWN means no successful installed identity was recorded at capture time. Status is not approval.",
+        "pixinsight": "UNKNOWN",
+        "siril": "1.4.3",
+        "setiastrosuitepro": "1.21.0",
+        "rcastro_local": "2.6.6",
+        "rcastro_runpod": "sha256:da30b586ec4a51cda32b2dd25b692d6220dd3457413bc7b500a271d55f095603",
+        "graxpert": "UNKNOWN"
+      }
+    },
+    {
+      "version": "2.20.0",
+      "date": "2026-11-04",
+      "bump": "minor",
+      "summary": "Use sky-relative diagonal LP calibration and existing linked-only stretch selection (#1284).",
+      "rationale": "Henry narrowed the scope after pilot finishing regressions: keep verified calibration, restore tuned finishing and qualify only existing linked LP stretch adapters. Broadband remains unchanged.",
+      "critiques_evaluated": [
+        "M42/20261103_204058",
+        "NGC7000/20261103_215437"
+      ],
+      "changes": [
+        {
+          "file": "nas_server/lp_colour.py",
+          "param": "LP calibration",
+          "from": "SSSC-first cross-channel fit or generic PI CC",
+          "to": "fresh-solved SPCC narrowband with >=30 matched stars and <=10% B/G model disagreement; explicit G2V camera/native-filter fallback; no identity fallback; apply primary/model gains around input channel p8 with one neutral reference and before/after background receipt; retain PI outcome/report inventory and ASTAP ladder failure diagnostics; honor PI native astrometry, seed LP scratch solve from target catalog, retain rejected primary gains without relaxing gate; use one frozen accepted post-BGE support for calibration background reference and propagate provenance",
+          "reason": "Use diagonal gains, scratch orientation trials and original-grid output without broadening to a camera matrix."
+        },
+        {
+          "file": "nas_server/auto_process.py",
+          "param": "LP camera-colour finishing",
+          "from": "unlinked candidates and later green/saturation corrections",
+          "to": "existing tuned finishing/shared curves; one post-BGE darkest-luminance support through calibration/median offsets/output gates; whole-support medians per Henry blind choice; admission = identity or >=8 usable support tiles AND <=1% reference-pedestal cap; tile means/SD and mixed signs diagnostic only; <=5% neutrality plus support clipping gate on every candidate/fallback/delivery; existing LP background clip refusal and no green removal; Advisor4777 input-only p0.1 lower-order RGB-minimum support ceiling minus float32 margin caps ordinary statistical/STF black points; same transfer kernels and brightness/boost; stretch newly-zeroed<=0.005 and total<=0.01/channel, BGN retains0.001/0.01; superseding display contract Henry6708462310/Relay4864: eligible frozen classifier/input/support/ROI/code hashes; frame-fill p10 support new/total10%, image new2%/total2.5%, outside new0.5%, faint ROI new0.1%; non-frame-fill p0.1 support/image new0.5%/total1%; matched ordinary controls and >=50% fixed-ROI stretch contrast on all normal/forced/feedback/fallback/retry paths; final regional gates and diagnostic contrast with Henry acceptance; Henry6718245416 matching finite small_target_arcmin (0<size<30) is definite non-frame-fill p0.1 without unavailable pixel metrics; other detector failures still refuse",
+          "reason": "Henry decision6671048866 and corrected Advisor4756/comment6671601237 retire k3/mixed-sign vetoes; no optional gradient alarm, no new curve or gain-gate change. Real acceptance/held-out runs remain separately gated. Pilot6 exposed real shadow clipping; revised boundary/budget frozen before pilot7 and held-out; tail diagnostic only. Pilot7 contrast failure supersedes earlier support-only budget; pilot8 development and renewed held-out ratification remain distinct."
+        }
+      ],
+      "tool_versions": {
+        "detected": "2026-11-03",
+        "note": "Authoring-time snapshot from environment_components. Values are frozen with this workflow version; UNKNOWN means no successful installed identity was recorded at capture time. Status is not approval.",
+        "pixinsight": "UNKNOWN",
+        "siril": "1.4.3",
+        "setiastrosuitepro": "1.21.0",
+        "rcastro_local": "2.6.6",
+        "rcastro_runpod": "sha256:da30b586ec4a51cda32b2dd25b692d6220dd3457413bc7b500a271d55f095603",
+        "graxpert": "UNKNOWN"
+      }
+    },
+    {
+      "version": "2.21.0",
+      "date": "2026-11-09",
+      "bump": "minor",
+      "summary": "Qualify LP photon-G2V SPCC; remove silent model fallback (#1329)",
+      "rationale": "Matched-white audit and independent Advisor clarification require two-ratio qualification and explicit SPCC_ONLY residual-risk policy.",
+      "critiques_evaluated": [
+        "issue-1329",
+        "issue-1324"
+      ],
+      "changes": [
+        {
+          "file": "nas_server/lp_colour.py",
+          "param": "LP calibration qualification",
+          "from": "B/G-only comparison and unvalidated energy-model fallback",
+          "to": "photon G2V SPCC; >=100 stars; own/extracted factors <=0.1%; diagonal-affine/clipping guard; >=100 clean XP stars with brightness/spatial/colour subsets <=5%; qualified XP agreement <=5% on G/R and B/G; QUALIFIED/SPCC_ONLY/REFUSED receipt; named default-allowed SPCC_ONLY publication policy; photon model diagnostic only",
+          "reason": "Never silently substitute model or identity calibration; preserve XP-unconfirmed residual risk and refuse missing receipts."
+        }
+      ],
+      "tool_versions": {
+        "detected": "2026-11-09",
+        "note": "Authoring-time snapshot from environment_components. Values are frozen with this workflow version; UNKNOWN means no successful installed identity was recorded at capture time. Status is not approval.",
+        "pixinsight": "UNKNOWN",
+        "siril": "1.4.3",
+        "setiastrosuitepro": "1.21.0",
+        "rcastro_local": "2.6.6",
+        "rcastro_runpod": "sha256:da30b586ec4a51cda32b2dd25b692d6220dd3457413bc7b500a271d55f095603",
+        "graxpert": "UNKNOWN"
+      }
+    },
+    {
+      "version": "2.22.0",
+      "date": "2026-11-12",
+      "bump": "minor",
+      "summary": "Stop exhausted LP calibration refusals and hand terminal refusals to Studio (#1335)",
+      "rationale": "A refused colour calibration must stop before downstream reselection, retain diagnostic evidence and remain visible without weakening publication gates. Method errors remain failures.",
+      "critiques_evaluated": [
+        "issue-1335"
+      ],
+      "changes": [
+        {
+          "file": "nas_server/auto_process.py",
+          "param": "terminal refusal handling",
+          "from": "calibration refusal continues as a skipped step; later refusal evidence may be lost",
+          "to": "stop after all permitted calibration methods refuse; durable refused run and idempotent Studio suggestion with attempt history; retained SPCC reports; daily notification and newer-final resolution",
+          "reason": "Henry-approved #1335 and forwarded independent review safeguards"
+        }
+      ],
+      "tool_versions": {
+        "detected": "2026-11-12",
+        "note": "No live environment snapshot available in this implementation session; all tool identities unknown. Not deployment evidence.",
+        "pixinsight": "UNKNOWN",
+        "siril": "UNKNOWN",
+        "setiastrosuitepro": "UNKNOWN",
+        "rcastro_local": "UNKNOWN",
+        "rcastro_runpod": "UNKNOWN",
+        "graxpert": "UNKNOWN"
+      }
+    },
+    {
+      "version": "2.23.0",
+      "date": "2026-11-25",
+      "bump": "minor",
+      "summary": "Default new stack requests to zero rank cull while preserving quality gates and historical identities (#1268).",
+      "rationale": "Five single-night comparisons motivate a held-out test of retaining all frames that pass the existing quality gates. This is a new-request policy only; it is not a validated universal quality improvement or deployment approval.",
+      "critiques_evaluated": [],
+      "changes": [
+        {
+          "file": "nas_server/stack_config.py",
+          "param": "new-request bottom_pct",
+          "from": "0.10",
+          "to": "0.0; explicit 0.10 remains available",
+          "reason": "Retain quality-qualified exposure; keep legacy filename baseline frozen at 0.10."
+        },
+        {
+          "file": "nas_server/queue_manager.py",
+          "param": "persisted rank-cull interpretation",
+          "from": "scattered literal defaults",
+          "to": "concrete new requests; historical omission 0.10; NULL refused without deleting history",
+          "reason": "Do not reinterpret queued work after a default change."
+        },
+        {
+          "file": "nas_server/seti_astro.py",
+          "param": "zero-cut scoring",
+          "from": "at least one frame flagged even at 0%",
+          "to": "no rank flags at 0%; positive-cut semantics retained",
+          "reason": "Zero must mean no rank-based cut, with other quality gates unchanged."
+        }
+      ],
+      "tool_versions": {
+        "detected": "2026-11-25",
+        "note": "No live environment snapshot available in this implementation session; all tool identities unknown. Not deployment evidence.",
+        "pixinsight": "UNKNOWN",
+        "siril": "UNKNOWN",
+        "setiastrosuitepro": "UNKNOWN",
+        "rcastro_local": "UNKNOWN",
+        "rcastro_runpod": "UNKNOWN",
+        "graxpert": "UNKNOWN"
+      }
+    },
+    {
+      "version": "2.23.1",
+      "date": "2026-11-26",
+      "bump": "patch",
+      "summary": "Open bounded interactive reselection when a saved crop remains unsupported (#1443).",
+      "rationale": "Repair aborted saved-crop runs without changing supported good-run output or coverage/edge-trim limits. Henry selects every replacement; at most two attempts per run.",
+      "critiques_evaluated": [],
+      "changes": [
+        "After saved-crop coverage and edge-trim refusal, eligible local normal runs open crop review with the unsupported percentage. Revalidate picks, reopen once, and retain refusal after a second unsupported pick.",
+        "Preserve headless, native, experiment, baseline and dry-run refusal; preserve user abort/retry semantics and record crop_reselection provenance. No merge, deployment or live validation evidence."
+      ]
+    },
+    {
+      "version": "2.24.0",
+      "date": "2026-11-26",
+      "bump": "minor",
+      "summary": "Stop the generic stats veto reverting working background_neutralize on sky gradient (#1448).",
+      "rationale": "Background neutralization is a colour step already judged by its objective gate (sky cast + SNR collapse). The sky-gradient metric is ill-conditioned after its per-channel rescale: 13 of 50 applied neutralizations since 2026-10-01 were reverted, leaving green/blue sky casts (M 35/M 37 G/R ~1.25, overall 6.6).",
+      "critiques_evaluated": [],
+      "changes": [
+        "Remove background_neutralize from the >20% sky-gradient stats veto; background_extraction and denoise_linear keep it.",
+        "Keep the standard 0.85 SNR-collapse veto for background_neutralize. Veto logic moved unchanged into _stats_veto_reason() for direct tests. No merge, deployment or live validation evidence."
+      ]
+    },
+    {
+      "version": "2.24.1",
+      "date": "2026-12-14",
+      "bump": "patch",
+      "summary": "Declare star targets with the existing double_star processing policy (#1506).",
+      "rationale": "Repair missing ontology coverage for the accurately classified Muscida folio. Existing types and good-run policies remain unchanged; no separate single-star policy or scoring change.",
+      "critiques_evaluated": [],
+      "changes": [
+        "Add star to the ontology, cluster-family tool parameters, auto workflow routing and forced variants, and all four background-band consumers including process-critique fits_stats.py.",
+        "Characterize star/double_star equality across varied statistics and preserve existing-type outputs. Muscida and the folio coverage test remain unchanged. No production run, merge, deployment or image-quality validation evidence."
+      ]
     }
   ]
 }

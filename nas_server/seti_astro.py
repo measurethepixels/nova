@@ -13,6 +13,7 @@ Tool locations:
   graxpert — ~/tools/graxpert/GraXpert-linux/GraXpert (standalone binary)
 """
 
+from nas_server.stack_config import STACK_CONFIG_DEFAULTS, validate_bottom_pct
 import logging
 import subprocess
 import time
@@ -66,14 +67,17 @@ def _load_fits(path: str | Path) -> tuple[np.ndarray, object]:
     with _fits.open(str(path), memmap=False) as hdul:
         hdr = hdul[0].header.copy()
         data = unit_range(hdul[0].data, hdr)
-    return data, hdr
+    from nas_server.fits_header_repair import repaired_header
+    return data, repaired_header(hdr, artifact=path)
 
 
 def _save_fits(data: np.ndarray, header, path: str | Path) -> None:
     """Save a float32 [0-1] array back to FITS, preserving the original header."""
     from astropy.io import fits as _fits
-    hdu = _fits.PrimaryHDU(data.astype(np.float32), header=header)
-    hdu.writeto(str(path), overwrite=True)
+    from nas_server.fits_header_repair import repaired_header, atomic_write
+    hdr = repaired_header(header, artifact=path)
+    hdu = _fits.PrimaryHDU(data.astype(np.float32), header=hdr)
+    atomic_write(_fits.HDUList([hdu]), path)
 
 
 def _northup_flips(header) -> tuple[bool, bool]:
@@ -334,7 +338,7 @@ def generate_preview_stf(fits_path: str | Path, jpg_path: str | Path,
 
 def stf_stretch(input_path: str | Path, output_path: str | Path,
                 target_bg: float = 0.07, shadow_clip_k: float = 1.25,
-                linked: bool = False) -> dict:
+                linked: bool = False, black_point_ceiling: float | None = None) -> dict:
     """
     PI-STF stretch saved to FITS.
 
@@ -362,6 +366,12 @@ def stf_stretch(input_path: str | Path, output_path: str | Path,
         if data.ndim == 3 and data.shape[0] in (1, 3):
             data = np.moveaxis(data, 0, -1)
 
+        boundary_receipt = None
+        if black_point_ceiling is not None:
+            if not linked or data.ndim != 3 or data.shape[-1] != 3:
+                raise ValueError("LP black point requires linked RGB")
+            if not np.isfinite(black_point_ceiling) or not 0 <= black_point_ceiling < 1:
+                raise ValueError("invalid black point ceiling")
         if float(np.median(data)) > 0.08:
             # Already stretched — preserve its intensity scale and save
             out = np.clip(data, 0.0, 1.0)
@@ -375,6 +385,11 @@ def stf_stretch(input_path: str | Path, output_path: str | Path,
                 m = float(np.median(lum))
                 mad = float(np.median(np.abs(lum - m))) * 1.4826
                 c0 = max(0.0, m - shadow_clip_k * mad)
+                ordinary = c0
+                if black_point_ceiling is not None:
+                    c0 = min(c0, black_point_ceiling)
+                    boundary_receipt = {"ordinary_black_point":ordinary,
+                        "effective_black_point":c0, "ceiling":black_point_ceiling}
                 denom0 = max(1.0 - c0, 1e-9)
                 m_shift = (m - c0) / denom0
                 for c in range(n_ch):
@@ -401,7 +416,7 @@ def stf_stretch(input_path: str | Path, output_path: str | Path,
         _save_fits(out, hdr, output_path)
         elapsed = int(time.time() - t0)
         logger.info(f"[seti_astro] stf_stretch done in {elapsed}s (target_bg={target_bg}): {output_path}")
-        return {"ok": True, "output_path": str(output_path), "elapsed_s": elapsed}
+        return {"ok": True, "output_path": str(output_path), "elapsed_s": elapsed, "black_point":boundary_receipt}
     except Exception as e:
         elapsed = int(time.time() - t0)
         logger.error(f"[seti_astro] stf_stretch exception: {e}")
@@ -409,7 +424,7 @@ def stf_stretch(input_path: str | Path, output_path: str | Path,
 
 
 def score_frames(light_dir: str | Path, db_path: str | None = None,
-                 target: str = "", bottom_pct: float = 0.10,
+                 target: str = "", bottom_pct: float = STACK_CONFIG_DEFAULTS["bottom_pct"],
                  min_stars: int = 20) -> dict:
     """Delegate to stacker.score_and_cull_frames — exists here for ontology fn lookup."""
     from nas_server.stacker import score_and_cull_frames
@@ -438,7 +453,7 @@ class _MockDoc:
 def stat_stretch(input_path: str | Path, output_path: str | Path,
                  target_median: float = 0.15, linked: bool = True,
                  luma_only: bool = False, blackpoint_sigma: float = 5.0,
-                 curves_boost: float = 0.0) -> dict:
+                 curves_boost: float = 0.0, black_point_ceiling: float | None = None) -> dict:
     """
     Statistical stretch on a FITS file using SASpro's stretch engine.
     linked=True stretches all RGB channels together (matches PI StatisticalStretch.js).
@@ -450,7 +465,28 @@ def stat_stretch(input_path: str | Path, output_path: str | Path,
         data, hdr = _load_fits(input_path)
         if data.ndim == 3 and data.shape[0] in (1, 3):
             data = np.moveaxis(data, 0, -1)   # (C,H,W) → (H,W,C)
-        if data.ndim == 3 and data.shape[2] == 3:
+        boundary_receipt = None
+        if black_point_ceiling is not None:
+            if not linked or luma_only or data.ndim != 3 or data.shape[-1] != 3:
+                raise ValueError("LP black point requires linked RGB without luma recombination")
+            if not np.isfinite(black_point_ceiling) or not 0 <= black_point_ceiling < 1:
+                raise ValueError("invalid black point ceiling")
+            # Reuse the installed engine's actual proposal and transfer kernel.
+            # No guessed sigma conversion or new transfer family.
+            from setiastro.saspro.imageops import stretch as engine
+            image = data.astype(np.float32, copy=False)
+            ordinary, median = engine._compute_blackpoint_sigma(image, blackpoint_sigma)
+            bp = min(ordinary, black_point_ceiling)
+            denom = max(1.0-bp, 1e-12)
+            med_rescaled = (median-bp)/denom
+            @engine._numba_serialized
+            def apply_existing_curve():
+                return engine.numba_color_linked_from_img(
+                    image, bp, denom, float(med_rescaled), float(target_median))
+            result = np.clip(apply_existing_curve(), 0.0, 1.0).astype(np.float32)
+            boundary_receipt = {"ordinary_black_point":ordinary,
+                "effective_black_point":bp, "ceiling":black_point_ceiling}
+        elif data.ndim == 3 and data.shape[2] == 3:
             result = stretch_color_image(data, target_median=target_median,
                                          linked=linked, luma_only=luma_only,
                                          blackpoint_sigma=blackpoint_sigma)
@@ -469,7 +505,7 @@ def stat_stretch(input_path: str | Path, output_path: str | Path,
         _save_fits(result, hdr, output_path)
         elapsed = int(time.time() - t0)
         logger.info(f"[seti_astro] stat_stretch done in {elapsed}s: {output_path}")
-        return {"ok": True, "output_path": str(output_path), "elapsed_s": elapsed}
+        return {"ok": True, "output_path": str(output_path), "elapsed_s": elapsed, "black_point":boundary_receipt}
     except Exception as e:
         elapsed = int(time.time() - t0)
         logger.error(f"[seti_astro] stat_stretch exception: {e}")
@@ -855,10 +891,58 @@ def _signal_gr_ratio(path) -> float | None:
 
 
 
+def _calibration_array_receipt(data) -> dict:
+    """Observe science values without normalizing/clipping or choosing a winner."""
+    array=np.asarray(data)
+    finite=np.isfinite(array)
+    count=int(np.count_nonzero(finite))
+    values=array if count==array.size else array[finite]
+    return {"shape":list(array.shape),"dtype":str(array.dtype),
+            "min":float(values.min()) if count else None,
+            "max":float(values.max()) if count else None,
+            "nonfinite":int(array.size-count)}
+
+
+def _calibration_artifact_receipt(path) -> dict:
+    """Pin retained calibration evidence; unavailable evidence never changes policy."""
+    import hashlib
+    import json
+    path=Path(path)
+    try:
+        before=path.stat()
+        from astropy.io import fits
+        with fits.open(path,memmap=False) as hdul:
+            header=hdul[0].header.copy();data=hdul[0].data
+            if data is None:raise ValueError("no image")
+            observed=_calibration_array_receipt(data)
+            shape=list(data.shape[-2:]) if data.ndim==3 and data.shape[0] in (1,3) else list(data.shape[:2])
+            keys=("CTYPE","CRPIX","CRVAL","CD1_","CD2_","PC1_","PC2_","CDELT","CROTA","CUNIT")
+            cards={k:header[k] for k in header if k.startswith(keys)}
+            wcs_hash=hashlib.sha256(json.dumps(cards,sort_keys=True,default=str).encode()).hexdigest() if "CTYPE1" in cards else None
+        digest=hashlib.sha256()
+        with path.open("rb") as stream:
+            for block in iter(lambda:stream.read(1024*1024),b""):digest.update(block)
+        after=path.stat()
+        identity=lambda st:(st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns)
+        if identity(before)!=identity(after):raise ValueError("artifact changed during receipt")
+        return {"status":"recorded","path":str(path),"sha256":digest.hexdigest(),
+                "physical_range":observed,"grid_shape":shape,"wcs_cards_sha256":wcs_hash}
+    except Exception as exc:
+        return {"status":"unavailable","path":str(path),"error":str(exc)[:200]}
+
+
+def _calibration_grid_comparison(source, other) -> dict:
+    if source.get("status")!="recorded" or other.get("status")!="recorded":
+        return {"shape_match":None,"wcs_cards_match":None}
+    sw,ow=source.get("wcs_cards_sha256"),other.get("wcs_cards_sha256")
+    return {"shape_match":source["grid_shape"]==other["grid_shape"],
+            "wcs_cards_match":sw==ow if sw is not None and ow is not None else None}
+
+
 def sssc_calibrate(input_path: str | Path, output_path: str | Path,
                    lp: bool | None = None, max_stars: int = 500,
                    radius_arcsec: float = 10.0, n_ctrl: int = 8,
-                   native_lp: bool = False) -> dict:
+                   native_lp: bool = False, *, use_session_cache: bool = True) -> dict:
     """
     SASpro SSSC color calibration on a plate-solved linear RGB stack: solves
     the system response R(λ) from Gaia XP star photometry (Riello et al. 2021
@@ -871,6 +955,9 @@ def sssc_calibrate(input_path: str | Path, output_path: str | Path,
     the pipeline passes it explicitly. Solutions persist per session_id in
     gaia_xp_cache.sqlite next to the XP library — later runs with the same
     config seed the Stage-3 optimizer from the prior solution (self-improving).
+    The session key includes the science pixel contract. use_session_cache=False
+    bypasses session-cache directory lookup, prior reads and writes for
+    exploratory candidates. Gaia XP spectral matching remains unchanged.
 
     native_lp=True (only meaningful when lp=True; 2026-09-04, issue #593
     phase 2): use the real SeeStar S50 LP transmission curve (converted from
@@ -886,10 +973,12 @@ def sssc_calibrate(input_path: str | Path, output_path: str | Path,
     import io
 
     t0 = time.time()
+    cache = None
     try:
+        if type(use_session_cache) is not bool:
+            raise ValueError("use_session_cache must be bool")
         from nas_server import xp_stars
         from setiastro.saspro import sssc as _sssc
-        from setiastro.saspro.gaia_database import get_library_dir
 
         res = xp_stars.gather_calibration_stars(
             input_path, max_n=max_stars, radius_arcsec=radius_arcsec,
@@ -900,6 +989,7 @@ def sssc_calibrate(input_path: str | Path, output_path: str | Path,
                     "elapsed_s": int(time.time() - t0)}
 
         img, hdr = res["image"], res["header"]
+        science_input_receipt = _calibration_array_receipt(img)
         if lp is None:
             filt = str(hdr.get("FILTER", "")).upper()
             lp = any(k in filt for k in ("LP", "DUAL", "NARROW", "NB"))
@@ -925,15 +1015,19 @@ def sssc_calibrate(input_path: str | Path, output_path: str | Path,
 
         session_id = _sssc.make_session_id(
             curves[0], curves[1], curves[2], session_lp1, session_lp2,
-            camera_label=SSSC_CAMERA_LABEL)
+            camera_label=f"{SSSC_CAMERA_LABEL}|pixels={xp_stars.PIXEL_CONTRACT}")
 
-        cache = prior = None
-        try:
-            cache = _sssc.SessionResponseCache(
-                str(get_library_dir() / "gaia_xp_cache.sqlite"))
-            prior = cache.load_latest(session_id)
-        except Exception as e:
-            logger.warning(f"[seti_astro] sssc session cache unavailable: {e}")
+        prior = None
+        cache_state = "bypassed" if not use_session_cache else "unavailable"
+        if use_session_cache:
+            try:
+                from setiastro.saspro.gaia_database import get_library_dir
+                cache = _sssc.SessionResponseCache(
+                    str(get_library_dir() / "gaia_xp_cache.sqlite"))
+                prior = cache.load_latest(session_id)
+                cache_state = "available"
+            except Exception as e:
+                logger.warning(f"[seti_astro] sssc session cache unavailable: {e}")
 
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
@@ -968,11 +1062,10 @@ def sssc_calibrate(input_path: str | Path, output_path: str | Path,
                     "counts": res["counts"],
                     "elapsed_s": int(time.time() - t0)}
 
+        cache_saved = False
         if cache is not None:
-            try:
-                cache.save(sr)
-            finally:
-                cache.close()
+            cache.save(sr)
+            cache_saved = True
 
         _save_fits(np.moveaxis(calibrated, -1, 0), hdr, output_path)
         try:
@@ -996,6 +1089,14 @@ def sssc_calibrate(input_path: str | Path, output_path: str | Path,
             "applied_rms": round(applied_rms, 4),
             "gains": [round(float(g), 4) for g in sr.gains[:3]],
             "session_id": session_id,
+            "camera_label": SSSC_CAMERA_LABEL,
+            "pixel_contract": xp_stars.PIXEL_CONTRACT,
+            "session_cache": {"mode": "enabled" if use_session_cache else "bypassed",
+                              "state": cache_state, "saved": cache_saved},
+            "science_input": science_input_receipt,
+            "science_output": _calibration_array_receipt(calibrated),
+            # Complete returned vector; not a reconstructed per-pixel gain map.
+            "response_gains": [float(g) for g in sr.gains],
             "lp": bool(lp),
             "native_lp": bool(native_lp and lp),
             "curves": list(curves),
@@ -1007,6 +1108,11 @@ def sssc_calibrate(input_path: str | Path, output_path: str | Path,
         elapsed = int(time.time() - t0)
         logger.error(f"[seti_astro] sssc_calibrate exception: {e}")
         return {"ok": False, "error": str(e), "elapsed_s": elapsed}
+
+    finally:
+        if cache is not None:
+            try:cache.close()
+            except Exception as exc:logger.warning("[seti_astro] sssc cache close failed: %s",exc)
 
 
 # ---------------------------------------------------------------------------
@@ -1023,34 +1129,14 @@ def background_extract(input_path: str | Path, output_path: str | Path,
     """
     t0 = time.time()
     try:
-        out = Path(output_path)
-        inp = Path(input_path)
-        # GraXpert 3.0.2: -output flag causes silent no-output; use default naming instead
-        args = [
-            GRAXPERT_BIN, str(inp),
-            "-cli",
-            "-cmd", "background-extraction",
-            "-correction", correction,
-            "-smoothing", str(smoothing),
-            "-gpu", "true" if gpu else "false",
-        ]
-        rc, stdout, stderr, elapsed = _run(args, timeout=1800)
-        if rc != 0:
-            logger.warning(f"[seti_astro] graxpert failed (rc={rc}): {stderr[:200]}")
-            return {"ok": False, "error": stderr[:300], "elapsed_s": elapsed}
-        # GraXpert writes {stem}_GraXpert.fits next to the input
-        graxpert_out = inp.parent / (inp.stem + "_GraXpert.fits")
-        if graxpert_out.exists():
-            import shutil
-            shutil.move(str(graxpert_out), str(out))
-        elif not out.exists():
-            return {"ok": False, "error": "GraXpert produced no output file", "elapsed_s": elapsed}
-        logger.info(f"[seti_astro] background_extract done in {elapsed}s: {out}")
-        return {"ok": True, "output_path": str(out), "elapsed_s": elapsed}
+        from nas_server.graxpert_evidence import run
+        result = run(input_path, output_path, correction=correction,
+                     smoothing=smoothing, gpu=gpu, binary=GRAXPERT_BIN, runner=_run)
+        logger.info("[seti_astro] GraXpert evidence: %s", result["graxpert_evidence"])
+        return result
     except Exception as e:
-        elapsed = int(time.time() - t0)
-        logger.error(f"[seti_astro] background_extract exception: {e}")
-        return {"ok": False, "error": str(e), "elapsed_s": elapsed}
+        logger.error("[seti_astro] GraXpert evidence failure: %s", e)
+        return {"ok": False, "error": str(e), "elapsed_s": int(time.time() - t0)}
 
 
 def graxpert_denoise(
@@ -1216,7 +1302,7 @@ def _score_one_frame(file_path: Path) -> dict | None:
 
 
 def score_frames(folder: str | Path, workers: int = 4,
-                 bottom_pct: float = 0.10) -> dict:
+                 bottom_pct: float = STACK_CONFIG_DEFAULTS["bottom_pct"]) -> dict:
     """
     Score all FITS frames in a folder using SEP quality metrics (FWHM, eccentricity,
     background, star count). Mirrors SASpro Blink Comparator metrics.
@@ -1247,8 +1333,9 @@ def score_frames(folder: str | Path, workers: int = 4,
         scored = [r for r in results if r is not None]
         scored.sort(key=lambda r: r["score"], reverse=True)
 
-        cutoff = max(1, int(len(scored) * bottom_pct))
-        flagged = [r["file"] for r in scored[-cutoff:]]
+        validate_bottom_pct(bottom_pct)
+        cutoff = max(1, int(len(scored) * bottom_pct)) if bottom_pct > 0 else 0
+        flagged = [r["file"] for r in scored[-cutoff:]] if cutoff else []
 
         elapsed = int(time.time() - t0)
         logger.info(f"[seti_astro] score_frames: {len(scored)}/{len(fits_files)} frames scored "
@@ -2123,13 +2210,18 @@ def _background_neutralize_race(input_path: str | Path, output_path: str | Path,
     out_dir = Path(output_path).parent
     stem = Path(output_path).stem
     candidates: dict[str, dict] = {}
+    input_artifact=_calibration_artifact_receipt(input_path)
 
     def _try(name: str, prepped_path: Path) -> None:
         calibrated_path = out_dir / f"{stem}_race_{name}_calibrated.fit"
+        source_artifact=input_artifact if name=="baseline" else _calibration_artifact_receipt(prepped_path)
         before = _signal_gr_ratio(prepped_path)
-        res = sssc_calibrate(prepped_path, calibrated_path, lp=lp, native_lp=True)
+        res = sssc_calibrate(prepped_path, calibrated_path, lp=lp, native_lp=True,
+                             use_session_cache=False)
         entry = {"prepped_path": prepped_path, "calibrated_path": calibrated_path,
-                  "before": before, "sssc": res}
+                  "before": before, "sssc": res,
+                  "input_artifact":source_artifact,
+                  "calibrated_artifact":_calibration_artifact_receipt(calibrated_path) if res.get("ok") else {"status":"not_produced"}}
         if res.get("ok"):
             after = _signal_gr_ratio(calibrated_path)
             entry["after"] = after
@@ -2160,7 +2252,18 @@ def _background_neutralize_race(input_path: str | Path, output_path: str | Path,
     diag = {n: {"ok": c["sssc"].get("ok"), "before": c.get("before"), "after": c.get("after"),
                 "passes_gate": c.get("passes_gate"),
                 "prepped_path": str(c["prepped_path"]) if c.get("prepped_path") else None,
-                "calibrated_path": str(c["calibrated_path"]) if c.get("calibrated_path") else None}
+                "calibrated_path": str(c["calibrated_path"]) if c.get("calibrated_path") else None,
+                "pixel_contract":c["sssc"].get("pixel_contract"),
+                "session_id":c["sssc"].get("session_id"),
+                "session_cache":c["sssc"].get("session_cache"),
+                "stage":c["sssc"].get("stage"),"stage_rms":c["sssc"].get("stage_rms"),
+                "applied_rms":c["sssc"].get("applied_rms"),
+                "response_gains":c["sssc"].get("response_gains"),
+                "science_input":c["sssc"].get("science_input"),
+                "science_output":c["sssc"].get("science_output"),
+                "input_artifact":c.get("input_artifact"),
+                "calibrated_artifact":c.get("calibrated_artifact"),
+                "same_grid_as_input":_calibration_grid_comparison(input_artifact,c.get("calibrated_artifact",{}))}
             for n, c in candidates.items()}
 
     def _dist(name: str) -> float | None:
@@ -2210,7 +2313,8 @@ def _background_neutralize_race(input_path: str | Path, output_path: str | Path,
     _sh.copy2(str(won["calibrated_path"]), str(output_path))
     result = dict(won["sssc"])
     result["output_path"] = str(output_path)
-    result["race"] = {"winner": winner, "reason": reason, "candidates": diag}
+    result["race"] = {"winner": winner, "reason": reason, "candidates": diag,
+                      "policy_id":"baseline-0.15-masked-0.10-v1","source_artifact":input_artifact}
     return result
 
 
@@ -2231,7 +2335,7 @@ def _background_neutralize_race(input_path: str | Path, output_path: str | Path,
 def sssc_race_baseline(input_path: str | Path, output_path: str | Path,
                         lp: bool = False) -> dict:
     """SSSC with no background pre-equalization — the race's baseline candidate."""
-    return sssc_calibrate(input_path, output_path, lp=lp, native_lp=True)
+    return sssc_calibrate(input_path, output_path, lp=lp, native_lp=True, use_session_cache=False)
 
 
 def sssc_race_masked(input_path: str | Path, output_path: str | Path,
@@ -2246,7 +2350,7 @@ def sssc_race_masked(input_path: str | Path, output_path: str | Path,
     prep = background_neutralize(input_path, prepped)
     if not prep.get("ok"):
         return {"ok": False, "error": f"neutralize_prep_failed: {prep.get('error')}"}
-    result = sssc_calibrate(prepped, output_path, lp=lp, native_lp=True)
+    result = sssc_calibrate(prepped, output_path, lp=lp, native_lp=True, use_session_cache=False)
     result["rect_xywh"] = prep.get("rect_xywh")
     return result
 
@@ -2263,7 +2367,7 @@ def sssc_race_raw(input_path: str | Path, output_path: str | Path,
     prep = background_neutralize_raw(input_path, prepped)
     if not prep.get("ok"):
         return {"ok": False, "error": f"neutralize_prep_failed: {prep.get('error')}"}
-    result = sssc_calibrate(prepped, output_path, lp=lp, native_lp=True)
+    result = sssc_calibrate(prepped, output_path, lp=lp, native_lp=True, use_session_cache=False)
     result["rect_xywh"] = prep.get("rect_xywh")
     return result
 
@@ -2364,6 +2468,42 @@ def halo_suppress(input_path: str | Path, output_path: str | Path,
 # Curves — parametric tone curve via SASpro LUT engine
 # ---------------------------------------------------------------------------
 
+# Working luma on stretched RGB, not physical luminance or CIELAB L*.
+_CURVES_LUMA_WEIGHTS = (0.2126, 0.7152, 0.0722)
+_CURVES_CHROMA_EPS = 1e-7  # residual-chroma hue is undefined below this norm
+
+
+def _curves_working_luma(data: np.ndarray, lut: np.ndarray) -> tuple[np.ndarray, dict]:
+    """Float64 decomposition/gamut math; float32 RGB output, no integer round trip.
+
+    Hue is the direction of RGB minus working luma (undefined at zero chroma
+    or k=0). A common gamut factor preserves that direction and the LUT's luma.
+    Invalid inputs fail rather than being silently clipped.
+    """
+    rgb = np.asarray(data, dtype=np.float64)
+    table = np.asarray(lut, dtype=np.float64)
+    if rgb.ndim != 3 or rgb.shape[-1] != 3 or rgb.size == 0:
+        raise ValueError("L curves require nonempty HWC RGB")
+    if table.ndim != 1 or len(table) != 65536:
+        raise ValueError("L curves require a 65536-entry LUT")
+    if not np.isfinite(rgb).all() or not np.isfinite(table).all():
+        raise ValueError("nonfinite L curves input or LUT")
+    if np.any((rgb < 0) | (rgb > 1)) or np.any((table < 0) | (table > 1)):
+        raise ValueError("L curves input and LUT must be in [0,1]")
+    y = rgb @ np.asarray(_CURVES_LUMA_WEIGHTS)
+    chroma = rgb - y[..., None]
+    changed = np.interp(y, np.linspace(0, 1, len(table)), table)
+    bounds = np.full_like(chroma, np.inf)
+    np.divide(1 - changed[..., None], chroma, out=bounds, where=chroma > 0)
+    np.divide(-changed[..., None], chroma, out=bounds, where=chroma < 0)
+    k = np.minimum(1.0, bounds.min(axis=-1))
+    result = changed[..., None] + k[..., None] * chroma
+    if not np.isfinite(result).all() or result.min() < -1e-12 or result.max() > 1 + 1e-12:
+        raise ValueError("invalid L curves gamut result")
+    stats = {"gamut_limited_fraction": float(np.mean(k < 1)), "gamut_min_k": float(k.min())}
+    return np.clip(result, 0, 1).astype(np.float32), stats
+
+
 def curves(input_path: str | Path, output_path: str | Path,
            shape: str = "s_med", amount: float = 0.5,
            channel: str = "all") -> dict:
@@ -2373,7 +2513,8 @@ def curves(input_path: str | Path, output_path: str | Path,
     shape: 'linear'|'s_mild'|'s_med'|'s_strong'|'lift_shadows'|'crush_shadows'|
            'fade_blacks'|'rolloff_highlights'
     amount: 0.0-1.0 curve strength.
-    channel: 'all' (RGB linked) | 'L' (luminance only) | 'R'|'G'|'B' (single).
+    channel: 'all' (RGB linked) | 'L' (Rec.709 working luma on stretched RGB,
+    not physical luminance or Lab L*) | 'R'|'G'|'B' (single).
     """
     t0 = time.time()
     try:
@@ -2399,11 +2540,8 @@ def curves(input_path: str | Path, output_path: str | Path,
         if data.ndim == 2 or ch == "all":
             result = _apply_lut(data)
         elif ch == "l" and data.ndim == 3:
-            import cv2
-            lab = cv2.cvtColor((np.clip(data, 0, 1) * 255).astype(np.uint8),
-                               cv2.COLOR_RGB2LAB).astype(np.float32)
-            lab[:, :, 0] = _apply_lut(lab[:, :, 0] / 100.0) * 100.0
-            result = cv2.cvtColor(lab.astype(np.uint8), cv2.COLOR_LAB2RGB) / 255.0
+            result, gamut_stats = _curves_working_luma(data, lut)
+            logger.info("[seti_astro] curves L gamut: %s", gamut_stats)
         else:
             cmap = {"r": 0, "g": 1, "b": 2}
             result = data.copy()
@@ -4875,30 +5013,40 @@ def _preserve_celestial_wcs(src_path: str | Path, dst_path: str | Path) -> bool:
     FLIPPED relative to the WCS-bearing upstream stages (background_extraction) —
     the "orientation changes after color calibration" bug. Re-injecting the input
     WCS keeps orientation consistent through the pipeline and restores the plate
-    solve for any downstream WCS-dependent step. No-op if dst already has a WCS.
+    solve for any downstream WCS-dependent step. Existing WCS is never replaced;
+    the bounded MOSPOL repair still runs when it is present.
     """
     try:
         from astropy.io import fits as _fits
+        from nas_server.fits_header_repair import repaired_header, atomic_write
         dh = _fits.getheader(str(dst_path), memmap=False)
-        if "CTYPE1" in dh:            # already has a WCS — never clobber a real one
+        clean = repaired_header(dh, artifact=dst_path)
+        repair_needed = "MOSPOL" in dh and "MOSPOL" not in clean
+        cards = []
+        if "CTYPE1" not in dh:
+            sh = _fits.getheader(str(src_path), memmap=False)
+            if "CTYPE1" in sh:
+                _PFX = ("CTYPE", "CRVAL", "CRPIX", "CD1_", "CD2_", "PC1_", "PC2_",
+                        "CDELT", "CROTA", "CUNIT")
+                _EXACT = {"WCSAXES", "LONPOLE", "LATPOLE", "EQUINOX", "RADESYS", "PLTSOLVD"}
+                cards = [k for k in sh.keys()
+                         if k in _EXACT or any(k.startswith(p) for p in _PFX)]
+        if not cards and not repair_needed:
             return False
-        sh = _fits.getheader(str(src_path), memmap=False)
-        if "CTYPE1" not in sh:        # nothing to copy
-            return False
-        _PFX = ("CTYPE", "CRVAL", "CRPIX", "CD1_", "CD2_", "PC1_", "PC2_",
-                "CDELT", "CROTA", "CUNIT")
-        _EXACT = {"WCSAXES", "LONPOLE", "LATPOLE", "EQUINOX", "RADESYS", "PLTSOLVD"}
-        cards = [k for k in sh.keys()
-                 if k in _EXACT or any(k.startswith(p) for p in _PFX)]
-        if not cards:
-            return False
-        with _fits.open(str(dst_path), mode="update", memmap=False) as h:
+        # Raw storage pixels preserve BSCALE/BZERO and all extensions unchanged.
+        # Never flush an update handle to the original before verification.
+        with _fits.open(str(dst_path), memmap=False, do_not_scale_image_data=True) as original:
+            h = _fits.HDUList([part.copy() for part in original])
+        try:
+            h[0].header = clean
             for k in cards:
                 h[0].header[k] = sh[k]
-            h.flush()
+            atomic_write(h, dst_path)
+        finally:
+            h.close()
         logger.info(f"[seti_astro] re-injected {len(cards)} WCS cards into "
                     f"{Path(dst_path).name} (color-cal dropped them)")
-        return True
+        return bool(cards)
     except Exception as e:
         logger.warning(f"[seti_astro] WCS preserve failed: {e}")
         return False
@@ -4940,28 +5088,21 @@ def spcc(
     spcc_lp_filter: bool = False,
     target: str = "",
     allow_sssc: bool = True,
+    lp_frozen_support: dict | None = None,
     **_kwargs,
 ) -> dict:
-    """Color calibration with optional SSSC-first engine selection.
+    """LP uses validated diagonal SPCC-narrowband or the G2V camera/filter model.
 
-    Workflow 2.1.0 (#951) passes allow_sssc=False for broadband, restoring
-    PI SPCC after the 2026-10-02 comparison found systematic green excess
-    and suppressed blue across 12/12 targets, including Stage-3 results.
-    This supersedes the 2026-09-02 claim that Stage-1/Stage-3 SSSC tied PI.
-    LP runs retain SSSC first; explicit per-run diagnostics may override
-    allow_sssc through auto_process extra_params.
-
-    Direct callers still default to allow_sssc=True. When enabled, SSSC
-    Stage 2 requests a PI second opinion and chooses by measured residual;
-    accepted Stage-1/Stage-3 results are applied directly. This branching
-    policy does not establish broadband subject-colour accuracy.
-
-    allow_sssc=False selects plain PI calibration: SPCC for broadband,
-    ColorCalibration for LP (SPCC's broadband white reference is unsuitable
-    for dual-narrowband).
+    SSSC is never used for LP, including explicit allow_sssc overrides. Broadband
+    policy and its explicit diagnostic override retain their prior semantics.
+    Background correction is separate from diagonal LP calibration.
     """
     t0 = time.time()
     _sentinel = Path(output_path).parent / ".spcc_failed"
+
+    if spcc_lp_filter:
+        from nas_server.lp_colour import calibrate
+        return calibrate(input_path, output_path, target, frozen_support=lp_frozen_support)
 
     if not allow_sssc:
         return _run_pi_color_calibration(input_path, output_path, spcc_lp_filter, target, t0)

@@ -419,7 +419,9 @@ def render_run_report_html(run: dict, lib_path: str) -> str:
     elapsed = run.get("elapsed_s", 0)
     steps = run.get("steps_json") or []
     init_scores = run.get("initial_scores") or {}
-    final_scores = run.get("final_scores") or {}
+    from nas_server.report_grade import display_scores, render as render_grade, packet as grade_packet
+    final_scores = display_scores(run)
+    grade_html = render_grade(run)
     critical = run.get("critical_eval") or ""
     proc_dir = Path(lib_path) / target / "_processed"
     output_path = run.get("output_path") or ""
@@ -679,7 +681,7 @@ def render_run_report_html(run: dict, lib_path: str) -> str:
         fv = final_scores.get(k)
         if not isinstance(iv, (int, float)) and not isinstance(fv, (int, float)):
             continue
-        d = (fv - iv) if isinstance(iv, (int, float)) and isinstance(fv, (int, float)) else None
+        d = (fv - iv) if not grade_packet(run) and isinstance(iv, (int, float)) and isinstance(fv, (int, float)) else None
         col = "#4ade80" if (d or 0) > 0 else "#f87171" if (d or 0) < 0 else "#8b949e"
         sign = "+" if (d or 0) > 0 else ""
         delta_cell = f'<td style="color:{col}">{sign}{d}</td>' if d is not None else "<td>—</td>"
@@ -701,9 +703,9 @@ def render_run_report_html(run: dict, lib_path: str) -> str:
   <h1>{target} — Processing Run Report</h1>
   <div class="rpt-meta">Workflow: <b>{workflow}</b> &nbsp;·&nbsp; {started} &nbsp;·&nbsp; {elapsed:.0f}s</div>
   <div class="rpt-scores">
-    <div class="score-group"><div class="sg-label">Before</div>{_score_chips(init_scores)}</div>
+    <div class="score-group"><div class="sg-label">Before (legacy control scale)</div>{_score_chips(init_scores)}</div>
     <div class="score-arrow">→</div>
-    <div class="score-group"><div class="sg-label">After</div>{_score_chips(final_scores)}</div>
+    <div class="score-group"><div class="sg-label">After (separate report scale when available)</div>{_score_chips(final_scores)}</div>
   </div>
 </div>
 <div class="rpt-body">
@@ -713,6 +715,7 @@ def render_run_report_html(run: dict, lib_path: str) -> str:
   </div>
   <div class="final-col">
     {final_img_html}
+    {grade_html}
     {'<h2>Score Summary</h2><table class="score-table"><thead><tr><th>Dimension</th><th>Before</th><th>After</th><th>Delta</th></tr></thead><tbody>' + score_rows + '</tbody></table>' if score_rows else ''}
     {recipe_html}
     {critical_html}

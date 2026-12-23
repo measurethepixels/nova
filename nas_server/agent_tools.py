@@ -473,8 +473,8 @@ def get_tonight_plan() -> dict:
     from datetime import datetime
     from nas_server.config import settings
 
-    lat = settings.get("observer_lat", 33.18296)
-    lon = settings.get("observer_lon", -111.57295)
+    lat = settings.get("observer_lat", 0.0)
+    lon = settings.get("observer_lon", 0.0)
     elevation = settings.get("observer_elevation_m", 440)
     # The observing date is the site's/local calendar date, not UTC (Arizona is
     # already on the next UTC date during the evening observing window).

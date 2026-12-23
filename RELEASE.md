@@ -1,6 +1,6 @@
 # Release provenance
 
-Source revision: `314eb5512df7545be80499a54e8773ca8bc3bcf7`
+Source revision: `605853757b295e4ddd0fc81e0bdc7fa7acce84ad`
 
 This tree passed the export scrub scan and its generated files are listed in `SHA256SUMS`. A Git tag is a separate publication decision: tag only the public commit whose CI smoke check is green.
 

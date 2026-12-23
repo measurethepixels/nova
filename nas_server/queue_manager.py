@@ -6,6 +6,7 @@ Usage:
     from nas_server.queue_manager import add_job, get_queue, remove_job, clear_queue
     start_worker()  # called once at server startup
 """
+from nas_server.stack_config import STACK_CONFIG_DEFAULTS, validate_bottom_pct, persisted_bottom_pct
 from nas_server.library_publication import accepted_stack_files
 import logging
 import shutil
@@ -22,6 +23,7 @@ log = logging.getLogger(__name__)
 
 _queue: list[dict] = []
 _queue_lock = threading.Lock()
+_native_active: dict[int, dict] = {}  # retained through pop, park and resume
 _worker_started = False
 _paused: bool = False
 _restart_pending: bool = False
@@ -54,13 +56,20 @@ def park_for_review(target: str) -> None:
     """Park this target (releases queue worker if it's waiting on this exact job)."""
     with _park_lock:
         _parked_for_review.add(target)
+        for item in _native_active.values():
+            if item['target'] == target:
+                _native_state(item, 'parked')
         if target == _current_job_target and _current_park_event is not None:
             _current_park_event.set()
 
 
 def unpark_from_review(target: str) -> None:
     """Called when a parked pipeline thread resumes after user submits a review."""
-    _parked_for_review.discard(target)
+    with _park_lock:
+        _parked_for_review.discard(target)
+        for item in _native_active.values():
+            if item['target'] == target:
+                _native_state(item, 'running')
 
 
 # --- Pause / Resume / Graceful Restart ---
@@ -229,11 +238,11 @@ def _stack_fingerprint(item: dict) -> tuple:
         "feather_requested": item.get("feather")}
     effective_engine = "siril" if item.get("engine") == "pixinsight_register" and item.get("fast") else item.get("engine")
     options = feather_decision(feather_policy, 0, item.get("framing"), effective_engine)
-    normalized = dict(item)
+    normalized = {**item, "bottom_pct": persisted_bottom_pct(item)}
     if options['applicable'] and feather_policy.get('feather_requested') is False:
         normalized.update(feather_max_subs=0, feather_px=0)
     return ((item.get("target"), *policy_identity) + tuple(_round_field(normalized.get(f)) for f in _STACK_FINGERPRINT_FIELDS)
-            + (options['overlap_norm'],))
+            + (options['overlap_norm'], (item.get('extra_params') or {}).get('stack_selection', {}).get('population', item.get('population'))))
 
 
 def _conflict_locked(job_type: str, target: str, fingerprint: tuple | None,
@@ -266,6 +275,9 @@ def _conflict_locked(job_type: str, target: str, fingerprint: tuple | None,
             continue
         return "queued"
     with _park_lock:
+        different_claimed_stack = (job_type == "stack" and _current_job_type == "stack"
+            and _current_job_target == target and fingerprint is not None
+            and _current_job_fingerprint != fingerprint)
         if _current_job_type == job_type and _current_job_target == target and (
             job_type != "stack" or fingerprint is None or _current_job_fingerprint == fingerprint
         ):
@@ -275,10 +287,18 @@ def _conflict_locked(job_type: str, target: str, fingerprint: tuple | None,
             if target in _remote_inflight:
                 return "remote_inflight"
         from nas_server.auto_process import get_autoprocess_status
-        status = get_autoprocess_status(target)
+        with _park_lock:
+            native_active = any(i['target'] == target for i in _native_active.values())
+        # A native run is separate work, never completion/dedup evidence for an
+        # ordinary queued process job. _pop_next serializes the two instead.
+        status = None if native_active else get_autoprocess_status(target)
         if status and status.get("phase") not in ("done", "error", "aborted", None):
             return "autoprocess_active"
     elif job_type == "stack":
+        # Job visibility must not turn a different queued configuration into a
+        # duplicate of the worker's current stack. It still executes serially.
+        if different_claimed_stack:
+            return None
         from nas_server.stacker import get_stack_status
         if get_stack_status(target) is not None:
             return "stack_active"
@@ -310,10 +330,17 @@ def reserve_process_target(target: str, force: bool = False) -> dict | None:
     for the same target also needs _queue_lock, so the two can no longer
     interleave (see PR #39 review round 2, finding 1)."""
     from nas_server import auto_process as _ap_mod
-    if force:
-        _ap_mod.try_register_active(target)
-        return None
     with _queue_lock:
+        # force retains ordinary semantics but cannot break a native reservation,
+        # including when its pipeline lock is released for manual review.
+        with _park_lock:
+            native_active = any(i['target'] == target for i in _native_active.values())
+        native_queued = any(i['target'] == target and i.get('job_type') == 'native_process' for i in _queue)
+        if native_active or native_queued:
+            return {'where': 'native_active' if native_active else 'native_queued', 'target': target}
+        if force:
+            _ap_mod.try_register_active(target)
+            return None
         where = _conflict_locked("process", target, None)
         if where:
             return {"where": where, "target": target}
@@ -331,6 +358,12 @@ def add_job(target: str, workflow: str = "seestar_broadband",
             extra_params: dict | None = None,
             force: bool = False,
             _filter_stack_followup: bool = False) -> dict:
+    from nas_server.native_stacks import quarantined
+    if ((source_file and (quarantined(source_file) or Path(source_file).name.startswith("Stacked_")))
+            or 'native' in (extra_params or {})
+            or (extra_params or {}).get("source_kind") is not None
+            or (extra_params or {}).get("_native_run") is not None):
+        raise ValueError("Native stacks require the local native endpoint; queue/remote unsupported")
     item = {
         "job_type": "process",
         "target": target,
@@ -361,12 +394,61 @@ def add_job(target: str, workflow: str = "seestar_broadband",
     return {"position": pos, **_public(item)}
 
 
+def _is_native_input(item):
+    from nas_server.native_stacks import quarantined
+    source = item.get('source_file')
+    params = item.get('extra_params') or {}
+    return (item.get('job_type') == 'native_process' or 'native' in params
+            or params.get('source_kind') is not None or params.get('_native_run') is not None
+            or bool(source and (Path(source).name.startswith('Stacked_') or quarantined(source))))
+
+
+def _native_state(item, state, *, error=None, run_path=None, pop=False):
+    from nas_server.database import native_queue_update
+    native_queue_update(item['_db_id'], state, error=error, run_path=run_path, pop=pop)
+    item['_native_state'] = state
+
+
+def _native_reply(item, *, duplicate=False, position=None):
+    result = dict(queued=item.get('_native_state', 'queued') == 'queued',
+                  job_id=item['_db_id'], state=item.get('_native_state', 'queued'),
+                  duplicate=duplicate, target=item['target'])
+    if position is not None:
+        result['position'] = position
+    return result
+
+
+def add_native_job(storage_target: str, filename: str) -> dict:
+    from nas_server import native_stacks
+    from nas_server.config import settings
+    from nas_server.database import queue_insert
+    # Expensive validation/hashing must remain outside queue synchronization.
+    payload = native_stacks.validate_source(settings['seestar_library_path'], storage_target, filename)
+    item = dict(job_type='native_process', target=payload['canonical_target'],
+                source_file=filename, workflow='auto', extra_params={'native': payload})
+    identity = native_stacks.queue_identity(item)
+    with _queue_lock:
+        for pos, pending in enumerate(_queue, 1):
+            if pending.get('job_type') == 'native_process' and native_stacks.queue_identity(pending) == identity:
+                return _native_reply(pending, duplicate=True, position=pos)
+        with _park_lock:
+            for active in _native_active.values():
+                if native_stacks.queue_identity(active) == identity:
+                    return _native_reply(active, duplicate=True)
+        # Native admission requires persistence; never accept memory-only work.
+        item['_db_id'] = queue_insert(item)
+        item['_native_state'] = 'queued'
+        _queue.append(item)
+        return _native_reply(item, position=len(_queue))
+
+
 def add_stack_job(target: str, engine: str = "siril", cull: bool = True,
-                  bottom_pct: float = 0.10, min_stars: int = 20,
+                  bottom_pct: float = STACK_CONFIG_DEFAULTS["bottom_pct"], min_stars: int = 20,
                   fast: bool = False, framing: str = "min", hero: bool = False,
                   drizzle: bool = False, exptime: int | None = None,
                   eq_only: bool = True,
                   filter_name: str | None = "auto",
+                  population: str | None = None,
                   feather_max_subs: int | None = None,
                   overlap_norm: bool | None = None, feather: bool | None = None,
                   mosaic_max_subs: int | None = None,
@@ -377,6 +459,8 @@ def add_stack_job(target: str, engine: str = "siril", cull: bool = True,
                   post_autoprocess_workflow: str | None = None,
                   post_autoprocess_experiment: bool = False,
                   force: bool = False) -> dict:
+    from nas_server.stack_populations import validate_population
+    validate_population(population)
     from nas_server.stack_config import resolve_effective_framing, _round_field
     # Resolve to the EFFECTIVE framing stack_target() will actually use
     # (mosaic targets force "max" regardless of what's requested) so the
@@ -404,7 +488,7 @@ def add_stack_job(target: str, engine: str = "siril", cull: bool = True,
     # logic, silently producing different output under one "identical"
     # filename. Identity must match what actually executes (PR #39 review
     # round 2, finding 4).
-    bottom_pct = _round_field(bottom_pct)
+    bottom_pct = _round_field(validate_bottom_pct(bottom_pct))
     ecc_threshold = _round_field(ecc_threshold)
     sky_level_factor = _round_field(sky_level_factor)
     gradient_threshold = _round_field(gradient_threshold)
@@ -422,11 +506,12 @@ def add_stack_job(target: str, engine: str = "siril", cull: bool = True,
         "exptime": exptime,
         "eq_only": eq_only,
         "filter_name": filter_name,
+        "population": population,
         "feather_max_subs": 0 if option_plan["applicable"] and feather is False else feather_policy["threshold"],
         "feather_px": option_plan["feather_px"] if option_plan["applicable"] else feather_policy["feather_px"],
         # These selection fields have no queue_jobs columns. Persist them in
         # the existing JSON payload so a restart cannot broaden a named request.
-        "extra_params": {"stack_selection": {"filter_name": filter_name, "eq_only": eq_only},
+        "extra_params": {"stack_selection": {"filter_name": filter_name, "eq_only": eq_only, "population": population},
                          "stack_feather": feather_policy, "stack_mosaic": mosaic_policy,
                          "stack_options": {"provisional": True, **option_plan["options"]}},
         "ecc_threshold": ecc_threshold,
@@ -477,7 +562,10 @@ def remove_job(index: int) -> bool:
     with _queue_lock:
         idx = index - 1
         if 0 <= idx < len(_queue):
-            removed = _queue.pop(idx)
+            removed = _queue[idx]
+            if removed.get('job_type') == 'native_process':
+                _native_state(removed, 'cancelled', pop=True)
+            _queue.pop(idx)
             log.info(f"[queue] removed '{removed['target']}' from position {index}")
     if removed is not None:
         _db_delete(removed.get("_db_id", -1))
@@ -488,8 +576,11 @@ def remove_job(index: int) -> bool:
 def clear_queue() -> int:
     with _queue_lock:
         count = len(_queue)
+        for item in _queue:
+            if item.get('job_type') == 'native_process':
+                _native_state(item, 'cancelled', pop=True)
+        _db_clear()
         _queue.clear()
-    _db_clear()
     log.info(f"[queue] cleared {count} pending jobs")
     return count
 
@@ -503,27 +594,60 @@ def _pop_next() -> tuple[dict | None, threading.Event | None]:
     and accepts an identical duplicate (see PR #39 review, finding 1)."""
     global _current_job_target, _current_job_type, _current_job_fingerprint, _current_park_event
     park_ev = threading.Event()
+    item = None
     with _queue_lock:
-        item = _queue.pop(0) if _queue else None
-        if item is not None:
-            with _park_lock:
+        with _park_lock:
+            # A review park can last hours. Let other targets proceed, but
+            # never let a later job overtake a skipped job for its own target.
+            blocked = {i['target'] for i in _native_active.values()}
+            for index, candidate in enumerate(_queue):
+                target = candidate['target']
+                if target in blocked:
+                    continue
+                if candidate.get('job_type') == 'native_process':
+                    from nas_server.auto_process import get_autoprocess_status
+                    status = get_autoprocess_status(target)
+                    with _remote_inflight_lock:
+                        remote_active = target in _remote_inflight
+                    if (target in _parked_for_review or remote_active
+                            or (status and status.get('phase') not in
+                                ('done', 'error', 'aborted', None))):
+                        blocked.add(target)
+                        continue
+                    _native_state(candidate, 'running', pop=True)
+                    _native_active[candidate['_db_id']] = candidate
+                if candidate.get("job_type") == "stack":
+                    from nas_server.stacker import _begin_stack_job
+                    candidate["_stack_lifetime"] = _begin_stack_job(target)
+                item = _queue.pop(index)
                 _current_job_target = item["target"]
                 _current_job_type = item.get("job_type", "process")
                 _current_job_fingerprint = (
                     _stack_fingerprint(item) if item.get("job_type") == "stack" else None
                 )
                 _current_park_event = park_ev
-    if item is not None:
-        _db_delete(item.get("_db_id", -1))
-    return item, park_ev
+                break
+    if item is not None and item.get('job_type') != 'native_process':
+        try:
+            _db_delete(item.get("_db_id", -1))
+        except BaseException:
+            _release_stack_lifetime(item)
+            raise
+    return (item, park_ev) if item is not None else (None, None)
 
 
 def _public(item: dict) -> dict:
-    return {k: v for k, v in item.items() if not k.startswith("_")}
+    result = {k: v for k, v in item.items() if not k.startswith("_")}
+    if item.get('job_type') == 'native_process':
+        result.update(job_id=item['_db_id'], state=item.get('_native_state', 'queued'))
+    return result
 
 
 def _any_active() -> bool:
     """True if any autoprocess OR stack job is currently running (excludes review-parked targets)."""
+    with _park_lock:
+        if any(i.get('_native_state') != 'parked' for i in _native_active.values()):
+            return True
     with _remote_inflight_lock:
         if _remote_inflight:
             return True
@@ -564,7 +688,7 @@ def _resolve_workflow(target: str, workflow: str) -> str:
         obj_type = ((folio or {}).get("type") or (folio or {}).get("object_type")
                     or _object_type_from_db(target)
                     or _object_type_from_name(target))
-        if obj_type in ("globular_cluster", "open_cluster", "asterism", "double_star"):
+        if obj_type in ("globular_cluster", "open_cluster", "asterism", "double_star", "star"):
             return "seestar_globular"
         if obj_type in ("galaxy", "galaxy_group", "interacting_galaxies"):
             return "seestar_galaxy"
@@ -653,11 +777,16 @@ def _proactive_remote_dispatch(current_target: str | None = None) -> None:
         blocked |= set(_remote_inflight)
 
     with _queue_lock:
+        with _park_lock:
+            blocked |= {i['target'] for i in _native_active.values()}
         candidate_idx: int | None = None
         for i, item in enumerate(_queue):
             if item.get("job_type") != "process":
                 # Stack (or other) jobs ahead of a process job block that target
                 blocked.add(item["target"])
+                continue
+            if _is_native_input(item):
+                blocked.add(item['target'])
                 continue
             if item.get("dry_run") or item.get("manual_review"):
                 continue
@@ -742,6 +871,8 @@ def _requeue_at_front(item: dict) -> None:
     already tolerates under one lock elsewhere — let a concurrent add_job()
     insert a second copy for this target before this function's own insert
     landed; PR #39 review round 2, finding 3)."""
+    if _is_native_input(item):
+        raise ValueError('Native jobs cannot enter remote fallback/requeue')
     target = item.get("target")
     job_type = item.get("job_type", "process")
     new_item = {k: v for k, v in item.items() if not k.startswith("_")}
@@ -842,6 +973,9 @@ def _dispatch_and_monitor(item: dict, worker: dict) -> None:
     On failure / worker offline >5 min, re-queues the item locally.
     Always removes target from _remote_inflight on exit.
     """
+    if _is_native_input(item):
+        raise ValueError('Native jobs cannot dispatch to remote workers')
+
     target_name = item.get("target", "")
     try:
         _dispatch_and_monitor_inner(item, worker)
@@ -852,6 +986,8 @@ def _dispatch_and_monitor(item: dict, worker: dict) -> None:
 
 def _dispatch_and_monitor_inner(item: dict, worker: dict) -> None:
     """Inner implementation — called by _dispatch_and_monitor wrapper."""
+    if _is_native_input(item):
+        raise ValueError('Native jobs cannot dispatch to remote workers')
     from nas_server import telegram as _tg
     from nas_server.config import settings
     from nas_server.worker_client import dispatch as _wdispatch, poll as _wpoll
@@ -1186,6 +1322,8 @@ def _try_runpod_queue_dispatch(item: dict, workflow: str, tg) -> bool:
     the item was handled or durably stopped and must not fall through to a
     duplicate local run.
     """
+    if _is_native_input(item):
+        raise ValueError('Native jobs cannot dispatch to RunPod')
     from nas_server.config import settings as _settings
 
     if not _settings.get("runpod_cpu_dispatch_enabled", False):
@@ -1361,12 +1499,80 @@ def _recover_runpod_outputs(workspace, status: dict, proc_dir: Path, workspace_r
         return recovered
 
 
+def _run_native_job(item):
+    """Local execution only. Its reservation survives review parking."""
+    from nas_server import native_stacks, auto_process as ap
+    from nas_server.config import settings
+    run = None
+    receipt = None
+    state, error = 'failed', None
+    try:
+        payload = native_stacks.validate_payload(item)
+        with ap.PIPELINE_LOCK:
+            ap._pipeline_active_target = item['target']
+            ap.mark_pipeline_lock_held()
+            try:
+                run, receipt = native_stacks.prepare(settings['seestar_library_path'],
+                                                    payload['storage_target'], payload['filename'])
+                _native_state(item, 'running', run_path=run)
+                if (receipt['original_sha256'] != payload['original_sha256']
+                        or receipt['canonical_target'] != payload['canonical_target']
+                        or receipt['conversion_version'] != payload['conversion_version']):
+                    shutil.rmtree(run / 'input')
+                    raise ValueError('Native source changed since enqueue; input removed, retry manually')
+                receipt['queue_job_id'] = item['_db_id']
+                native_stacks._atomic_json(run / 'input/receipt.json', receipt)
+                result = native_stacks.run_native(run, receipt)
+                if not isinstance(result, dict) or not result.get('ok'):
+                    raise RuntimeError((result or {}).get('error', 'Native processing failed'))
+                state = 'done'
+            finally:
+                ap._pipeline_active_target = None
+                ap.clear_pipeline_lock_held()
+    except Exception as exc:
+        error = str(exc)
+        log.exception('[queue] native job %s failed', item['_db_id'])
+        if run is not None:
+            native_stacks._atomic_json(run / 'result.json', dict(
+                ok=False, error=error, job_id=item['_db_id'], input_provenance=receipt))
+        ap._set_status(item['target'], phase='error', error=error)
+    finally:
+        # Do not release a reservation if durable terminal evidence cannot be saved.
+        with _park_lock:
+            _native_state(item, state, error=error, run_path=run)
+            _native_active.pop(item['_db_id'], None)
+            _parked_for_review.discard(item['target'])
+
+
+def _release_stack_lifetime(item: dict) -> None:
+    token = item.pop("_stack_lifetime", None)
+    if token is not None:
+        from nas_server.stacker import _end_stack_job
+        _end_stack_job(item["target"], token)
+
+
+def _run_claimed_job(item: dict) -> None:
+    try:
+        _run_job(item)
+    finally:
+        _release_stack_lifetime(item)
+
+
 def _run_job(item: dict) -> None:
     """Execute one queue item. Runs in a sub-thread spawned by _worker()."""
     target = item["target"]
     job_type = item.get("job_type", "process")
     from nas_server import telegram as tg
 
+    if job_type == 'native_process':
+        _run_native_job(item)
+        return
+    if _is_native_input(item):
+        log.error('[queue] native input with incorrect job type %r; refusing', job_type)
+        return
+    if job_type not in {'stack', 'process'}:
+        log.error('[queue] refusing unknown job type %r for %s', job_type, target)
+        return
     if job_type == "stack":
         engine = item.get("engine", "siril")
         log.info(f"[queue] starting stack '{target}' (engine={engine})")
@@ -1396,7 +1602,7 @@ def _run_job(item: dict) -> None:
                 db_path=settings.get("db_path"),
                 engine=engine,
                 cull=item.get("cull", True),
-                bottom_pct=item.get("bottom_pct", 0.10),
+                bottom_pct=persisted_bottom_pct(item),
                 min_stars=item.get("min_stars", 20),
                 fast=item.get("fast", False),
                 framing=item.get("framing", "min"),
@@ -1405,6 +1611,7 @@ def _run_job(item: dict) -> None:
                 exptime=item.get("exptime"),
                 eq_only=item.get("eq_only", True),
                 filter_name=item.get("filter_name", "auto"),
+                population=(item.get("extra_params") or {}).get("stack_selection", {}).get("population", item.get("population")),
                 _feather_snapshot=(item.get("extra_params") or {}).get("stack_feather"),
                 _mosaic_snapshot=(item.get("extra_params") or {}).get("stack_mosaic",
                     {"version": 1, "origin": "legacy", "cap": 0}),
@@ -1636,10 +1843,14 @@ def _worker():
 
         target = item["target"]
 
-        job_thread = threading.Thread(
-            target=_run_job, args=(item,), daemon=True, name=f"job-{target}"
-        )
-        job_thread.start()
+        try:
+            job_thread = threading.Thread(
+                target=_run_claimed_job, args=(item,), daemon=True, name=f"job-{target}"
+            )
+            job_thread.start()
+        except BaseException:
+            _release_stack_lifetime(item)
+            raise
 
         # If a remote worker is free, immediately look ahead for a process job
         # it can run in parallel (e.g. M 51 while SH2-101 stack is running).
@@ -1672,13 +1883,38 @@ def start_worker():
         return
     _worker_started = True
     try:
-        from nas_server.database import queue_load_pending
+        from nas_server.database import queue_load_pending, native_queue_recover
+        native_queue_recover()
         pending = queue_load_pending()
+        valid = []
         for item in pending:
+            if item.get('job_type') == 'native_process':
+                try:
+                    from nas_server.native_stacks import validate_payload
+                    validate_payload(item)
+                    item['_native_state'] = 'queued'
+                except Exception as exc:
+                    _native_state(item, 'failed', error=str(exc), pop=True)
+                    log.error('[queue] invalid persisted native job %s: %s', item['_db_id'], exc)
+                    continue
+            elif _is_native_input(item):
+                _native_state(item, 'failed', error='Native input has incorrect persisted job type', pop=True)
+                continue
+            elif item.get('job_type') not in {'process', 'stack'}:
+                log.error('[queue] unknown persisted type %r; refusing execution', item.get('job_type'))
+                continue
+            if item.get("job_type") == "stack":
+                try:
+                    item["bottom_pct"] = persisted_bottom_pct(item)
+                except ValueError as exc:
+                    log.error("[queue] refusing persisted stack %s: %s; row retained for review", item.get("_db_id"), exc)
+                    continue
+            valid.append(item)
             if item.get("job_type") == "stack":
                 selection = (item.get("extra_params") or {}).get("stack_selection") or {}
                 item["filter_name"] = selection.get("filter_name", "auto")
                 item["eq_only"] = selection.get("eq_only", True)
+                item["population"] = selection.get("population")
                 from nas_server.stack_config import resolve_feather_policy
                 from nas_server.config import settings
                 policy = (item.get("extra_params") or {}).get("stack_feather")
@@ -1692,9 +1928,9 @@ def start_worker():
                 disabled = options['applicable'] and policy.get('feather_requested') is False
                 item["feather_max_subs"] = 0 if disabled else policy["threshold"]
                 item["feather_px"] = 0 if disabled else policy["feather_px"]
-        if pending:
+        if valid:
             with _queue_lock:
-                _queue.extend(pending)
+                _queue.extend(valid)
             log.info(f"[queue] reloaded {len(pending)} pending job(s) from DB")
     except Exception as e:
         log.warning(f"[queue] could not reload pending queue from DB: {e}")

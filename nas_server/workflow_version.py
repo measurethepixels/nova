@@ -2,7 +2,7 @@
 
 The current version is the last entry in ``critiques/workflow_history.json`` (the
 append-only, machine-readable history). Bump the pipeline by appending a new entry
-there and mirroring it into ``critiques/WORKFLOW_CHANGELOG.md`` — code auto-reads the
+there and mirroring it into ``WORKFLOW_CHANGELOG.md`` — code auto-reads the
 latest, so there is exactly one number to change.
 
 Semver policy for a *scoring* pipeline:

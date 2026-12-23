@@ -393,24 +393,33 @@ def _run_variant(variant: dict, input_fits: Path, output_fits: Path, *,
             result = fn(input_fits, output_fits, **params)
             ok = result.get("ok", False) and output_fits.exists()
             mask_blend = "not_requested"
+            mask_record = {"status": "not_required"}
             if ok:
-                lm = variant.get("lum_mask")
-                if lm:
-                    try:
-                        _lum_mask_blend(input_fits, output_fits, lm)
-                        mask_blend = "applied"
-                        log.info(f"[experiment] lum mask blend applied to {fn_name}")
-                    except Exception as be:
-                        mask_blend = "failed"
-                        log.warning(f"[experiment] lum mask blend failed for {fn_name}: {be}")
+                from nas_server.mask_provenance import apply_required
+                try:
+                    mask_record = apply_required(input_fits, output_fits, fn_name, params,
+                                                 {fn_name: variant.get("lum_mask")})
+                    mask_blend = "applied" if mask_record["status"] == "applied" else "not_requested"
+                except Exception as be:
+                    ok = False
+                    mask_blend = "failed"
+                    mask_record = {"status": "unavailable", "reason": str(be)}
+                    result["error"] = "required mask: " + str(be)
+                    shutil.copy2(input_fits, output_fits)
+            if ok and fn_name == "background_extract":
+                from nas_server.graxpert_evidence import validate_retained
+                result["graxpert_evidence"] = validate_retained(output_fits)
             observations = {key: result[key] for key in
-                            ("backend", "method", "model_version", "fallback")
+                            ("backend", "method", "model_version", "fallback", "graxpert_evidence", "black_point")
                             if key in result}
             observations["resolved_params"] = params
             observations["mask_blend"] = mask_blend
+            if mask_record["status"] != "not_required":
+                observations["mask"] = mask_record
             return {"ok": ok, "elapsed": time.time() - start,
                     "error": result.get("error") if not ok else None,
                     "treatment_observations": observations,
+                    "black_point": result.get("black_point"),
                     # background-equalization sample patch (sssc_race_masked/raw) —
                     # not part of the whitelisted `observations` fields above, but
                     # needed by the color_calibration preview overlay.
@@ -539,6 +548,11 @@ def _run_variant(variant: dict, input_fits: Path, output_fits: Path, *,
                     log.debug(f"[bg_anchor] lhe pre-sample: {pi_kwargs['bg_anchor_target']:.4f}")
                 except Exception as _bge:
                     log.debug(f"[bg_anchor] lhe sample failed: {_bge}")
+            elif fn_name == "usm":
+                pi_kwargs["usm"] = True
+                for key in ("usm_sigma", "usm_amount", "usm_threshold"):
+                    if key in params:
+                        pi_kwargs[key] = params[key]
             elif fn_name == "color_sat":
                 pi_kwargs["color_sat"] = True
                 pi_kwargs["color_sat_boost"] = params.get("color_sat_boost", 0.3)
@@ -557,10 +571,14 @@ def _run_variant(variant: dict, input_fits: Path, output_fits: Path, *,
                 pi_kwargs["ihdr_preservation"]  = params.get("ihdr_preservation", 5)
                 pi_kwargs["ihdr_mask_strength"] = params.get("ihdr_mask_strength", 1.25)
 
-            # Pass luminance mask for this specific step if computed
+            from nas_server.mask_provenance import mask_policy
             lm = variant.get("lum_mask")
-            if lm:
-                pi_kwargs["lum_masks"] = {fn_name: lm}
+            if mask_policy(fn_name, params) == "required" and not lm:
+                return {"ok": False, "elapsed": time.time()-start, "error": "required PI mask unavailable",
+                        "treatment_observations": {"mask": {"status": "unavailable"}}}
+            if lm and not variant.get("python_mask_blend"):
+                pi_kwargs["lum_masks"] = {("curves_pi" if fn_name == "pi_curves" else fn_name): lm}
+                Path(str(output_fits) + ".mask.fit").unlink(missing_ok=True)
 
             two_pass = pi_kwargs.pop("_nxt_two_pass", False)
             second_pass = "not_requested"
@@ -573,6 +591,29 @@ def _run_variant(variant: dict, input_fits: Path, output_fits: Path, *,
                 **pi_kwargs,
             )
             pi_ok = result.get("ok", False) and output_fits.exists()
+
+            pi_mask_record = {"status": "not_required"}
+            if pi_ok and lm and variant.get("python_mask_blend"):
+                from nas_server.mask_provenance import apply_required
+                try:
+                    pi_mask_record = apply_required(input_fits, output_fits, fn_name, params, {fn_name: lm})
+                except Exception as exc:
+                    pi_ok = False
+                    pi_mask_record = {"status": "unavailable", "reason": str(exc)}
+                    shutil.copy2(input_fits, output_fits)
+            elif pi_ok and lm:
+                from astropy.io import fits as _mask_fits
+                from nas_server.mask_provenance import evidence, preview
+                try:
+                    weights = _mask_fits.getdata(str(output_fits) + ".mask.fit")
+                    pi_mask_record = evidence(input_fits, weights, lm, "pi-range")
+                    pi_mask_record["weights_path"] = str(output_fits) + ".mask.fit"
+                    pi_mask_record["construction"] = result.get("lum_mask_receipts", [])
+                    pi_mask_record["preview"] = preview(weights, Path(output_fits).with_suffix(".mask.png"))
+                except Exception as exc:
+                    pi_ok = False
+                    pi_mask_record = {"status": "unavailable", "reason": str(exc)}
+                    shutil.copy2(input_fits, output_fits)
 
             # NXT two-pass: run NXT a second time on its own output
             if pi_ok and two_pass:
@@ -619,7 +660,8 @@ def _run_variant(variant: dict, input_fits: Path, output_fits: Path, *,
                     "treatment_observations": {
                         "backend": "pixinsight", "resolved_params": pi_kwargs,
                         "fallback": fallback, "second_pass": second_pass,
-                        "mask_blend": "integrated" if lm else "not_requested"}}
+                        "mask_blend": "integrated" if lm and pi_ok else "not_requested",
+                        "mask": pi_mask_record}}
         except Exception as e:
             return {"ok": False, "elapsed": time.time() - start, "error": str(e)}
 
@@ -650,10 +692,12 @@ def _effective_treatment(
         "resolved_params": observations.get("resolved_params", "unknown"),
         "luminance_mask": variant.get("lum_mask", "unknown"),
         "backend": observations.get("backend", "unknown"),
+        "graxpert_evidence": observations.get("graxpert_evidence"),
         "tool_method": observations.get("method", "unknown"),
         "model_version": observations.get("model_version", "unknown"),
         "fallback": observations.get("fallback", "unknown"),
         "mask_blend_result": observations.get("mask_blend", "unknown"),
+        "mask": observations.get("mask"),
         "second_pass_result": observations.get("second_pass", "unknown"),
     }
 
@@ -1119,7 +1163,7 @@ def _adapt_scnr_variants(variants: list[dict], run_dir: Path) -> list[dict]:
     return adapted
 
 
-def _lum_mask_blend(original_fits: Path, processed_fits: Path, mask_params: dict) -> None:
+def _lum_mask_blend(original_fits: Path, processed_fits: Path, mask_params: dict) -> dict:
     """
     Blend processed output onto original using a soft luminance mask in-place.
         output = original × (1 - mask) + processed × mask
@@ -1163,13 +1207,29 @@ def _lum_mask_blend(original_fits: Path, processed_fits: Path, mask_params: dict
     mask = (smoothstep(lower - fuzz, lower + fuzz, lum) *
             (1.0 - smoothstep(upper - fuzz, upper + fuzz, lum))).astype(np.float32)
 
+    from nas_server.mask_provenance import evidence, preview
+    if orig.shape != proc.shape or not np.isfinite(orig).all() or not np.isfinite(proc).all():
+        raise ValueError("invalid mask blend image geometry or samples")
+    record = evidence(original_fits, mask, mask_params)
+    weights_path = Path(str(processed_fits) + ".mask.fit")
+    afits.PrimaryHDU(mask).writeto(weights_path, overwrite=True)
+    record["weights_path"] = str(weights_path)
+    record["preview"] = preview(mask, Path(processed_fits).with_suffix(".mask.png"))
     if orig.ndim == 3:
         mask = mask[np.newaxis]   # (H,W) → (1,H,W) for broadcast across channels
 
     blended = orig * (1.0 - mask) + proc * mask
-    afits.PrimaryHDU(blended.astype(np.float32), header=header).writeto(
-        str(processed_fits), overwrite=True
-    )
+    import tempfile
+    import os
+    fd, temporary = tempfile.mkstemp(prefix=".mask-", suffix=".fit", dir=Path(processed_fits).parent)
+    os.close(fd)
+    try:
+        afits.PrimaryHDU(blended.astype(np.float32), header=header).writeto(temporary, overwrite=True)
+        os.replace(temporary, processed_fits)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+    return record
+
 
 
 def _adapt_nonlinear_variants(variants: list[dict], input_fits: Path,
@@ -1251,8 +1311,9 @@ def _adapt_nonlinear_variants(variants: list[dict], input_fits: Path,
         p  = v.setdefault("params", {})
 
         # 1. Inject luminance mask
-        if fn in masks:
-            v["lum_mask"] = masks[fn]
+        mask_key = "curves_pi" if fn == "pi_curves" else fn
+        if mask_key in masks:
+            v["lum_mask"] = masks[mask_key]
 
         # 2. Scale primary param proportionally
         if step in _STEP_CFG and step_params:
@@ -1903,10 +1964,22 @@ def run_experiment(
         timed_out = (not execution_ok and
                      "timeout" in str(run_result.get("error", "")).lower())
         if execution_ok and staged_output_exists:
-            finalize_artifact(planned.artifact_id)
+            try:
+                finalize_artifact(planned.artifact_id)
+            except (ValueError, OSError) as evidence_error:
+                if not run_result.get("treatment_observations", {}).get("graxpert_evidence"):
+                    raise
+                execution_ok = False
+                run_result.update(ok=False, error=f"GraXpert finalization evidence: {evidence_error}")
+                treatment = _effective_treatment(v, run_result, output_exists=False)
+                mark_artifact_failed(planned.artifact_id, run_result["error"])
         else:
             mark_artifact_failed(planned.artifact_id, run_result.get("error"))
         output_exists = out_fits.exists()
+        if execution_ok and run_result.get("treatment_observations", {}).get("graxpert_evidence"):
+            from nas_server.graxpert_evidence import summary
+            run_result["treatment_observations"]["graxpert_evidence"] = summary(out_fits)
+            treatment["graxpert_evidence"] = run_result["treatment_observations"]["graxpert_evidence"]
         record_attempt_transition(
             attempt_id=attempt_id,
             operation_key=f"{attempt_id}:dispatch-result",

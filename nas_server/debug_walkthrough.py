@@ -7,7 +7,7 @@ waits for a keypress before moving to the next step.
 Usage:
     python3 -m nas_server.debug_walkthrough "M 51"
     python3 -m nas_server.debug_walkthrough "M 51" --from-step 3   # resume from a step
-    python3 -m nas_server.debug_walkthrough "M 51" --dir <existing-dir>  # reuse existing dir
+    python3 -m nas_server.debug_walkthrough "M 51" --dir <existing-dir>  # full rerun forks a fresh sibling; --from-step resumes
 """
 
 import logging
@@ -126,6 +126,24 @@ STEP_DESCRIPTIONS = {
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+def _output_directory(proc_dir: Path, existing_dir: str | None, from_step: int) -> Path:
+    """Full reruns fork a fresh session; resume keeps the named previous outputs."""
+    import tempfile
+    from datetime import datetime, timezone
+    if existing_dir:
+        requested = Path(existing_dir)
+        if from_step > 1:
+            return requested
+        if not requested.exists():
+            requested.mkdir(parents=True, exist_ok=False)
+            return requested
+        return Path(tempfile.mkdtemp(prefix=requested.name + "_rerun_", dir=requested.parent))
+    root = proc_dir / "runs"
+    root.mkdir(parents=True, exist_ok=True)
+    prefix = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S") + "_walkthrough_"
+    return Path(tempfile.mkdtemp(prefix=prefix, dir=root))
+
+
 def run_walkthrough(target: str, from_step: int = 1, existing_dir: str | None = None):
     from nas_server.config import settings
     from nas_server import seti_astro
@@ -145,14 +163,8 @@ def run_walkthrough(target: str, from_step: int = 1, existing_dir: str | None = 
         log.error(f"Source FITS not found: {source_fits}")
         return
 
-    # --- Output directory ---
-    if existing_dir:
-        out_dir = Path(existing_dir)
-    else:
-        from datetime import datetime
-        ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
-        out_dir = proc_dir / "runs" / f"{ts}_walkthrough"
-        out_dir.mkdir(parents=True, exist_ok=True)
+    # Repeated full runs receive a fresh session so stale evidence is never reused.
+    out_dir = _output_directory(proc_dir, existing_dir, from_step)
 
     log.info(f"Walkthrough: {target}  out={out_dir}")
     print(f"\nOutput dir: {out_dir}\n")

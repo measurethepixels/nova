@@ -184,6 +184,10 @@ def flag_manual_final(target: str, filename: str) -> int | None:
         source_type=source_type, n_steps=n_steps,
         flow_json=json.dumps(flow), summary=summary,
     )
+    from datetime import datetime, timezone
+    from nas_server.studio_queue import resolve_for_final
+    resolve_for_final(target, datetime.now(timezone.utc).replace(tzinfo=None).isoformat(),
+                      f'manual-final:{run_id}:{fpath}')
     log.info(f"[manual_capture] flagged manual final {target}/{filename} (run {run_id})")
     return run_id
 

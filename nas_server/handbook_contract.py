@@ -16,6 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
+import re
 from typing import Any, Literal
 
 
@@ -266,6 +267,7 @@ class ConceptArticle:
     related_process_families: tuple[ProcessFamily, ...]
     sources: tuple[EvidenceReference, ...]
     validation_event_ids: tuple[str, ...] = ()
+    videos: tuple[CompanionVideo, ...] = ()
 
     def __post_init__(self) -> None:
         _require_schema_version(self.schema_version)
@@ -285,6 +287,16 @@ class ConceptArticle:
         if not self.sources or any(not isinstance(x, EvidenceReference) for x in self.sources):
             raise ValueError("sources must contain EvidenceReference values")
         _require_text_items(self.validation_event_ids, "validation_event_ids")
+        if not isinstance(self.videos, tuple) or any(
+            not isinstance(video, CompanionVideo) for video in self.videos
+        ):
+            raise ValueError("videos must be a tuple of CompanionVideo values")
+        section_ids = {section.section_id for section in self.sections}
+        for video in self.videos:
+            if video.inline_tool_id is not None or (
+                video.inline_section_id is not None and video.inline_section_id not in section_ids
+            ):
+                raise ValueError("inline video placement must match a concept section")
         source_ids = {source.reference_id for source in self.sources}
         missing = {source_id for claim in self.claims for source_id in claim.source_ids if source_id not in source_ids}
         if missing:
@@ -458,6 +470,42 @@ class ToolGuidance:
 
 
 @dataclass(frozen=True)
+class CompanionVideo:
+    """Public companion episode, reusable across Handbook content types."""
+
+    youtube_id: str
+    title: str
+    relation: str
+    start_seconds: int | None = None
+    label: str | None = None
+    inline_tool_id: str | None = None
+    inline_host: str | None = None
+    inline_section_id: str | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.youtube_id, str) or not re.fullmatch(
+            r"[A-Za-z0-9_-]{11}", self.youtube_id
+        ):
+            raise ValueError("youtube_id must be an 11-character YouTube ID")
+        _require_text(self.title, "title")
+        _require_text(self.relation, "relation")
+        if self.start_seconds is not None and (
+            type(self.start_seconds) is not int or self.start_seconds < 0
+        ):
+            raise ValueError("start_seconds must be a non-negative integer")
+        if self.label is not None:
+            _require_text(self.label, "label")
+        for name in ("inline_tool_id", "inline_host", "inline_section_id"):
+            value = getattr(self, name)
+            if value is not None:
+                _require_text(value, name)
+        if self.inline_host is not None and self.inline_tool_id is None:
+            raise ValueError("inline_host requires inline_tool_id")
+        if self.inline_section_id is not None and self.inline_tool_id is not None:
+            raise ValueError("inline video placement must target a section or a tool")
+
+
+@dataclass(frozen=True)
 class HandbookArticle:
     """Process-first guidance; never a target- or run-specific recipe."""
 
@@ -483,6 +531,7 @@ class HandbookArticle:
     walkthrough_steps: tuple[WalkthroughStep, ...] = ()
     walkthrough_version_stamp: str = ""
     walkthrough_version_source_ids: tuple[str, ...] = ()
+    videos: tuple[CompanionVideo, ...] = ()
 
     def __post_init__(self) -> None:
         _require_schema_version(self.schema_version)
@@ -515,6 +564,19 @@ class HandbookArticle:
             raise ValueError("sources must contain at least one reference")
         if any(not isinstance(item, EvidenceReference) for item in self.sources):
             raise ValueError("sources entries must be EvidenceReference values")
+        if not isinstance(self.videos, tuple) or any(
+            not isinstance(video, CompanionVideo) for video in self.videos
+        ):
+            raise ValueError("videos must be a tuple of CompanionVideo values")
+        for video in self.videos:
+            if video.inline_section_id is not None:
+                raise ValueError("method video placement must target tool guidance")
+            if video.inline_tool_id is not None and not any(
+                item.tool_id == video.inline_tool_id
+                and (video.inline_host is None or item.host == video.inline_host)
+                for item in self.tool_guidance
+            ):
+                raise ValueError("inline video placement must match tool guidance")
         source_ids = {source.reference_id for source in self.sources}
         if any(not isinstance(step, WalkthroughStep) for step in self.walkthrough_steps):
             raise ValueError("walkthrough_steps must contain WalkthroughStep values")

@@ -4,7 +4,7 @@ This module is deliberately data-only and is NOT wired into normal processing ye
 Candidate 4 depends on the shared-workspace and RunPod CPU-worker work (Candidates
 1 and 2) before it can safely choose execution backends in production.
 
-The table captures only evidence already measured and recorded in docs/RUNPOD_GPU.md.
+The table captures only evidence already measured and recorded in RUNPOD_GPU.md.
 It does not convert the current VM-vs-GPU observations into RunPod-CPU thresholds.
 Any policy whose future decision depends on RunPod CPU performance is explicitly
 marked ``needs_runpod_cpu_baseline=True`` and ``activation_ready=False``.
@@ -71,7 +71,7 @@ class OperationPolicy:
     evidence: tuple[BenchmarkEvidence, ...] = ()
 
 
-RUNPOD_GPU_DOC = "docs/RUNPOD_GPU.md (measured 2026-08-23)"
+RUNPOD_GPU_DOC = "RUNPOD_GPU.md (measured 2026-08-23)"
 
 
 RC_ASTRO_SMALL_CHAIN = BenchmarkEvidence(

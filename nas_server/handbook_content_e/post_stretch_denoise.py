@@ -59,7 +59,7 @@ NOVA_DENOISE_SOURCE = EvidenceReference(
 NXT_DEFAULT_DECISION = EvidenceReference(
     reference_id="nova-nxt-default-decision",
     title="Workflow 1.25.0: NXT chosen as the standard post-stretch engine over Cosmic Clarity, following a real M31 benchmark",
-    locator="critiques/WORKFLOW_CHANGELOG.md (workflow 1.25.0, 2026-08-29); commit 1c63d87",
+    locator="WORKFLOW_CHANGELOG.md (workflow 1.25.0, 2026-08-29); commit 1c63d87",
     provenance=ProvenanceLabel.NOVA_EXECUTION_RECORD,
 )
 

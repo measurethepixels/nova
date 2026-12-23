@@ -91,6 +91,13 @@
       ],
       "stretch_preference": "stat"
     },
+    "star": {
+      "priority_qualities": [
+        "star_roundness",
+        "color_balance"
+      ],
+      "stretch_preference": "stat"
+    },
     "unknown": {
       "priority_qualities": [
         "overall"

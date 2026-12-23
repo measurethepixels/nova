@@ -25,6 +25,12 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
+
+# Support the standalone/symlinked CLI from outside the repository.
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from nas_server.stack_config import STACK_CONFIG_DEFAULTS
 
 try:
     import requests
@@ -545,7 +551,11 @@ def cmd_autoprocess_status(url, args):
     print(f"  {args.target}: phase={data.get('phase')} workflow={data.get('workflow')}")
     if data.get("steps_applied"):
         print(f"  Steps applied: {', '.join(data['steps_applied'])}")
-    if data.get("final_scores"):
+    if data.get("report_grade"):
+        from nas_server.report_grade import text as grade_text
+        print(grade_text(data))
+    elif data.get("final_scores"):
+        print("  Legacy grade")
         for k, v in data["final_scores"].items():
             if isinstance(v, (int, float)) and k not in ("input_tokens", "output_tokens"):
                 print(f"    {k}: {v}/10")
@@ -750,8 +760,8 @@ def main():
 
     p_score = sub.add_parser("score", help="Score frame quality (FWHM, eccentricity, stars)")
     p_score.add_argument("target")
-    p_score.add_argument("--bottom-pct", type=float, default=0.10,
-                         help="Flag bottom N%% as poor quality (default: 10%%)")
+    p_score.add_argument("--bottom-pct", type=float, default=STACK_CONFIG_DEFAULTS["bottom_pct"],
+                         help="Flag bottom N%% as poor quality (default: 0%%)")
     p_score.add_argument("--all", action="store_true", help="Show all frames, not just flagged")
 
     p_bg = sub.add_parser("bgextract", help="AI background extraction via GraXpert")

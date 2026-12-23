@@ -73,6 +73,7 @@ DEFAULT_OWNER_PROFILE: dict[str, Any] = {
 class SettingsModel:
     api_host: str = "0.0.0.0"
     api_port: int = 8000
+    studio_daily_budget_usd: float = 10.0
     db_path: str = field(
         default_factory=lambda: str(
             Path.home() / "seestar_database" / "astro_data.db"
@@ -94,6 +95,9 @@ class SettingsModel:
     observer_lon: float = 0.0
     observer_elevation_m: int = 0
     observer_horizon: list[list[float]] = field(default_factory=list)
+    observatory_scope_note: str = ""
+    observatory_filter: str = ""
+    observatory_flats_max_age_days: int = 7
     planner_broadband_moon_illumination_limit: float = 0.50
     planner_broadband_moon_separation_min_deg: float = 30.0
     stability_wait_seconds: int = 60
@@ -125,11 +129,13 @@ class SettingsModel:
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5-coder:7b"
     ollama_vision_model: str = ""
+    nova_evidence_bundle_enabled: bool = False
     relay_watcher_enabled: bool = False
     relay_dir: str = ""
     codex_relay_dispatcher_enabled: bool = False
     claude_relay_dispatcher_enabled: bool = False
     chatgpt_mcp_relay_bridge_enabled: bool = False
+    chatgpt_dot_send_enabled: bool = False
     chatgpt_sheet_fallback_enabled: bool = False
     chatgpt_sheet_fallback_spreadsheet_id: str = ""
     auto_assess: bool = True
@@ -157,13 +163,14 @@ class SettingsModel:
     background_neutralize_race_enabled: bool = False
     canonical_framing_auto: bool = True
     exclude_alignment_outliers: bool = True
-    max_framing_feather_px: int = 100
+    max_framing_feather_px: int = 25
     mosaic_auto_max_subs: int = 1000
     stack_long_warn_hours: float = 5.0
     pi_register_mem_budget_gb: float = 32.0
     pi_ii_buffer_budget_mb: int = 16384
     pi_ii_stack_size_mb: int = 1024
     rcastro_gpu_enabled: bool = True
+    rcastro_gpu_queue_stall_s: int = 120  # 0 disables early queue fallback
     experiment_gpu_parallel_enabled: bool = False
     # Legacy shared cap retained for settings-file compatibility; dual-pool
     # dispatch uses the engine-specific ceilings below.
@@ -312,6 +319,7 @@ _BOOLEAN_FIELDS = frozenset(
         "canonical_framing_auto",
         "claude_relay_dispatcher_enabled",
         "chatgpt_mcp_relay_bridge_enabled",
+        "chatgpt_dot_send_enabled",
         "chatgpt_sheet_fallback_enabled",
         "codex_relay_dispatcher_enabled",
         "cosmic_clarity_enabled",
@@ -326,6 +334,7 @@ _BOOLEAN_FIELDS = frozenset(
         "rcastro_gpu_enabled",
         "runpod_cpu_dispatch_enabled",
         "runpod_cpu_availability_first",
+        "nova_evidence_bundle_enabled",
         "relay_watcher_enabled",
         "stretch_auto_optimize",
         "stretch_vision_tiebreak",
@@ -333,6 +342,7 @@ _BOOLEAN_FIELDS = frozenset(
     }
 )
 _INTEGER_RANGES = {
+    "rcastro_gpu_queue_stall_s": (0, 480),
     "api_port": (1, 65535),
     "max_framing_feather_px": (1, 10000),
     "mosaic_auto_max_subs": (0, None),
@@ -341,6 +351,7 @@ _INTEGER_RANGES = {
     "experiment_gpu_max_concurrency": (1, 16),
     "nina_api_port": (1, 65535),
     "observer_elevation_m": (-500, 10000),
+    "observatory_flats_max_age_days": (1, 3650),
     "pi_ii_buffer_budget_mb": (1, None),
     "pi_ii_stack_size_mb": (1, None),
     "stability_wait_seconds": (0, None),
@@ -373,11 +384,11 @@ def _validate_field(key: str, value: Any) -> Any:
     if key in _INTEGER_RANGES:
         minimum, maximum = _INTEGER_RANGES[key]
         return _require_int(key, value, minimum=minimum, maximum=maximum)
-    if key == "stack_long_warn_hours":
+    if key in {"stack_long_warn_hours", "studio_daily_budget_usd"}:
         import math
         normalized = _require_float(key, value)
         if not math.isfinite(normalized) or normalized <= 0:
-            raise SettingsValidationError("stack_long_warn_hours must be finite and positive")
+            raise SettingsValidationError(f"{key} must be finite and positive")
         return normalized
     if key in _FLOAT_RANGES:
         minimum, maximum = _FLOAT_RANGES[key]

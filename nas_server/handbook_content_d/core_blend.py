@@ -51,7 +51,7 @@ NOVA_CORE_BLEND_SOURCE = EvidenceReference(
 M31_M42_EVIDENCE = EvidenceReference(
     reference_id="nova-m31-m42-core-blend-evidence",
     title="M31/M42 prototype and workflow 1.8.0 execution evidence: motivation, hue-blend fix, and the Trapezium clipping limit",
-    locator="critiques/WORKFLOW_CHANGELOG.md (workflow 1.8.0); critiques/20260611_075554_seestar_nebula.md",
+    locator="WORKFLOW_CHANGELOG.md (workflow 1.8.0); critiques/20260611_075554_seestar_nebula.md",
     provenance=ProvenanceLabel.NOVA_EXECUTION_RECORD,
 )
 

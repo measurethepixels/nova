@@ -18,6 +18,7 @@ declared `none` candidate, `color_sat` included.
 from __future__ import annotations
 
 from nas_server.handbook_contract import (
+    CompanionVideo,
     SCHEMA_VERSION,
     EquivalenceClass,
     EvidenceReference,
@@ -74,6 +75,15 @@ NONE_CONTROL_DISPATCH_GAP = EvidenceReference(
 
 SATURATION = HandbookArticle(
     article_id="saturation",
+    videos=(CompanionVideo(
+        youtube_id="GH-e4L8SCzo",
+        title="M46 Siril walkthrough",
+        relation="walkthrough",
+        start_seconds=547,
+        label="Siril Color Saturation",
+        inline_tool_id="siril",
+        inline_host="Siril saturation/color tools",
+    ),),
     schema_version=SCHEMA_VERSION,
     revision=1,
     process_family=ProcessFamily.SATURATION,

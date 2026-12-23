@@ -240,67 +240,129 @@ function reanchorBackground(view, stepName) {
  * then apply RangeSelection to produce a soft mask in [lower, upper].
  * Returns the mask ImageWindow, or null on failure.
  */
+var lumMaskSerial = 0;
+var lumMaskReceipts = {};
+
+function maskStats(image) {
+    var values = []; image.getSamples(values, new Rect, 0);
+    var lo = Infinity, hi = -Infinity, outside = 0, sum = 0;
+    for (var i = 0; i < values.length; ++i) {
+        var v = values[i];
+        if (!isFinite(v)) throw new Error("Nonfinite mask sample");
+        lo = Math.min(lo, v); hi = Math.max(hi, v); sum += v;
+        if (v < 0 || v > 1) ++outside;
+    }
+    if (!values.length || hi - lo < 1e-7) throw new Error("Degenerate mask");
+    return {minimum:lo, maximum:hi, outside_count:outside, mean:sum/values.length};
+}
+
 function createLuminanceMask(sourceView, lower, upper, fuzz, blurSigma) {
-    // Wrapped entirely in try-catch: PixelMath createNewImage can throw in
-    // headless/automation mode (PI 1.9.3 limitation).  Return null on any
-    // failure — callers must handle null gracefully.
+    var originalIds = ImageWindow.windows.map(function(w) { return w.mainView.id; }), owned = [];
     try {
-        var maskId = "__seestar_lum_mask__";
-        // Remove any window left from a previous step
-        try {
-            var ew = ImageWindow.windowById(maskId);
-            if (ew && !ew.isNull) ew.forceClose();
-        } catch(e) {}
-
-        // L($T) extracts perceptual luminance; Gray color space → 1-channel output
-        var pm = new PixelMath();
-        pm.expression           = "L($T)";
-        pm.useSingleExpression  = true;
-        pm.createNewImage       = true;
-        pm.newImageId           = maskId;
-        pm.newImageWidth        = 0;   // same as source
-        pm.newImageHeight       = 0;
-        pm.newImageColorSpace   = PixelMath.Gray;
-        pm.newImageSampleFormat = PixelMath.SameAsTarget;
-        if (!pm.executeOn(sourceView)) {
-            logln("LumMask: PixelMath L() failed");
-            return null;
+        var sourceId = sourceView.id;
+        if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(sourceId))
+            throw new Error("Unsafe source view identifier");
+        var stale = ImageWindow.windowById("range_mask");
+        var staleClosed = false;
+        if (stale && !stale.isNull) {
+            if (stale.mainView.id === sourceId) throw new Error("Source uses reserved range mask id");
+            stale.forceClose(); staleClosed = true;
         }
-
-        var maskWin = ImageWindow.windowById(maskId);
-        if (!maskWin || maskWin.isNull) {
-            logln("LumMask: window not found after PixelMath");
-            return null;
+        originalIds = ImageWindow.windows.map(function(w) { return w.mainView.id; });
+        function fresh() {
+            owned = ImageWindow.windows.filter(function(w) { return originalIds.indexOf(w.mainView.id) < 0; });
+            return owned;
         }
-
-        // Shape the mask with a soft range selection
+        function checkGrid(w) {
+            if (w.isNull || w.mainView.image.numberOfChannels !== 1 ||
+                w.mainView.image.width !== sourceView.image.width ||
+                w.mainView.image.height !== sourceView.image.height ||
+                w.mainView.image.bitsPerSample !== 32)
+                throw new Error("Mask grid/sample format mismatch");
+        }
+        var before = [];
+        for (var c = 0; c < sourceView.image.numberOfChannels; ++c) {
+            var samples = []; sourceView.image.getSamples(samples, new Rect, c); before.push(samples);
+        }
+        var id = "nova_l_" + Date.now() + "_" + (++lumMaskSerial);
+        var ce = new ChannelExtraction();
+        ce.colorSpace = ChannelExtraction.prototype.CIELab;
+        ce.channels = [[true,id],[false,""],[false,""]];
+        ce.sampleFormat = ChannelExtraction.prototype.SameAsSource;
+        if (!ce.executeOn(sourceView)) throw new Error("ChannelExtraction failed");
+        if (fresh().length !== 1 || owned[0].mainView.id !== id)
+            throw new Error("Unexpected extraction windows");
+        var luminance = owned[0]; checkGrid(luminance); maskStats(luminance.mainView.image);
         var rs = new RangeSelection();
-        rs.lower      = lower;
-        rs.upper      = upper;
-        rs.fuzziness  = fuzz;
-        rs.smoothness = blurSigma;
-        if (!rs.executeOn(maskWin.mainView)) {
-            logln("LumMask: RangeSelection failed (using raw L channel)");
+        rs.lowRange = lower; rs.highRange = upper;
+        rs.fuzziness = fuzz; rs.smoothness = blurSigma;
+        rs.createNewImage = true; rs.showNewImage = false;
+        rs.screening = false; rs.toLightness = true; rs.invert = false;
+        if (!rs.executeOn(luminance.mainView)) throw new Error("RangeSelection failed");
+        if (fresh().length !== 2) throw new Error("Unexpected range windows");
+        var masks = owned.filter(function(w) { return w.mainView.id !== id; });
+        if (masks.length !== 1) throw new Error("Ambiguous range mask");
+        var maskWin = masks[0]; checkGrid(maskWin);
+        var pre = maskStats(maskWin.mainView.image);
+        var tolerance = 4 * Math.pow(2,-23);
+        if (pre.minimum < -tolerance || pre.maximum > 1+tolerance)
+            throw new Error("Mask overshoot exceeds four float32 ulps");
+        var bound = new PixelMath();
+        bound.expression = "max(0,min(1,$T))";
+        bound.useSingleExpression = true; bound.createNewImage = false;
+        if (!bound.executeOn(maskWin.mainView)) throw new Error("Mask roundoff bound failed");
+        var post = maskStats(maskWin.mainView.image);
+        if (post.minimum < 0 || post.maximum > 1) throw new Error("Bounded mask outside range");
+        for (var c = 0; c < before.length; ++c) {
+            var after = []; sourceView.image.getSamples(after, new Rect, c);
+            if (after.length !== before[c].length) throw new Error("Source geometry changed");
+            for (var i = 0; i < after.length; ++i)
+                if (after[i] !== before[c][i]) throw new Error("Source pixels changed during mask construction");
         }
-
+        lumMaskReceipts[maskWin.mainView.id] = {
+            source_view:sourceId, shape:[sourceView.image.height,sourceView.image.width],
+            extraction:"CIELab/L", source_pixels_unchanged:true, stale_range_closed:staleClosed,
+            range:{lowRange:lower,highRange:upper,fuzziness:fuzz,smoothness:blurSigma,
+                   screening:false,toLightness:true,invert:false},
+            roundoff:{expression:bound.expression,tolerance:tolerance,before:pre,after:post}
+        };
+        luminance.forceClose();
         return maskWin;
     } catch(e) {
-        logln("LumMask: createLuminanceMask threw: " + e.message + " — proceeding without mask");
+        ImageWindow.windows.forEach(function(w) {
+            if (originalIds.indexOf(w.mainView.id) < 0 && w.mainView.id !== sourceView.id)
+                try { w.forceClose(); } catch(closeError) {}
+        });
+        logln("LumMask: construction failed: " + e.message);
         return null;
     }
 }
 
-function applyLumMask(view, maskWin) {
-    if (!maskWin || maskWin.isNull) return;
-    view.window.mask        = maskWin;
-    view.window.maskEnabled = true;
-    view.window.maskInverted = false;
+function applyLumMask(view, maskWin, step) {
+    if (!maskWin || maskWin.isNull) throw new Error("Required luminance mask unavailable");
+    try {
+        if (!maskWin.saveAs(outputPath + ".mask.fit", false, false, false, false))
+            throw new Error("Required mask evidence save failed");
+        view.window.mask        = maskWin;
+        view.window.maskEnabled = true;
+        view.window.maskInverted = false;
+        var receipt = lumMaskReceipts[maskWin.mainView.id];
+        if (!receipt) throw new Error("Mask receipt unavailable");
+        receipt.step = step;
+        if (!job.lum_mask_receipts) job.lum_mask_receipts = [];
+        job.lum_mask_receipts.push(receipt);
+    } catch(e) {
+        try { maskWin.forceClose(); } catch(closeError) {}
+        throw e;
+    }
 }
 
 function clearLumMask(view, maskWin) {
-    view.window.maskEnabled = false;
-    if (maskWin && !maskWin.isNull) {
-        try { maskWin.forceClose(); } catch(e) {}
+    try { view.window.maskEnabled = false; }
+    finally {
+        if (maskWin && !maskWin.isNull) {
+            try { maskWin.forceClose(); } catch(e) {}
+        }
     }
 }
 
@@ -469,6 +531,8 @@ if (runBGN) {
 #include "__REPO_ROOT__/nas_server/imageSolver_headless.js"
 
 function imageHasWCS(window) {
+    // FITS WCS may already be decoded into PI astrometry and removed from keywords.
+    if (window.hasAstrometricSolution === true) return true;
     var kws = window.keywords;
     for (var i = 0; i < kws.length; i++)
         if (kws[i].name === "CTYPE1") return true;
@@ -635,8 +699,10 @@ if (runSPCC) {
     logln("Running SPCC (SeeStar S50, lp_filter=" + spccLpFilter + ")...");
     flushLog();
     // Crop strips the stack-time WCS; SPCC needs it. Re-solve in-memory first.
-    plateSolveForSPCC(win);
+    var spccSolved = plateSolveForSPCC(win);
     try {
+        if (spccLpFilter && spccSolved && !win.hasAstrometricSolution) win.regenerateAstrometricSolution();
+        if (spccLpFilter && (!spccSolved || !win.hasAstrometricSolution)) throw new Error("LP SPCC requires a valid astrometric solution");
         var spcc = new SpectrophotometricColorCalibration();
 
         // Sony Color Sensor Bayer + UV/IR cut -- correct defaults for SeeStar S50.
@@ -651,6 +717,9 @@ if (runSPCC) {
             // (lands in green + blue). SPCC must run in narrowband mode with
             // these passbands, or it tries to fit a broadband Sony curve to
             // dual-band data and skews the colour balance.
+            if (!job.spcc_white_spectrum) throw new Error("LP photon G2V white unavailable");
+            spcc.whiteReferenceSpectrum = job.spcc_white_spectrum;
+            spcc.whiteReferenceName = "G2V photon flux";
             spcc.narrowbandMode      = true;
             spcc.redFilterWavelength = 656.3;
             spcc.redFilterBandwidth  = 20.0;
@@ -672,16 +741,46 @@ if (runSPCC) {
         spcc.targetSourceCount  = 8000;
 
         // Background neutralization
-        spcc.neutralizeBackground = true;
+        spcc.neutralizeBackground = !spccLpFilter; // LP background is a separate operation
 
         // Suppress graph/map output -- not safe in headless mode
         spcc.generateGraphs    = false;
         spcc.generateStarMaps  = false;
-        spcc.generateTextFiles = false;
+        spcc.generateTextFiles = !!(spccLpFilter && job.spcc_report_dir);
+        if (spcc.generateTextFiles) spcc.outputDirectory = job.spcc_report_dir;
 
+        if (spccLpFilter && job.spcc_report_dir) {
+            // Record the effective process configuration before execution, including
+            // refused/failed fits. Python retains this report outside PI scratch.
+            try {
+            File.writeTextFile(job.spcc_report_dir + "/SPCC-parameters.json", JSON.stringify({
+                whiteReferenceName: spcc.whiteReferenceName,
+                whiteReferenceSpectrum: spcc.whiteReferenceSpectrum,
+                narrowbandMode: spcc.narrowbandMode,
+                redFilterWavelength: spcc.redFilterWavelength,
+                redFilterBandwidth: spcc.redFilterBandwidth,
+                greenFilterWavelength: spcc.greenFilterWavelength,
+                greenFilterBandwidth: spcc.greenFilterBandwidth,
+                blueFilterWavelength: spcc.blueFilterWavelength,
+                blueFilterBandwidth: spcc.blueFilterBandwidth,
+                catalogId: spcc.catalogId,
+                autoLimitMagnitude: spcc.autoLimitMagnitude,
+                targetSourceCount: spcc.targetSourceCount,
+                neutralizeBackground: spcc.neutralizeBackground,
+                applyCalibration: spcc.applyCalibration
+            }, null, 2));
+            } catch (receiptError) {
+                logln("SPCC parameter receipt write failed: " + receiptError.message);
+            }
+        }
         var ok = spcc.executeOn(view);
         logln("SPCC: " + (ok ? "OK" : "FAILED"));
         if (!ok) job.spcc_failed = true;
+        if (ok && spccLpFilter) {
+            var factors = view.propertyValue("PCL:SPCC:WhiteBalanceFactors");
+            job.spcc_factors = [];
+            for (var c = 0; c < 3; ++c) job.spcc_factors.push(factors.at(c));
+        }
     } catch(e) {
         logln("SPCC ERROR: " + e.message);
         job.spcc_failed = true;
@@ -1075,12 +1174,16 @@ if (runHDRMT) {
             hdrmtMaskWin = createLuminanceMask(view,
                 hdrmtMaskCfg.lower, hdrmtMaskCfg.upper,
                 hdrmtMaskCfg.fuzziness || 0.08, hdrmtMaskCfg.blur || 4);
-            applyLumMask(view, hdrmtMaskWin);
+            applyLumMask(view, hdrmtMaskWin, "hdrmt");
             logln("HDRMT: lum mask lower=" + hdrmtMaskCfg.lower + " upper=" + hdrmtMaskCfg.upper);
         } catch(e) {
-            logln("HDRMT: lum mask setup threw: " + e.message + " — proceeding without mask");
+            logln("HDRMT: lum mask setup threw: " + e.message + " — required mask unavailable");
             hdrmtMaskWin = null;
         }
+    }
+    if (hdrmtMaskCfg && (!hdrmtMaskWin || hdrmtMaskWin.isNull)) {
+        flushLog();
+        throw new Error("Required hdrmt mask failed; output not promoted");
     }
     logln("Running HDRMultiscaleTransform (layers=" + hdrmtLayers +
           " iter=" + hdrmtIterations + " overdrive=" + hdrmtOverdrive + ")...");
@@ -1115,12 +1218,16 @@ if (runLHE) {
             lheMaskWin = createLuminanceMask(view,
                 lheMaskCfg.lower, lheMaskCfg.upper,
                 lheMaskCfg.fuzziness || 0.06, lheMaskCfg.blur || 4);
-            applyLumMask(view, lheMaskWin);
+            applyLumMask(view, lheMaskWin, "lhe");
             logln("LHE: lum mask lower=" + lheMaskCfg.lower + " upper=" + lheMaskCfg.upper);
         } catch(e) {
-            logln("LHE: lum mask setup threw: " + e.message + " — proceeding without mask");
+            logln("LHE: lum mask setup threw: " + e.message + " — required mask unavailable");
             lheMaskWin = null;
         }
+    }
+    if (lheMaskCfg && (!lheMaskWin || lheMaskWin.isNull)) {
+        flushLog();
+        throw new Error("Required lhe mask failed; output not promoted");
     }
     logln("Running LocalHistogramEqualization (amount=" + lheAmount + " r=" + lheKernelR + ")...");
     try {
@@ -1151,12 +1258,16 @@ if (runColorSat) {
             csatMaskWin = createLuminanceMask(view,
                 csatMaskCfg.lower, csatMaskCfg.upper,
                 csatMaskCfg.fuzziness || 0.06, csatMaskCfg.blur || 4);
-            applyLumMask(view, csatMaskWin);
+            applyLumMask(view, csatMaskWin, "color_sat");
             logln("ColorSat: lum mask lower=" + csatMaskCfg.lower + " upper=" + csatMaskCfg.upper);
         } catch(e) {
-            logln("ColorSat: lum mask setup threw: " + e.message + " — proceeding without mask");
+            logln("ColorSat: lum mask setup threw: " + e.message + " — required mask unavailable");
             csatMaskWin = null;
         }
+    }
+    if (csatMaskCfg && (!csatMaskWin || csatMaskWin.isNull)) {
+        flushLog();
+        throw new Error("Required csat mask failed; output not promoted");
     }
     logln("Running ColorSaturation (boost=" + colorSatBoost + " preset=" + satPreset + ")...");
     try {
@@ -1197,12 +1308,16 @@ if (runCurves) {
             curvesMaskWin = createLuminanceMask(view,
                 curvesMaskCfg.lower, curvesMaskCfg.upper,
                 curvesMaskCfg.fuzziness || 0.06, curvesMaskCfg.blur || 4);
-            applyLumMask(view, curvesMaskWin);
+            applyLumMask(view, curvesMaskWin, "curves_pi");
             logln("Curves: lum mask lower=" + curvesMaskCfg.lower + " upper=" + curvesMaskCfg.upper);
         } catch(e) {
-            logln("Curves: lum mask setup threw: " + e.message + " — proceeding without mask");
+            logln("Curves: lum mask setup threw: " + e.message + " — required mask unavailable");
             curvesMaskWin = null;
         }
+    }
+    if (curvesMaskCfg && (!curvesMaskWin || curvesMaskWin.isNull)) {
+        flushLog();
+        throw new Error("Required curves mask failed; output not promoted");
     }
     var curvesPointsArr = job.curves_points;  // data-driven control points from tool_params.py
     var usingCustomPts  = Array.isArray(curvesPointsArr) && curvesPointsArr.length >= 3;
@@ -1275,12 +1390,16 @@ if (runUSM) {
             usmMaskWin = createLuminanceMask(view,
                 usmMaskCfg.lower, usmMaskCfg.upper,
                 usmMaskCfg.fuzziness || 0.06, usmMaskCfg.blur || 4);
-            applyLumMask(view, usmMaskWin);
+            applyLumMask(view, usmMaskWin, "usm");
             logln("USM: lum mask lower=" + usmMaskCfg.lower + " upper=" + usmMaskCfg.upper);
         } catch(e) {
-            logln("USM: lum mask setup threw: " + e.message + " — proceeding without mask");
+            logln("USM: lum mask setup threw: " + e.message + " — required mask unavailable");
             usmMaskWin = null;
         }
+    }
+    if (usmMaskCfg && (!usmMaskWin || usmMaskWin.isNull)) {
+        flushLog();
+        throw new Error("Required usm mask failed; output not promoted");
     }
     logln("Running UnsharpMask (sigma=" + usmSigma + " amount=" + usmAmount +
           " threshold=" + usmThreshold + ")...");

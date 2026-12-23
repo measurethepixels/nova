@@ -15,6 +15,7 @@ from nas_server.siril_stack_script import prepare_stack_script
 from nas_server.stack_timing import StackTiming, script_feather_px
 from nas_server.stack_config import (
     STACK_CONFIG_DEFAULTS,
+    validate_bottom_pct,
     _round_field,
     _target_forces_max_framing,
     resolve_effective_framing,
@@ -173,7 +174,7 @@ def score_and_cull_frames(
     target_name: str,
     candidate_paths: list[Path],
     db_path: str | None,
-    bottom_pct: float = 0.10,
+    bottom_pct: float = STACK_CONFIG_DEFAULTS["bottom_pct"],
     min_stars: int = 20,
 ) -> dict:
     """
@@ -320,12 +321,13 @@ def score_and_cull_frames(
 
 def _stack_target_impl(target_name: str, library_path: str, db_path: str | None = None,
                  engine: str = "siril", cull: bool = True,
-                 bottom_pct: float = 0.10, min_stars: int = 20,
+                 bottom_pct: float = STACK_CONFIG_DEFAULTS["bottom_pct"], min_stars: int = 20,
                  fast: bool = False, framing: str = "min",
                  hero: bool = False, drizzle: bool = False,
                  exptime: int | None = None,
                  eq_only: bool = True,
                  filter_name: str | None = "auto",
+                 population: str | None = None,
                  feather_max_subs: int | None = None,
                  overlap_norm: bool | None = None, feather: bool | None = None,
                  _feather_snapshot: dict | None = None,
@@ -378,10 +380,11 @@ def _stack_target_impl(target_name: str, library_path: str, db_path: str | None 
     from nas_server.config import settings
     from nas_server.database import upsert_processed_file, set_pipeline_stage, DB_PATH as NAS_DB
 
+    bottom_pct = validate_bottom_pct(bottom_pct)
     _stack_params = {
         "hero": hero, "drizzle": drizzle, "bottom_pct": bottom_pct,
         "ecc_threshold": ecc_threshold, "exptime": exptime, "framing": framing,
-        "eq_only": eq_only, "filter_name": filter_name,
+        "eq_only": eq_only, "filter_name": filter_name, "population": population,
         "extra_params": {"stack_feather": _feather_snapshot},
     }
 
@@ -466,7 +469,9 @@ def _stack_target_impl(target_name: str, library_path: str, db_path: str | None 
         from nas_server.database import save_stacking_run
         record = timing.finish()
         if _selection is not None:
-            record["filter_selection"] = _selection
+            record["filter_selection"] = {k: v for k, v in _selection.items() if not k.startswith("_")}
+        record["calibration"] = telemetry.get("calibration")
+        record["coverage_unavailable"] = telemetry.get("coverage_unavailable")
         record["feather_policy"] = telemetry.get("feather_policy")
         record["overlap_norm"] = (telemetry.get("executed_stack") or {}).get("overlap_norm")
         record["stack_options"] = (telemetry.get("feather_policy") or {}).get("options")
@@ -661,9 +666,20 @@ def _stack_target_impl(target_name: str, library_path: str, db_path: str | None 
         if _plan_only:
             plan = plan_filter_stacks(_all_db_frames, to_copy, filter_name)
             from nas_server.mosaic_selection import cap_filter_plan
-            plan = [cap_filter_plan(p, _all_db_frames, _mosaic_snapshot,
-                                    framing, engine, _panels if _has_mosaic_panels else [])
-                    for p in plan]
+            from nas_server.stack_populations import select_population, freeze_selection
+            selected_plans = []
+            with _db_conn() as conn:
+                for candidate in plan:
+                    choice = select_population(conn, candidate["paths"], population)
+                    selected = plan_filter_stacks(_all_db_frames, choice["paths"], candidate["filter"])[0]
+                    # Keep original upstream filter/gate accounting separately.
+                    selected["eligible_filters"] = candidate["eligible_filters"]
+                    selected["ineligible_or_missing_frames"] = candidate["ineligible_or_missing_frames"]
+                    selected["excluded_frames"] = candidate["excluded_frames"] + len(candidate["paths"]) - len(choice["paths"])
+                    capped = cap_filter_plan(selected, _all_db_frames, _mosaic_snapshot,
+                                             framing, engine, _panels if _has_mosaic_panels else [])
+                    selected_plans.append(freeze_selection(capped, choice))
+            plan = selected_plans
             run_saved = True  # Planning is not an engine attempt.
             return {"success": True, "plan": plan}
         if _selection is None:
@@ -675,7 +691,23 @@ def _stack_target_impl(target_name: str, library_path: str, db_path: str | None 
             raise ValueError("Selected source population changed after preflight; retry request")
         _stack_params["mosaic_policy"] = _selection.get("mosaic_policy")
         telemetry["mosaic_policy"] = _selection.get("mosaic_policy")
-        logger.info("[stack] %s: filter selection %s", target_name, json.dumps(_selection))
+        logger.info("[stack] %s: filter selection %s", target_name, json.dumps({k: v for k, v in _selection.items() if not k.startswith("_")}))
+        # Strict Alpaca preflight is outside the permissive legacy NINA handler.
+        # Includes every frozen contributor (associated and mosaic targets too).
+        from nas_server.alpaca_calibration import CalibrationRefused
+        from nas_server.stack_populations import verify_selection, public_selection
+        telemetry["calibration"] = {"required": len(to_copy), "calibrated": 0}
+        with _db_conn() as _cal_conn:
+            _cal_plan = verify_selection(_cal_conn, _selection)
+        _frozen_evidence = _selection["_calibration_evidence"]
+        _selection = public_selection(_selection)
+        telemetry["population_selection"] = _selection["population_selection"]
+        _stack_params["population"] = _selection["population_selection"]["population"]
+        telemetry["calibration"] = {k: v for k, v in _cal_plan.items() if k != "frames"}
+        if _cal_plan["state"] == "D" and (engine != "siril" or framing == "max" or drizzle):
+            raise CalibrationRefused(
+                "D-only slice supports Siril intersection without drizzle; other engines/union "
+                "need signed-domain and geometric validity-mask qualification")
         # --- Canonical framing (PI register engine only) ---
         # When the PI register engine is selected for a folio target with valid coords, build
         # (cached) a synthetic Gaia reference on the fixed canonical grid and register real subs
@@ -811,6 +843,17 @@ def _stack_target_impl(target_name: str, library_path: str, db_path: str | None 
         with ThreadPoolExecutor(max_workers=8) as _pool:
             list(_pool.map(_copy_frame, indexed))
 
+        # Bind every staged copy (legacy and strict) to the preflight hash.
+        from nas_server.alpaca_calibration import digest
+        for src, dest in indexed:
+            if digest(dest) != _frozen_evidence["snapshots"][str(src)]["sha256"]:
+                raise CalibrationRefused(f"Staged contributor changed after preflight: {src}")
+
+        # Calibrate all copies before header repairs or any engine sees them.
+        from nas_server.alpaca_calibration import calibrate_copies
+        _cal_plan = calibrate_copies(indexed, _cal_plan)
+        telemetry["calibration"] = {k: v for k, v in _cal_plan.items() if k != "frames"}
+
         # --- Phase 1a: pre-EQ location-spoof correction ------------------------
         # Pre-EQ alt-az captures on southern (Dec<0) targets carry a FAKE header
         # RA/DEC (the ALP location spoof — see [[project-pre-eq-location-spoof]]).
@@ -853,7 +896,7 @@ def _stack_target_impl(target_name: str, library_path: str, db_path: str | None 
 
         # --- Phase 1b: Calibrate NINA raw frames ---
         # Frames with source='nina' are raw CFA; subtract dark + divide flat before Siril runs.
-        # seestar_app frames are already calibrated by the SeeStar firmware — skip them.
+        # Firmware state is independently proven by the strict preflight above.
         try:
             with _db_conn() as _c:
                 _nina_src = {r[0] for r in _c.execute(
@@ -976,6 +1019,11 @@ def _stack_target_impl(target_name: str, library_path: str, db_path: str | None 
             #          WCS data IS written to individual FITS headers before crash).
             # Parse log for "N images platesolved" — if N>0, WCS exists → run Phase B.
             # If N=0 (plate solver truly failed), fall back to non-drizzle registration.
+            if _cal_plan["state"] == "D":
+                from nas_server.alpaca_calibration import signed_siril_script
+                _reg_ssf = signed_siril_script(_reg_ssf, work_dir)
+                _stack_ssf = signed_siril_script(_stack_ssf, work_dir)
+
             if drizzle:
                 import re as _re
                 logger.info(f"[stack] {target_name}: drizzle Phase A — convert + platesolve")
@@ -1237,20 +1285,22 @@ def _stack_target_impl(target_name: str, library_path: str, db_path: str | None 
             "engine": engine, "cull": cull, "bottom_pct": bottom_pct,
             "min_stars": min_stars, "fast": fast, "framing": framing,
             "hero": hero, "drizzle": drizzle, "exptime": exptime,
-            "eq_only": eq_only, "filter_name": filter_name,
+            "eq_only": eq_only, "filter_name": filter_name, "population": population,
             "ecc_threshold": ecc_threshold, "sky_level_factor": sky_level_factor,
             "gradient_threshold": gradient_threshold,
             "feather_px": decision["feather_px"] if decision["applicable"] else None,
             "overlap_norm": decision["overlap_norm"],
             "mosaic_cap": (_selection.get("mosaic_policy") or {}).get("cap", 0),
         })
+        _source_tokens = (f"{_cfg_tokens}_{filter_name}_{_selection['source_hash'][:16]}"
+                          f"_{_selection['population_selection']['population']}_{_selection['calibration_hash'][:16]}")
         stack_name = make_processed_filename(
             target_name, obs_date, total_integration, sensor_temp,
-            tool_label, "stack", "fit", config_tokens=_cfg_tokens + "_" + filter_name + "_" + _selection["source_hash"][:16]
+            tool_label, "stack", "fit", config_tokens=_source_tokens
         )
         preview_name = make_processed_filename(
             target_name, obs_date, total_integration, sensor_temp,
-            tool_label, "stack", "jpg", config_tokens=_cfg_tokens + "_" + filter_name + "_" + _selection["source_hash"][:16]
+            tool_label, "stack", "jpg", config_tokens=_source_tokens
         )
 
         result_fit = work_dir / "result.fit"
@@ -1351,6 +1401,8 @@ def _stack_target_impl(target_name: str, library_path: str, db_path: str | None 
                 _hdr = _mh[0].header
                 _hdr["FILTER"] = (filter_name, "Canonical selected capture filter")
                 _hdr["SRCHASH"] = _selection["source_hash"]
+                _hdr["CALPOP"] = _selection["population_selection"]["population"]
+                _hdr["CALHASH"] = _selection["calibration_hash"]
                 mosaic = _selection.get("mosaic_policy") or {}
                 if telemetry["registered_frames"] is None:
                     telemetry["registered_frames"] = _read_seq_frame_count(str(work_dir))
@@ -1405,7 +1457,11 @@ def _stack_target_impl(target_name: str, library_path: str, db_path: str | None 
         _cov_path = out_fit.with_name(out_fit.stem + "_coverage.fit")
         _cov_work = work_dir / "coverage_publish.fit"
         try:
-            _cov, _cov_n = timing.call("coverage_s", _build_coverage_map, work_dir / "process", target_name)
+            if _cal_plan["state"] == "D":
+                _cov, _cov_n = None, 0
+                telemetry["coverage_unavailable"] = "signed D samples: zero is valid; no geometric mask"
+            else:
+                _cov, _cov_n = timing.call("coverage_s", _build_coverage_map, work_dir / "process", target_name)
             if _cov is not None:
                 timing.call("coverage_s", _persist_coverage_map, _cov, _cov_n, _cov_work, flip_ops=_cov_flip_ops)
         except Exception as _ce:
@@ -1435,7 +1491,8 @@ def _stack_target_impl(target_name: str, library_path: str, db_path: str | None 
             logger.info(f"[stack] {target_name}: coverage map → {_cov_path.name}")
 
         # --- Write DB row (acceptance marker for the published final) ---
-        flags = json.dumps({"debayer": True, "filter_selection": _selection})
+        flags = json.dumps({"debayer": True, "filter_selection": _selection,
+                            "calibration": telemetry.get("calibration")})
         notes = f"{len(to_copy)} frames \u00b7 {elapsed:.0f}s stack time"
         with _pib.acceptance_fence():
             upsert_processed_file(
@@ -1568,6 +1625,7 @@ def _stack_target_impl(target_name: str, library_path: str, db_path: str | None 
                 except Exception as exc:
                     logger.warning(f"[stack] final telemetry save skipped: {exc}")
             _unregister_stack(target_name)
+            _set_stack_phase(target_name, "cleanup")
             # --- Phase 4: Cleanup ---
             telegram.send(f"\U0001f9f9 <b>Cleaning up temp files</b>: <code>{target_name}</code>")
             try:
@@ -2268,6 +2326,30 @@ import threading as _threading
 _stack_lock = _threading.Lock()
 _active_stacks: dict = {}  # target -> {proc, started_at, frames, pid, phase}
 
+# Lock order: queue/park locks -> _stack_lock. Registry code never calls queue code.
+_stack_jobs: dict = {}  # target -> job lifetime, independent of child processes
+
+
+def _begin_stack_job(target: str):
+    token = object()
+    with _stack_lock:
+        entry = _stack_jobs.setdefault(target, {
+            "tokens": set(), "started_at": datetime.now(), "phase": "claimed"})
+        entry["tokens"].add(token)
+    return token
+
+
+def _end_stack_job(target: str, token) -> None:
+    with _stack_lock:
+        entry = _stack_jobs.get(target)
+        if entry is None or token not in entry["tokens"]:
+            return
+        entry["tokens"].remove(token)
+        if not entry["tokens"]:
+            _stack_jobs.pop(target, None)
+            _active_stacks.pop(target, None)
+
+
 
 def _estimate_stack_minutes(target: str, frame_count: int, engine: str) -> int | None:
     """Compatibility value for the progress monitor, using only stack history.
@@ -2282,6 +2364,8 @@ def _estimate_stack_minutes(target: str, frame_count: int, engine: str) -> int |
 
 def _register_stack(target: str, proc, frames: int, started_at, work_dir=None) -> None:
     with _stack_lock:
+        if target in _stack_jobs:
+            _stack_jobs[target]["phase"] = "stacking"
         _active_stacks[target] = {
             "estimate_label": _active_stacks.get(target, {}).get("estimate_label", ""),
             "proc": proc,
@@ -2295,6 +2379,8 @@ def _register_stack(target: str, proc, frames: int, started_at, work_dir=None) -
 
 def _set_stack_phase(target: str, phase: str) -> None:
     with _stack_lock:
+        if target in _stack_jobs:
+            _stack_jobs[target]["phase"] = phase
         if target in _active_stacks:
             _active_stacks[target]["phase"] = phase
         else:
@@ -2304,6 +2390,8 @@ def _set_stack_phase(target: str, phase: str) -> None:
 
 def _unregister_stack(target: str) -> None:
     with _stack_lock:
+        if target in _stack_jobs:
+            _stack_jobs[target]["phase"] = "between_engines"
         _active_stacks.pop(target, None)
 
 
@@ -2329,7 +2417,10 @@ def _read_seq_frame_count(work_dir: str | None, seq_name: str = "r_light_") -> i
 def get_stack_status(target: str) -> dict:
     """Return status dict for a running stack, or None if not running."""
     with _stack_lock:
-        entry = _active_stacks.get(target)
+        entry = dict(_active_stacks.get(target, {}))
+        job = _stack_jobs.get(target)
+        if job:
+            entry.update(started_at=job["started_at"], phase=job["phase"])
     if not entry:
         return None
     from datetime import datetime
@@ -2340,7 +2431,8 @@ def get_stack_status(target: str) -> dict:
     total = entry.get("frames", 0)
     return {
         "target": target,
-        "running": entry["proc"].poll() is None if entry.get("proc") else True,
+        "running": bool(job) or (entry["proc"].poll() is None if entry.get("proc") else True),
+        "process_running": entry["proc"].poll() is None if entry.get("proc") else False,
         "pid": entry.get("pid"),
         "frames": total,
         "frames_registered": registered,
@@ -2355,7 +2447,7 @@ def get_stack_status(target: str) -> dict:
 
 def get_all_stack_statuses() -> list:
     with _stack_lock:
-        targets = list(_active_stacks.keys())
+        targets = list(dict.fromkeys([*_stack_jobs, *_active_stacks]))
     return [s for t in targets if (s := get_stack_status(t))]
 
 
@@ -2407,7 +2499,7 @@ def _run_cosmic_clarity(target_name: str, fits_path, processed_id) -> None:
         logger.warning(f"[seti_astro] {target_name}: exception (non-fatal): {e}")
 
 
-def stack_target(*args, **kwargs):
+def _stack_target_dispatch(*args, **kwargs):
     """Preflight once, then execute one frozen, unmixed selection per filter.
 
     Multi-output calls return ``stacks``. Single-output calls also retain the
@@ -2454,6 +2546,17 @@ def stack_target(*args, **kwargs):
             return combined
         finally:
             _unregister_stack(params["target_name"])
+
+
+def stack_target(*args, **kwargs):
+    """Keep direct and queued calls active through preflight and final cleanup."""
+    import inspect
+    target = inspect.signature(_stack_target_impl).bind(*args, **kwargs).arguments["target_name"]
+    token = _begin_stack_job(target)
+    try:
+        return _stack_target_dispatch(*args, **kwargs)
+    finally:
+        _end_stack_job(target, token)
 
 
 stack_target.__wrapped__ = _stack_target_impl

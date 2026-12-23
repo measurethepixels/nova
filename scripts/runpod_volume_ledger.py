@@ -49,7 +49,7 @@ VOLUME_CAPACITY_BYTES = 20 * 1024**3
 # Operator-configurable heuristic, not a derived/measured safety bound --
 # independent review correctly noted 512MB had no stated justification.
 # The largest single production file measured this session is 717.95MB
-# (docs/RUNPOD_GPU.md), so this covers roughly one such file's worth of
+# (RUNPOD_GPU.md), so this covers roughly one such file's worth of
 # undercounted drift; it does not bound drift from multiple concurrent
 # writers (see module docstring).
 DEFAULT_SAFETY_MARGIN_BYTES = 1024 * 1024 * 1024

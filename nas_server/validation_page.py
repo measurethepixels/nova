@@ -85,6 +85,7 @@ def render_validation_index(
     page_shell: PageShell | None = None,
     validation_base_url: str = "",
     current_claim_hashes: dict[str, str] | None = None,
+    coverage_note: str | None = None,
 ) -> str:
     values = tuple(events)
     stamps = stamps_by_claim(values, current_claim_hashes=current_claim_hashes)
@@ -106,7 +107,8 @@ def render_validation_index(
         "<p>An append-only record of what has actually been tested, by whom, against "
         "what evidence — never a plain pass/fail flag. See the "
         f'<a href="{methodology_url}">methodology</a> for what each status and level means.</p>'
-        "</header>"
+        + (f"<p>{html.escape(coverage_note)}</p>" if coverage_note else "")
+        + "</header>"
         f"{table}"
     )
     return (page_shell or _default_shell)("NOVA Validation Ledger", body)

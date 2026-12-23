@@ -192,6 +192,9 @@ def list_fits_products(
 
     for row in rows:
         raw_path = Path(str(row.get("file_path") or ""))
+        from nas_server.native_stacks import quarantined
+        if quarantined(raw_path):
+            continue
         storage_target = _storage_for_path(raw_path, library, storage_targets)
         if storage_target is None:
             storage_target = canonical_target

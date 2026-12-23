@@ -53,6 +53,7 @@ import threading
 from pathlib import Path
 
 from nas_server.config import settings
+from nas_server.library_discovery import is_library_location, walk_library_inputs
 from nas_server import telegram
 from nas_server.db_error_reporting import report_sqlite_error
 
@@ -104,7 +105,13 @@ def _register_nina_lights(target_folder: str, target_name: str) -> int:
     from nas_server import database
 
     count = 0
-    for root, _, files in os.walk(target_folder):
+    # External NINA captures retain their own acquisition layout. If configured
+    # inside the SeeStar library, use the same production namespace policy.
+    library = settings.get("seestar_library_path", "")
+    walk = (walk_library_inputs(target_folder, library)
+            if library and is_library_location(target_folder, library)
+            else os.walk(target_folder))
+    for root, _, files in walk:
         for fname in files:
             if not (fname.lower().endswith(".fit") or fname.lower().endswith(".fits")):
                 continue

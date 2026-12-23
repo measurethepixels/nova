@@ -24,7 +24,7 @@ _NEBULA_TYPES = {
     "supernova_remnant", "nebula",
 }
 _GALAXY_TYPES = {"galaxy", "galaxy_group", "interacting_galaxies"}
-_CLUSTER_TYPES = {"globular_cluster", "open_cluster", "asterism", "double_star"}
+_CLUSTER_TYPES = {"globular_cluster", "open_cluster", "asterism", "double_star", "star"}
 
 
 # ---------------------------------------------------------------------------
@@ -596,6 +596,7 @@ def compute_curves(stats, object_type="unknown", history=None) -> dict:
         "open_cluster":       0.10,
         "asterism":           0.10,
         "double_star":        0.10,
+        "star":              0.10,
         "emission_nebula":    0.09,
         "supernova_remnant":  0.09,
         "nebula":             0.09,
@@ -624,6 +625,7 @@ def compute_curves(stats, object_type="unknown", history=None) -> dict:
         "open_cluster":       0.45,
         "asterism":           0.45,
         "double_star":        0.45,
+        "star":              0.45,
         "emission_nebula":    0.55,   # leave room for faint Ha halos
         "supernova_remnant":  0.55,
         "nebula":             0.55,
@@ -668,6 +670,7 @@ def compute_curves(stats, object_type="unknown", history=None) -> dict:
         "open_cluster":       0.88,
         "asterism":           0.88,
         "double_star":        0.88,
+        "star":              0.88,
         "emission_nebula":    0.89,
         "supernova_remnant":  0.89,
         "nebula":             0.89,

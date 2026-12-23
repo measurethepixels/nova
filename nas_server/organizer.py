@@ -4,7 +4,7 @@ Handles the SeeStar folder organization logic:
   incoming/M 101_sub/      → library/M 101/M 101_sub/
 
 Steps:
-  1. Delete .jpg files from both folders
+  1. Send the stacked preview jpg to Telegram, then delete .jpg files from both folders
   2. Move _sub folder into target folder (keeps its original name)
   3. Merge target folder into library (copy-on-conflict uses a date suffix)
   4. Register FITS files in the database
@@ -17,6 +17,8 @@ from dataclasses import dataclass
 from typing import Callable
 from nas_server import database
 from nas_server import telegram
+from nas_server.config import settings
+from nas_server.library_discovery import walk_library_inputs
 
 log = logging.getLogger(__name__)
 
@@ -127,6 +129,31 @@ def _delete_jpgs(folder: str):
                 log.info(f"Deleted jpg: {path}")
 
 
+def _stack_preview_jpg(folder: str) -> str | None:
+    """Newest SeeStar stacked preview (Stacked_*.jpg, not the _thn thumbnail) in folder."""
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return None
+    jpgs = [os.path.join(folder, f) for f in names
+            if f.lower().startswith("stacked") and f.lower().endswith((".jpg", ".jpeg"))
+            and not os.path.splitext(f)[0].lower().endswith("_thn")]
+    return max(jpgs, key=os.path.getmtime) if jpgs else None
+
+
+def _send_stack_preview(target_folder: str, target_name: str):
+    """Best effort: send the session's stacked JPEG to Telegram before the jpgs are deleted."""
+    try:
+        preview = _stack_preview_jpg(target_folder)
+        if not preview:
+            log.info(f"No stacked preview jpg for {target_name}")
+            return
+        telegram.send_photo(preview, f"🌌 <b>Session stack</b>: <code>{target_name}</code>\n"
+                                     f"{os.path.basename(preview)}")
+    except Exception as e:
+        log.warning(f"Stack preview send failed for {target_name}: {e}")
+
+
 def _merge_into_library(src: str, dest: str):
     """Move src directory contents into dest, renaming conflicts."""
     os.makedirs(dest, exist_ok=True)
@@ -145,11 +172,12 @@ def _merge_into_library(src: str, dest: str):
             log.info(f"Moved: {src_item} → {dest_item}")
 
 
-def _register_fits_files(target: str, library_target_path: str):
+def _register_fits_files(target: str, library_target_path: str, library_root: str | None = None):
     """Walk the organized folder and register all FITS files in the DB."""
     from astropy.io import fits
 
-    for root, _, files in os.walk(library_target_path):
+    library_root = library_root or settings["seestar_library_path"]
+    for root, _, files in walk_library_inputs(library_target_path, library_root):
         for fname in files:
             if not fname.lower().endswith(".fit") and not fname.lower().endswith(".fits"):
                 continue
@@ -208,7 +236,8 @@ def organize_session(target_name: str, incoming_path: str, library_path: str) ->
 
     log.info(f"Organizing session: {target_name}")
 
-    # 1. Delete .jpg preview files
+    # 1. Send the SeeStar stacked preview to Telegram, then delete .jpg preview files
+    _send_stack_preview(target_folder, target_name)
     _delete_jpgs(target_folder)
     if os.path.isdir(subs_folder):
         _delete_jpgs(subs_folder)
@@ -240,7 +269,7 @@ def organize_session(target_name: str, incoming_path: str, library_path: str) ->
     log.info(f"Merged into library: {library_target}")
 
     # 4. Register in database
-    _register_fits_files(target_name, library_target)
+    _register_fits_files(target_name, library_target, library_path)
     log.info(f"Registered FITS files for {target_name}")
 
     hours = total_s / 3600
