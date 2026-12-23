@@ -218,6 +218,59 @@ def _http_get(url: str, headers: dict[str, str]) -> dict:
     return resp.json()
 
 
+
+def _queue_health(headers: dict[str, str], base_url: str) -> dict:
+    """Auxiliary probe: a health outage must not stall normal status polling."""
+    import requests
+
+    response = requests.get(f"{base_url}/health", headers=headers, timeout=3)
+    response.raise_for_status()
+    return response.json()
+
+
+class _QueueStall:
+    """Consecutive sampled evidence, not a claim of continuous provider state."""
+    def __init__(self, patience: int):
+        self.patience = patience
+        self.since: float | None = None
+        self.next_probe = 0.0
+        self.last_sample: float | None = None
+        self.execution_seen = False
+
+    def stalled(self, status, headers, base_url) -> bool:
+        if status == "IN_PROGRESS":
+            self.execution_seen = True
+        if not self.patience or self.execution_seen or status != "IN_QUEUE":
+            self.since = None
+            return False
+        now = time.monotonic()
+        if now < self.next_probe:
+            return False
+        # A long gap in observations cannot establish a whole stall window.
+        if self.last_sample is not None and now - self.last_sample > 35:
+            self.since = None
+        try:
+            health = _queue_health(headers, base_url)
+            workers = health["workers"]
+            counts = [workers[key] for key in ("idle", "running")]
+            if "ready" in workers:
+                counts.append(workers["ready"])
+            if any(type(value) is not int or value < 0 for value in counts):
+                raise ValueError("invalid worker counts")
+            no_capacity = not any(counts)
+        except Exception as exc:
+            logger.info("[rcastro_gpu] queue health unavailable: %s", exc)
+            no_capacity = False
+        now = time.monotonic()
+        self.next_probe = now + 30
+        self.last_sample = now
+        if not no_capacity:
+            self.since = None
+            return False
+        if self.since is None:
+            self.since = now
+        return now - self.since >= self.patience
+
 def _s3_client():
     import boto3  # noqa: PLC0415
     from botocore.config import Config  # noqa: PLC0415
@@ -346,6 +399,10 @@ def run_rcastro_gpu(tool: str, input_path: str | Path | WorkspaceRef,
     per-call UUID prefix, required output_path, own-prefix cleanup in
     finally, exactly as before this parameter existed.
     """
+    from nas_server.native_stacks import quarantined
+    if ((not isinstance(input_path, WorkspaceRef) and quarantined(input_path))
+            or (output_path is not None and quarantined(output_path))):
+        return {"ok": False, "error": "Native remote dispatch is unsupported", "elapsed_s": 0}
     if workspace is not None and output_name is None:
         return {"ok": False, "error": "output_name is required when workspace is given",
                "elapsed_s": 0}
@@ -373,6 +430,10 @@ def run_rcastro_gpu(tool: str, input_path: str | Path | WorkspaceRef,
     api_key = s.get("runpod_api_key", "")
     if not endpoint_id or not api_key:
         return {"ok": False, "error": "RunPod GPU endpoint not configured", "elapsed_s": 0}
+    patience = s.get("rcastro_gpu_queue_stall_s", 120)
+    if type(patience) is not int or not 0 <= patience <= 480:
+        return {"ok": False, "error": "invalid rcastro_gpu_queue_stall_s", "elapsed_s": 0}
+    queue_stall = _QueueStall(patience)
     admission_error, reservation_token = _candidate6_reserve()
     if admission_error:
         return {"ok": False, "error": admission_error, "elapsed_s": 0}
@@ -436,6 +497,27 @@ def run_rcastro_gpu(tool: str, input_path: str | Path | WorkspaceRef,
         while time.time() < deadline:
             body = _http_get(f"{base_url}/status/{job_id}", headers)
             status = body.get("status")
+            if queue_stall.stalled(status, headers, base_url):
+                # Health is aggregate; the job may have started during the probe.
+                body = _http_get(f"{base_url}/status/{job_id}", headers)
+                status = body.get("status")
+                if status == "IN_QUEUE":
+                    elapsed = int(time.time() - t0)
+                    logger.warning(
+                        "[rcastro_gpu] %s job %s queue stalled: no worker available "
+                        "for >=%ss observed (%ss elapsed); cancelling before local fallback",
+                        tool, job_id, patience, elapsed,
+                    )
+                    _cancel_and_record_gpu_spend(
+                        tool=tool, endpoint_id=endpoint_id, base_url=base_url,
+                        headers=headers, job_id=job_id,
+                    )
+                    return {"ok": False,
+                            "error": "RunPod queue stalled: no worker available",
+                            "elapsed_s": elapsed}
+                queue_stall.since = None
+                if status == "IN_PROGRESS":
+                    queue_stall.execution_seen = True
             if status == "COMPLETED":
                 job_already_terminal = True
                 _record_candidate6_gpu_spend(
@@ -601,6 +683,9 @@ def run_rcastro(tool: str, input_path: str | Path, output_path: str | Path,
                 args: dict[str, str] | None = None,
                 stars_output_path: str | Path | None = None) -> dict:
     """GPU first, local CLI fallback. This is the entry point callers use."""
+    from nas_server.native_stacks import quarantined
+    if quarantined(input_path) or quarantined(output_path):
+        return run_rcastro_local(tool, input_path, output_path, args, stars_output_path)
     remote = getattr(_EXPERIMENT_REMOTE, "values", None)
     if remote:
         workspace, input_ref, output_name = remote

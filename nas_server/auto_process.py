@@ -283,6 +283,34 @@ def _bxt_undershoot_check(input_path, output_path, block: int = 8,
     return {"ok": True, "reason": f"{n} scattered undershoot cells (no blob)"}
 
 
+# Steps whose accepted result the generic stats veto may revert on a >20% sky-gradient
+# regression. background_neutralize is deliberately NOT here (#1448): it is a colour step,
+# its own objective gate already judges sky cast + SNR collapse, and the sky-gradient
+# metric is ill-conditioned after its per-channel rescale (13 of 50 working
+# neutralizations since 2026-10-01 were reverted, several jumping to the 1.000 cap,
+# leaving green/blue sky casts in the final). The SNR-collapse veto still applies to it.
+_GRADIENT_VETO_STEPS = ("background_extraction", "denoise_linear")
+
+
+def _stats_veto_reason(step_name: str, before: dict, after: dict,
+                       snr_lenient: bool = False):
+    """Generic post-acceptance stats veto. Returns None to keep the result, or
+    ("snr"|"gradient", before_value, after_value) to revert it."""
+    snr_b = before.get("noise", {}).get("snr", 0)
+    snr_a = after.get("noise", {}).get("snr", 0)
+    # Sky-only gradient when available — the all-cells metric is object-
+    # dominated and vetoed GraXpert results that flattened the sky perfectly.
+    bg_b, bg_a = before.get("background", {}), after.get("background", {})
+    grad_b = bg_b.get("gradient_severity_sky", bg_b.get("gradient_severity", 1))
+    grad_a = bg_a.get("gradient_severity_sky", bg_a.get("gradient_severity", 1))
+    floor = 0.50 if snr_lenient else 0.85
+    if snr_b > 0 and snr_a < snr_b * floor:
+        return ("snr", snr_b, snr_a)
+    if grad_b > 0 and grad_a > grad_b * 1.20 and step_name in _GRADIENT_VETO_STEPS:
+        return ("gradient", grad_b, grad_a)
+    return None
+
+
 def _objective_check(step_name: str, before: dict, after: dict) -> dict:
     """
     Compare image_analyzer stats before/after a step.
@@ -873,6 +901,17 @@ def _physics_should_run(step_name: str, stats: dict | None,
     return True, {}, "standard"
 
 
+def _final_score_snapshot(scores: dict) -> dict:
+    """Copy final reporting scores without inherited linear-stage DR/detail.
+
+    Keep the evaluator's overall unchanged; never recompute it from step axes.
+    Call only after all pixel/control decisions. Step scores and learning inputs
+    remain untouched. Historical persisted rows are not rewritten (#1118).
+    """
+    return {key: value for key, value in scores.items()
+            if key not in {"dynamic_range", "detail_level"}}
+
+
 def _physics_score_dimensions(step_name: str, stats_after: dict,
                                quality_dims: list) -> dict | None:
     """
@@ -945,6 +984,12 @@ def _stack_depth_factor(target: str, frame_count: int | None) -> float:
     except Exception:
         pass
     return round(min(n_f, snr_f), 3)
+
+
+def _is_nebula_stretch_type(object_type: str | None) -> bool:
+    """Nebula placement routing, including SNR; does not change p99 thresholds."""
+    ot = (object_type or "").strip().lower().replace(" ", "_")
+    return "nebula" in ot or ot == "supernova_remnant"
 
 
 def _compute_stretch_stats(fits_path: Path, object_type: str = "galaxy",
@@ -1046,6 +1091,7 @@ def _compute_stretch_stats(fits_path: Path, object_type: str = "galaxy",
             "open_cluster":      (0.04, 0.08),
             "asterism":          (0.04, 0.08),
             "double_star":       (0.04, 0.08),
+            "star":              (0.04, 0.08),
             "nebula":            (0.06, 0.14),   # generic fallback for nebula subtype
         }
         # Normalise subtype strings (e.g. "emission nebula" → "emission_nebula")
@@ -1090,7 +1136,7 @@ def _compute_stretch_stats(fits_path: Path, object_type: str = "galaxy",
             "bg_low":  bg < lo,          # true = crushed blacks
             "p99_low": p99 < p99_lo,     # true = under-stretched (highlights too dim)
             "p99_lo_threshold": p99_lo,
-            "is_nebula": "nebula" in ot,
+            "is_nebula": _is_nebula_stretch_type(ot),
             "sky_rgb": sky_rgb,
             "p50": p50,
             "frame_fill": frame_fill,    # True → bg/bg_noise are dark-anchored, not corner
@@ -1637,7 +1683,8 @@ def _physics_pick_stretch(variants: list[dict], run_dir, object_type: str,
     Returns the winning variant name, or None if nothing scored.
     """
     from pathlib import Path as _P
-    is_nebula = "nebula" in (object_type or "")
+    from math import isfinite
+    is_nebula = _is_nebula_stretch_type(object_type)
     scored: list[dict] = []
     for v in variants:
         name = v["name"]
@@ -1709,6 +1756,7 @@ def _physics_pick_stretch(variants: list[dict], run_dir, object_type: str,
             "under": under,
             "blown": blown, "bg_noise": bg_noise, "cost": cost, "pref": pref,
             "grain": bg_noise + 0.25 * rel_grain,
+            "eligibility_p99_floor": 0.5 * thr,
             "bg_level": st.get("bg_level", 0.0),
             "p50": st.get("p50", 0.0),
             "exact_zero_frac": st.get("exact_zero_frac", 0.0),
@@ -1722,8 +1770,9 @@ def _physics_pick_stretch(variants: list[dict], run_dir, object_type: str,
     # so drop annotations below (grain DQ / grain cap) land on them too.
     _all_cands = list(scored)
 
-    def _emit(best_name: str, ranked: list[dict] | None = None,
-              basis: str | None = None) -> None:
+    def _emit(best_name: str | None, ranked: list[dict] | None = None,
+              basis: str | None = None,
+              selection_source: str | None = None) -> None:
         """Record per-candidate metrics, including the rank that actually decided.
 
         `ranked` is the branch-sorted survivor list at the moment the winner was
@@ -1758,7 +1807,31 @@ def _physics_pick_stretch(variants: list[dict], run_dir, object_type: str,
                 rec["decision_rank"] = rank
             if basis:
                 rec["decision_basis"] = basis
+            if selection_source:
+                rec["selection_source"] = selection_source
             scored_out.append(rec)
+
+    # Eligibility precedes every branch, guard and duplicate collapse. A quiet,
+    # near-black stretch must neither set the grain cap nor win after it. Use the
+    # existing per-type, depth-relaxed highlight threshold rather than a grain
+    # epsilon: exact-zero and tiny-positive grain have identical eligibility.
+    eligible = []
+    for c in scored:
+        if not isfinite(c["grain"]) or not isfinite(c["p99"]):
+            reason = "non-finite"
+        elif c["grain"] < 0:
+            reason = "negative grain"
+        elif c["p99"] < c["eligibility_p99_floor"]:
+            reason = "p99 < floor"
+        else:
+            eligible.append(c)
+            continue
+        c.update(dropped="degenerate", degenerate_reason=reason)
+    scored = eligible
+    if not scored:
+        _emit(None, selection_source="no_eligible_candidate")
+        log.warning("[autoprocess] physics stretch pick unavailable: no eligible candidate")
+        return None
 
     is_galaxy = "galaxy" in (object_type or "")
 
@@ -2305,7 +2378,7 @@ def _guard_channel_crush(out_path: Path, target: str = "") -> bool:
 
 
 def _recover_contrast_nebula(out_path: Path, object_type: str, target: str = "",
-                             depth: float = 1.0) -> bool:
+                             depth: float = 1.0, *, preserve_positive: bool = False) -> bool:
     """Signal-aware contrast recovery for NEBULAE (workflow 1.13.1 — retuned).
 
     The colour-first pick (mas, 1.12.0) can leave a brighter sky that softens contrast.
@@ -2360,6 +2433,13 @@ def _recover_contrast_nebula(out_path: Path, object_type: str, target: str = "",
             ratio = (Lc / (L + 1e-6))
             wf = ratio[..., None] if x.ndim == 3 else ratio
             out = np.clip(x * wf, 0.0, 1.0).astype(np.float32)
+            # LP frame-fill dark regions carry real signal, not blank sky.
+            # Refuse the proposed subtractive transform BEFORE writing it; a
+            # later lift cannot recover channel detail lost to clipping.
+            if preserve_positive and np.any((arr > 0) & (out <= 0)):
+                log.info("[autoprocess] %s: LP contrast recovery retained input "
+                         "(would zero positive channel samples)", target)
+                return False
             h[0].data = (np.moveaxis(out, -1, 0) if rgb else out).astype(np.float32)
             h.flush()
         log.info(f"[autoprocess] {target}: contrast recovery — sky {sky:.3f}→~{target_sky:.3f} "
@@ -2540,7 +2620,8 @@ def _number_run_files(run_dir: Path) -> None:
         final.fit                         → final.fit (stable acceptance path)
 
     Skips: run.log, source stack FITS (files not starting with "auto_" or "final"),
-    files in subdirectories, and already-prefixed files (idempotent).
+    files in subdirectories, generated mask sidecars (stable evidence paths),
+    and already-prefixed files (idempotent).
     """
     # Ordered list of (substring_in_filename, seq_num).
     # More-specific patterns are listed first — first match wins.
@@ -2626,6 +2707,10 @@ def _number_run_files(run_dir: Path) -> None:
         if p.name in {"run.log", "final.fit", "final_preview.jpg"}:
             continue
         name = p.name
+        # Mask receipts persist literal paths before cosmetic numbering. Keep both
+        # weights and preview sidecars stable, including names matching _ORDER.
+        if name.endswith((".mask.fit", ".mask.png")):
+            continue
         # Only rename pipeline outputs — skip source stack FITS (e.g. "M 51_2026-05-24.fit")
         if not (name.startswith("auto_") or name.startswith("final")):
             continue
@@ -3061,6 +3146,7 @@ def _auto_process_impl(
     _baseline_run: bool = False,
     extra_params: dict | None = None,
     physics_only: bool = False,
+    _native_run: tuple | None = None,
 ) -> dict:
     """
     Run the automated processing pipeline for `target`.
@@ -3087,6 +3173,11 @@ def _auto_process_impl(
     )
     from nas_server.experiments import run_experiment, get_learned_defaults
 
+    native = _native_run is not None
+    if native and (source_file or experiment_mode or extra_params or dry_run or _baseline_run):
+        raise ValueError("Native runs cannot branch, experiment, queue, or override sources")
+    if native:
+        log_processing_step = lambda *a, **k: None
     import datetime as _dt
     from nas_server import api_diagnostics
     from nas_server import claude_client as _cc
@@ -3103,7 +3194,9 @@ def _auto_process_impl(
     started_at = _dt.datetime.utcnow().isoformat()
     _processing_experiment_run_id: str | None = None
     _diag_mark = api_diagnostics.mark()  # baseline for this run's AI-call accounting
-    _set_status(target, phase="starting", started_at=start_ts, workflow=workflow, dry_run=dry_run)
+    _set_status(target, phase="starting", started_at=start_ts, workflow=workflow, dry_run=dry_run,
+                status=None, reason_code=None, terminal_code=None, error=None,
+                source_kind="seestar_stack" if native else "pipeline_stack")
     clear_abort(target)  # drop any stale abort flag from a prior run
 
     try:
@@ -3155,10 +3248,22 @@ def _auto_process_impl(
     lib = settings["seestar_library_path"]
     proc_dir = Path(lib) / target / "_processed"
 
-    if _branch_start:
+    from nas_server.native_stacks import quarantined
+    if native:
+        run_dir, native_receipt = _native_run
+        run_dir = Path(run_dir)
+        source_fits = run_dir / "input" / "source.fit"
+        import hashlib
+        if (not quarantined(source_fits) or
+                hashlib.sha256(source_fits.read_bytes()).hexdigest() != native_receipt["snapshot_sha256"]):
+            raise ValueError("Native snapshot/receipt mismatch")
+        latest = dict(native_receipt, filename=source_fits.name)
+    elif _branch_start:
         # Branch mode: the "source" is the prior run's starless snapshot. It lives
         # in a run dir, not proc_dir, so reference it by absolute path.
         _branch_img = Path(_branch.get("image", ""))
+        if quarantined(_branch_img):
+            raise ValueError("Native lineage requires the quarantined native entry point")
         if not _branch_img.exists():
             err = f"Branch image not found: {_branch_img}"
             _set_status(target, phase="error", error=err)
@@ -3180,7 +3285,8 @@ def _auto_process_impl(
         # auto_final/manual finals share _processed/ and this table, so files[0]
         # (newest row) would grab the processed final after a re-scan and either
         # trip the linear-input guard or reprocess an already-finished image.
-        files = get_processed_files(target)
+        files = [f for f in get_processed_files(target)
+                 if not quarantined(f.get("file_path") or f.get("filename", ""))]
         raw_stacks = [f for f in files
                       if is_raw_stack(f.get("filename", ""), f.get("step"))]
         if raw_stacks:
@@ -3256,6 +3362,9 @@ def _auto_process_impl(
     # step strips FILTER from run-dir intermediates, so sniffing current_path
     # mid-pipeline silently returns False on every real run.
     _is_lp_run = _detect_lp_filter(source_fits)
+    _lp_palette = workflow == "seestar_narrowband" or bool(
+        _force_steps & {"nb_palette", "narrowband_norm", "narrowband_hoo"})
+    _lp_default = _is_lp_run and not _lp_palette
     if _is_lp_run:
         log.info(f"[autoprocess] {target}: LP/dual-band filter detected on source stack "
                  f"({_filter_label(source_fits)})")
@@ -3263,7 +3372,8 @@ def _auto_process_impl(
     # Integration-depth factor (0..1) gating stretch aggressiveness for this run:
     # thin/noisy stacks get a capped GHS alpha + a relaxed under-stretch floor so the
     # stretch doesn't chase the highlight target into the noise. See faint-image deep dive.
-    _run_depth = _stack_depth_factor(target, latest.get("frame_count"))
+    _run_depth = (round(max(0., min(1., (latest["frame_count"] - 12.) / 48.)), 3)
+                  if native else _stack_depth_factor(target, latest.get("frame_count")))
     log.info(f"[autoprocess] {target}: stretch depth factor = {_run_depth:.2f} "
              f"(frames={latest.get('frame_count')})")
 
@@ -3309,8 +3419,8 @@ def _auto_process_impl(
     # and for the final output copy.
     run_stamp = _dt.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
     _run_tag = f"{workflow}_{_output_suffix}" if _output_suffix else workflow
-    run_dir = proc_dir / "runs" / f"{run_stamp}_{_run_tag}"
-    if not dry_run:
+    run_dir = Path(_native_run[0]) if native else proc_dir / "runs" / f"{run_stamp}_{_run_tag}"
+    if not dry_run and not native:
         from nas_server.library_publication import allocate_run
         run_dir = allocate_run(proc_dir / "runs", f"{run_stamp}_{_run_tag}")
 
@@ -3333,7 +3443,7 @@ def _auto_process_impl(
                 _folio_band = (float(_fb[0]), float(_fb[1]))
             except (TypeError, ValueError):
                 _folio_band = None
-    if not folio:
+    if not folio and not native:
         try:
             from nas_server.database import add_agent_suggestion
             fname = target.replace(" ", "_").replace("/", "_") + ".json"
@@ -3406,7 +3516,7 @@ def _auto_process_impl(
         _do_ingest_solve = bool(_ing_cfg.get("astap_ingest_solve", True))
     except Exception:
         _do_ingest_solve = False
-    if not dry_run and _do_ingest_solve:
+    if not dry_run and _do_ingest_solve and not native:
         try:
             _asr = seti_astro.astap_solve(current_path)
             log.info(f"[autoprocess] {target}: ingest ASTAP solve "
@@ -3434,6 +3544,38 @@ def _auto_process_impl(
     # M105 starless), we always run to completion and, if the final regressed below the
     # best publishable checkpoint, publish that checkpoint instead.
     _best_pub: dict = {"score": -1.0, "label": None, "path": None, "scores": None}
+    from nas_server.publication_eligibility import Eligibility, KEY as _eligibility_key
+    _publication = Eligibility()
+    def _refused_run(reason, evidence=None):
+        from nas_server.studio_queue import finish_refusal, telegram_line
+        _publication.refuse(reason)
+        # phase=error is the existing queue's terminal transport state; the
+        # distinct refused status/code below carries the scientific outcome.
+        _refusal_error = str((evidence or {}).get("error") or reason)
+        _set_status(target, phase="error", status="refused", reason_code=reason,
+                    terminal_code="COLOR_CALIBRATION_REFUSED" if reason == "lp_color_calibration_unavailable" else "PROCESSING_REFUSED",
+                    error=_refusal_error)
+        result = finish_refusal(target=target, reason=reason, run_dir=run_dir,
+            workflow=workflow, started_at=started_at, elapsed_s=round(time.time()-start_ts, 1),
+            steps=step_records, initial_scores=initial_scores,
+            eligibility=_publication.snapshot(), evidence=evidence,
+            input_path=current_path, dry_run=dry_run,
+            experiment_run_id=_processing_experiment_run_id)
+        result["error"] = _refusal_error
+        try:
+            if telegram.send(telegram_line(target, reason, evidence or {})) is False:
+                log.warning("[autoprocess] Studio refusal notification failed for %s", target)
+        except Exception:
+            log.exception("[autoprocess] Studio refusal notification failed for %s", target)
+        return result
+
+    def _required_layer_call(stage, fn, source, output, **params):
+        if native:
+            # Preserve native experimental processing; quarantine, not this
+            # default-publication policy, owns its publication exclusion.
+            params.pop('_required_aux', None)
+            return fn(source, output, **params)
+        return _publication.required_call(stage, fn, source, output, **params)
     stretch_retried: bool = False   # True after one stretch retry attempt
     _nonlinear: bool = False        # True after stretch step wins — all previews use direct render
     _xp_after_bge: bool = False     # passed the background_extraction step boundary
@@ -3454,6 +3596,7 @@ def _auto_process_impl(
         else:
             log.warning(f"[autoprocess] {target}: branch has no stars layer — "
                         "final will be starless")
+        _nl_masks = {}
         try:
             from nas_server.image_analyzer import analyze as _analyze_nl0
             from nas_server.tool_params import compute_lum_masks as _compute_lm0
@@ -3471,7 +3614,18 @@ def _auto_process_impl(
             "object_type": object_type,
         }
 
+    _final_visual_evidence = None
+    report_grade = None
+
     def _do_assess(label: str) -> dict:
+        nonlocal _final_visual_evidence
+        _visual_input_hash = None
+        if label == "final":
+            try:
+                from nas_server.report_grade import artifact_hash
+                _visual_input_hash = artifact_hash(current_path)
+            except Exception:
+                pass
         jpg = (run_dir if not dry_run else proc_dir) / f"auto_preview_{label}.jpg"
         # Use non-linear renderer for post-stretch assessments (final, post_stretch)
         _assess_gen = _generate_preview_nl if _nonlinear else _generate_preview
@@ -3517,6 +3671,13 @@ def _auto_process_impl(
                                               corrective_candidates=_corr_cands or None,
                                               measured_bg=_meas_bg)
                 if scores:
+                    # Reporting provenance only; never merged into control scores.
+                    try:
+                        from nas_server.report_grade import artifact_hash
+                        _final_visual_evidence = ({"artifact_sha256": _visual_input_hash, "scores": dict(scores)}
+                            if _visual_input_hash and _visual_input_hash == artifact_hash(current_path) else None)
+                    except Exception:
+                        _final_visual_evidence = None
                     model_tag = _cc.MODEL
                 else:
                     _vision_failure_reason = assessment_failure_reason() or "unknown error"
@@ -3550,6 +3711,8 @@ def _auto_process_impl(
             # Store numeric scores in the `scores` column (used by story page).
             # Keep a copy in `recommendation` for backward compat with other queries.
             scores_json = json.dumps(scores)
+            if native:
+                return scores
             with get_conn() as conn:
                 conn.execute(
                     "INSERT INTO claude_assessments "
@@ -3706,7 +3869,7 @@ def _auto_process_impl(
 
     # ── Video documentary session ────────────────────────────────────────────
     _video: "VideoSession | None" = None  # type: ignore[name-defined]
-    if not dry_run and not _baseline_run:
+    if not dry_run and not _baseline_run and not native:
         try:
             from nas_server.video_logger import VideoSession as _VS
             _ts_vid = _dtnow.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
@@ -3780,11 +3943,43 @@ def _auto_process_impl(
     from nas_server.fits_range import fits_numeric_range
     _range_records = []
     _range_pending = None
+    # Passive diagnostics only. All potentially expensive reads run in a bounded
+    # child process; unavailable evidence never changes pipeline control flow.
+    from nas_server.colour_observer_runtime import ColourRecorder
+    _colour_recorder = ColourRecorder(run_dir, target, eligible=(
+        not dry_run and not _is_lp_run and not _branch_start
+        and workflow not in {"seestar_narrowband", "seestar_starless_stretch"}
+        and not any("narrowband" in s or "palette" in s for s in wf["steps"])
+        and _capture_filter.startswith("IRCUT") and "assumed" not in _capture_filter))
+    _colour_record_index = 0
 
     def _finish_range_step():
+        nonlocal _colour_record_index
         if _range_pending is not None:
             _range_records.append({**_range_pending,
                                    "output": fits_numeric_range(current_path)})
+            try:
+                _new_records = step_records[_colour_record_index:]
+                _cc_accepted = any(r.get("step") == "color_calibration"
+                                   and r.get("color_cal") and not r.get("skipped")
+                                   for r in _new_records)
+                _ratio = _colour_recorder.observe(
+                    _range_pending["step"], current_path, calibration=_cc_accepted,
+                    outcome=("skipped_or_rejected" if _new_records and
+                             all(r.get("skipped") for r in _new_records) else "observed"))
+                # A boundary can contain several internal records. Only the last
+                # describes this boundary's artifact; never attribute it to all.
+                for _record in _new_records:
+                    _record["colour_ratio"] = (_ratio if _record is _new_records[-1] else
+                        {"status": "unavailable", "reason": "internal artifact not captured",
+                         "g_r": None, "b_r": None, "delta_vs_cc": None})
+                _colour_record_index = len(step_records)
+            except Exception as _ce:
+                log.warning(f"[autoprocess] colour observer unavailable: {type(_ce).__name__}")
+
+    if _lp_default:
+        step_records.append({"step":"xp_channel_extract", "type":"xp_extract", "skipped":True,
+                             "skip_reason":"LP camera-colour default; unqualified XP extraction disabled"})
 
     # Walk workflow steps
     for step_name in _steps_queue:
@@ -3799,6 +3994,23 @@ def _auto_process_impl(
                 log.info(f"[autoprocess] {target}: branch resuming at {step_name}")
             else:
                 continue
+        if (_is_lp_run and "lp_post_bge_support" not in step_context and steps_applied
+                and steps_applied[-1].split("[",1)[0] == "background_extraction"):
+            from nas_server.lp_colour import freeze_support
+            try:
+                step_context["lp_post_bge_support"] = freeze_support(current_path,
+                    run_dir/"lp_post_bge_support.npz", source_stage="post_background_extraction")
+            except Exception as exc:
+                _set_status(target, phase="error", error=str(exc))
+                _publication.refuse("lp_post_bge_support_unavailable")
+                return _refused_run("lp_post_bge_support_unavailable", {"error": str(exc)})
+            step_records.append({"step":"background_extraction", "type":"lp_fixed_support",
+                                 **step_context["lp_post_bge_support"]})
+        _lp_fn = ontology["processing_steps"].get(step_name, {}).get("seti_astro_fn") or step_name
+        if _is_lp_run and _lp_fn in {"scnr", "sky_green_rebalance", "green_cap_masked"}:
+            step_records.append({"step":step_name, "skipped":True,
+                                 "skip_reason":"LP calibration: green removal disabled", "type":"lp_policy"})
+            continue
         # ── XP channel extraction hooks (workflow 1.9.x, Phase B1) ────────
         # Two phases, both LP-only side computations that never touch the
         # working image; every failure mode (no XP library / too few star
@@ -3820,7 +4032,7 @@ def _auto_process_impl(
             _xp_after_bge = True
         elif _xp_after_bge and "xp_fit" not in step_context:
             step_context["xp_fit"] = {"ok": False, "error": "not_attempted"}
-            if not dry_run and _is_lp_run:
+            if not dry_run and _is_lp_run and not _lp_default:
                 _set_status(target, phase="xp_fit_matrix")
                 log.info(f"[autoprocess] {target}: xp_fit_matrix — "
                          "Gaia-XP mixing-matrix fit on LP data")
@@ -4070,7 +4282,7 @@ def _auto_process_impl(
                         any(s.startswith("remove_stars") for s in steps_applied)
                         and not any(s.startswith("combine_stars") for s in steps_applied)
                     )
-                    _publishable = label not in ("initial", "pre_stretch") and not _starless_now
+                    _publishable = label not in ("initial", "pre_stretch") and not _starless_now and (native or _publication.eligible)
                     if _publishable and _to_float(overall) > _best_pub["score"]:
                         try:
                             _bp = run_dir / "auto_best_publishable.fit"
@@ -4204,7 +4416,7 @@ def _auto_process_impl(
                                 _rstat_p = {"target_median": 0.13, "blackpoint_sigma": 4.0}
 
                             retry_variants = []
-                            for _rname, _rfn in [
+                            _retry_stretch_fns = [
                                 ("ghs_boost",  lambda i, o: seti_astro.ghs_stretch(
                                     i, o,
                                     alpha=round(_rghs_p["alpha"] * 1.6, 2),
@@ -4212,16 +4424,32 @@ def _auto_process_impl(
                                     gamma=_rghs_p.get("gamma", 3.0),
                                     pivot=_rghs_p["pivot"],
                                 )),
-                                ("stat_boost", lambda i, o: seti_astro.stat_stretch(
+                                ("stat_boost", lambda i, o, **kw: seti_astro.stat_stretch(
                                     i, o,
                                     target_median=min(_rstat_p["target_median"] * 1.4, 0.35),
                                     blackpoint_sigma=_rstat_p.get("blackpoint_sigma", 5.0),
+                                    linked=True, **kw,
                                 )),
-                            ]:
+                            ]
+                            if _is_lp_run:
+                                _retry_stretch_fns = [(name,fn) for name,fn in _retry_stretch_fns if name=="stat_boost"]
+                            for _rname, _rfn in _retry_stretch_fns:
                                 _ro = run_dir / f"auto_stretch_retry_{_rname}.fit"
                                 _rj = run_dir / f"auto_stretch_retry_{_rname}_preview.jpg"
                                 try:
-                                    _rr = _rfn(pre_stretch, _ro)
+                                    if _is_lp_run:
+                                        from nas_server.lp_colour import run_display_stretch, stretch_sky_receipt
+                                        _retry_support = step_context["lp_display_support"]
+                                        _rr = run_display_stretch(_rfn,pre_stretch,_ro,support=_retry_support,
+                                            recipe={"variant":_rname,"stat_parameters":dict(_rstat_p)})
+                                        if _rr.get("ok") and _ro.exists():
+                                            _retry_gate = stretch_sky_receipt(pre_stretch,_ro,support=_retry_support,
+                                                ordinary=_rr.get("lp_ordinary_control"))
+                                            step_records.append({"step":"stretch_retry","type":"lp_retry_display",**_retry_gate})
+                                            if not _retry_gate["qualified"]:
+                                                _rr={"ok":False,"error":"LP retry display refused"}
+                                    else:
+                                        _rr = _rfn(pre_stretch, _ro)
                                     if _rr.get("ok") and _ro.exists() and _generate_preview_nl(_ro, _rj):
                                         retry_variants.append({"name": _rname, "fits": _ro,
                                                                "jpeg_path": str(_rj),
@@ -4344,6 +4572,32 @@ def _auto_process_impl(
             except Exception as _ffe:
                 log.warning(f"[autoprocess] {target}: frame-fill detect failed: {_ffe}")
 
+            _lp_support = None
+            _lp_stretch_params = {}
+            _lp_controls = {}
+            if _is_lp_run:
+                from nas_server.lp_colour import prepare_stretch_input, prepare_display_contract
+                try:
+                    _lp_frozen = step_context.get("lp_calibration_support")
+                    if _lp_frozen is None or _lp_frozen.get("source_stage") != "post_background_extraction":
+                        raise ValueError("LP calibration support missing; refusing reselection")
+                    _lp_preparation = prepare_stretch_input(current_path,
+                        run_dir / "auto_lp_stretch_input.fit", frozen_support=_lp_frozen)
+                    _lp_preparation = prepare_display_contract(_lp_preparation,frame_fill_info,
+                        object_type=object_type,target_arcmin=_ff_arcmin)
+                except Exception as exc:
+                    _set_status(target, phase="error", error=str(exc))
+                    _publication.refuse("lp_stretch_support_unavailable")
+                    (run_dir/"lp_stretch_failure.json").write_text(json.dumps({"error":str(exc), "step_records":step_records},indent=2,default=str))
+                    return _refused_run("lp_stretch_support_unavailable", {"error": str(exc)})
+                _lp_support = _lp_preparation["support"]
+                step_context["lp_display_support"] = _lp_support
+                step_context["lp_display_input"] = _lp_preparation["output_path"]
+                _lp_stretch_params = {"black_point_ceiling":
+                    _lp_preparation["black_point_boundary"]["black_point_ceiling"]}
+                step_records.append({"step":"stretch", "type":"lp_linear_offset", **_lp_preparation})
+                current_path = Path(_lp_preparation["output_path"])
+
             # force_variant: workflow bypasses multi-variant experiment (e.g. quick_default)
             # Bypassed in experiment_mode — same [[feedback_experiment_mode]] rule as the
             # generic force_variant gate below: a pinned stretch default must not pre-empt
@@ -4355,13 +4609,21 @@ def _auto_process_impl(
                     (v for v in stretch_step_def.get("experiment_variants", [])
                      if v["id"] == forced_stretch_id), None
                 )
+                if forced_variant and _is_lp_run:
+                    from nas_server.lp_colour import require_linked_variant
+                    try:
+                        require_linked_variant(forced_variant)
+                    except ValueError as exc:
+                        step_records.append({"step":"stretch", "type":"lp_policy",
+                                             "skipped":True, "variant":forced_stretch_id, "reason":str(exc)})
+                        forced_variant = None
                 if forced_variant:
                     log.info(f"[autoprocess] {target}: stretch — force_variant={forced_stretch_id}")
                     from nas_server.experiments import _run_variant
                     forced_out = run_dir / f"auto_stretch_{forced_stretch_id}.fit"
                     # For STF variants, merge physics-computed params (adaptive shadow_clip_k)
                     forced_variant = dict(forced_variant)
-                    forced_variant["params"] = dict(forced_variant.get("params", {}))
+                    forced_variant["params"] = {**forced_variant.get("params", {}), **_lp_stretch_params}
                     if forced_stretch_id.startswith("stf_"):
                         try:
                             from nas_server.image_analyzer import analyze as _stf_analyze
@@ -4374,12 +4636,31 @@ def _auto_process_impl(
                                      f"shadow_clip_k={_stf_p['shadow_clip_k']:.3f}")
                         except Exception as _stf_e:
                             log.warning(f"[autoprocess] {target}: STF params compute failed: {_stf_e}")
+                    def _lp_forced_runner(variant, inp, out):
+                        from nas_server.lp_colour import run_display_stretch
+                        def paired(i,o,**kw):
+                            actual={**variant,"params":{**variant.get("params",{}),**kw}}
+                            return _run_variant(actual,i,o)
+                        return run_display_stretch(paired,inp,out,support=_lp_support,recipe=variant)
                     fv_res, forced_out, _sky_stats = _stretch_with_sky_feedback(
                         forced_variant, current_path, forced_out, object_type,
-                        _run_variant, target=target,
+                        _lp_forced_runner if _is_lp_run else _run_variant, target=target,
                         frame_fill=frame_fill_info["frame_fill"],
                     )
+                    _forced_lp_receipt = None
+                    if _is_lp_run and fv_res.get("ok") and forced_out.exists():
+                        from nas_server.lp_colour import stretch_sky_receipt
+                        _forced_lp_receipt = stretch_sky_receipt(current_path, forced_out, support=_lp_support,ordinary=fv_res.get("lp_ordinary_control"))
+                        if not _forced_lp_receipt["qualified"]:
+                            step_records.append({"step":"stretch", "type":"lp_candidate_refused",
+                                                 "variant":forced_stretch_id, **_forced_lp_receipt})
+                            fv_res = {"ok":False, "error":"LP output support cast"}
                     if fv_res.get("ok") and forced_out.exists():
+                        if _is_lp_run:
+                            from nas_server.lp_colour import stretch_sky_receipt
+                            step_records.append({"step":"stretch", "type":"lp_linked_evidence",
+                                "variant":forced_stretch_id, "black_point":fv_res.get("black_point"),
+                                **_forced_lp_receipt})
                         step_context["pre_stretch_fits"] = current_path
                         _wcs_src_prev = current_path  # audit F2
                         current_path = forced_out
@@ -4437,8 +4718,8 @@ def _auto_process_impl(
             # killing the green. See [[feedback-linked-color]] for the linked-vs-unlinked
             # rule and its SPCC-failed exception. STF is already unlinked by default.
             _spcc_failed = (run_dir / ".spcc_failed").exists()
-            _stat_linked = not _spcc_failed
-            if _spcc_failed:
+            _stat_linked = _is_lp_run or not _spcc_failed
+            if _spcc_failed and not _is_lp_run:
                 # The sentinel means "no calibrated white balance to protect" — either a
                 # real SPCC failure OR the deliberate LP skip (lp_no_spcc: SPCC's
                 # broadband white ref is wrong for dual-band data, 1.16.0). Distinguish
@@ -4549,22 +4830,23 @@ def _auto_process_impl(
                     return {"ok": False, "error": str(e)}
 
             stretch_fns = {
-                "stat":        lambda i, o: seti_astro.stat_stretch(
+                "stat":        lambda i, o, **_lp_kwargs: seti_astro.stat_stretch(
                                    i, o,
                                    target_median=_stat_p["target_median"],
                                    blackpoint_sigma=_stat_p.get("blackpoint_sigma", 5.0),
-                                   linked=_stat_linked, curves_boost=0.05),
-                "stat_bright": lambda i, o: seti_astro.stat_stretch(
+                                   linked=_stat_linked, curves_boost=0.05, **_lp_kwargs),
+                "stat_bright": lambda i, o, **_lp_kwargs: seti_astro.stat_stretch(
                                    i, o,
                                    target_median=min(_stat_p["target_median"] * 1.4, 0.35),
                                    blackpoint_sigma=_stat_p.get("blackpoint_sigma", 5.0),
-                                   linked=_stat_linked, curves_boost=0.05),
+                                   linked=_stat_linked, curves_boost=0.05, **_lp_kwargs),
                 "ghs":         lambda i, o: _run_ghs(i, o),
                 "ghs_strong":  lambda i, o: _run_ghs(i, o, alpha_mult=1.5),
                 "ghs_soft":    lambda i, o: _run_ghs(i, o, alpha_mult=0.7),
-                "stf":         lambda i, o: seti_astro.stf_stretch(
+                "stf":         lambda i, o, **_lp_kwargs: seti_astro.stf_stretch(
                                    i, o,
-                                   target_bg=0.09 if object_type not in {"galaxy"} else 0.07),
+                                   target_bg=0.09 if object_type not in {"galaxy"} else 0.07,
+                                   linked=_is_lp_run, **_lp_kwargs),
                 "veralux":     lambda i, o: seti_astro.veralux_stretch(
                                    i, o, target_bg=_stat_p["target_median"],
                                    color_grip=1.0),
@@ -4574,6 +4856,15 @@ def _auto_process_impl(
                                    color_grip=1.0),
                 "mas":         _run_mas,
             }
+            if _is_lp_run:
+                # Only existing, explicitly shared-curve adapters are qualified.
+                stretch_fns = {k:v for k,v in stretch_fns.items() if k in {"stat", "stat_bright", "stf"}}
+                from nas_server.lp_colour import run_display_stretch
+                stretch_fns = {name:(lambda i,o,_fn=fn,_name=name: run_display_stretch(
+                    _fn,i,o,support=_lp_support,recipe={"variant":_name,"stat_parameters":dict(_stat_p),"object_type":object_type}))
+                    for name,fn in stretch_fns.items()}
+                if preferred not in stretch_fns:
+                    preferred = "stf"
             variants = []
             _stretch_generated = []
             _stretch_scored: list = []   # per-candidate physics metrics for run.log
@@ -4584,6 +4875,14 @@ def _auto_process_impl(
                 try:
                     r = sfn(current_path, out)
                     if r.get("ok") and out.exists():
+                        if _is_lp_run:
+                            from nas_server.lp_colour import stretch_sky_receipt
+                            _lp_controls[sname] = r.get("lp_ordinary_control")
+                            _candidate_gate = stretch_sky_receipt(current_path, out, support=_lp_support,ordinary=_lp_controls[sname])
+                            step_records.append({"step":"stretch", "type":"lp_candidate_gate",
+                                                 "variant":sname, "black_point":r.get("black_point"), **_candidate_gate})
+                            if not _candidate_gate["qualified"]:
+                                continue
                         _runtime_params = {
                             "stat": {**_stat_p, "linked": _stat_linked},
                             "stat_bright": {**_stat_p,
@@ -4592,12 +4891,13 @@ def _auto_process_impl(
                             "ghs": dict(_ghs_p),
                             "ghs_strong": {**_ghs_p, "alpha_multiplier": 1.5},
                             "ghs_soft": {**_ghs_p, "alpha_multiplier": 0.7},
-                            "stf": {"target_bg": 0.07 if object_type == "galaxy" else 0.09},
+                            "stf": {"target_bg": 0.07 if object_type == "galaxy" else 0.09, "linked": _is_lp_run},
                             "veralux": {"target_bg": _stat_p["target_median"], "color_grip": 1.0},
                             "veralux_strong": {"target_bg": min(
                                 _stat_p["target_median"] * 1.3, 0.30), "color_grip": 1.0},
                             "mas": {},
                         }[sname]
+                        _runtime_params.update(_lp_stretch_params)
                         _generated = {"name": sname, "jpeg_path": str(jpg),
                                       "fits": str(out),
                                       "command": f"{sname}_stretch",
@@ -4610,6 +4910,10 @@ def _auto_process_impl(
                 except Exception as e:
                     log.warning(f"[autoprocess] stretch variant {sname} failed: {e}")
 
+            # MAS remains available for diagnostics, but cannot turn an all-
+            # primary-engine failure into publishable success.
+            if not any(item["name"] != "mas" for item in _stretch_generated):
+                _publication.refuse("all_stretch_candidates_errored")
             winner_name = preferred
             _experiment_winner_path = None
             _stretch_selection_source = "configured_preferred"
@@ -4688,7 +4992,7 @@ def _auto_process_impl(
             # Observe the already-made production choice.  This is deliberately
             # fail-soft and runs before any downstream mutation of the winning FITS;
             # evidence failure must never change which bytes continue through the run.
-            if _stretch_generated and winner_name:
+            if _stretch_generated and winner_name and not native:
                 try:
                     from nas_server.stretch_shadow_evidence import (
                         record_stretch_shadow_evidence as _record_stretch_shadow,
@@ -4731,6 +5035,8 @@ def _auto_process_impl(
                 except (ProcessingAbortedError, ProcessingRetryError):
                     raise
                 if not _stretch_experiment.get("ok"):
+                    _set_status(target, phase="error", error=_stretch_experiment.get(
+                        "error", "stretch experiment comparison failed"))
                     return {"ok": False, "target": target,
                             "error": _stretch_experiment.get(
                                 "error", "stretch experiment comparison failed"),
@@ -4742,6 +5048,29 @@ def _auto_process_impl(
                 winner_name = _stretch_experiment["winner"]
                 _experiment_winner_path = Path(_stretch_experiment["output_path"])
                 _stretch_selection_source = "experiment_operational_selection"
+
+            if _is_lp_run and (not variants or winner_name not in {v["name"] for v in variants}):
+                _fallback_out = run_dir / "auto_stretch_stf.fit"
+                from nas_server.lp_colour import run_display_stretch
+                _fallback = run_display_stretch(
+                    lambda i,o,**kw: seti_astro.stf_stretch(i,o,linked=True,**kw),
+                    current_path,_fallback_out,support=_lp_support,recipe={"fn":"stf_stretch","linked":True})
+                _lp_controls["stf"] = _fallback.get("lp_ordinary_control")
+                if _fallback.get("ok") and _fallback_out.exists():
+                    from nas_server.lp_colour import stretch_sky_receipt
+                    _fallback_gate = stretch_sky_receipt(current_path, _fallback_out, support=_lp_support,ordinary=_lp_controls["stf"])
+                    step_records.append({"step":"stretch", "type":"lp_fallback_gate", "black_point":_fallback.get("black_point"), **_fallback_gate})
+                    if not _fallback_gate["qualified"]:
+                        _fallback = {"ok":False}
+                if not _fallback.get("ok") or not _fallback_out.exists():
+                    _set_status(target, phase="error", error="LP linked fallback unavailable")
+                    _publication.refuse("lp_linked_stretch_failed")
+                    (run_dir/"lp_stretch_failure.json").write_text(json.dumps({"error":"LP linked fallback unavailable", "step_records":step_records},indent=2,default=str))
+                    return _refused_run("lp_linked_stretch_failed", {"error": "LP linked fallback unavailable"})
+                winner_name = "stf"
+                _experiment_winner_path = None
+                _stretch_selection_source = "lp_existing_linked_fallback"
+                _stretch_overrides.append({"to":"stf", "reason":"no qualified linked winner"})
 
             winner_fits = (_experiment_winner_path or
                            run_dir / f"auto_stretch_{winner_name}.fit")
@@ -4813,8 +5142,19 @@ def _auto_process_impl(
             # above had no live variant to switch to. Lifts the dead channel to a neutral
             # pedestal so SCNR can't produce a saturated cast. Per-channel and lossy, so
             # it is deliberately the fallback, not the primary path.
-            if not dry_run:
+            if not dry_run and not _is_lp_run:
                 _rescue_dead_channel(current_path, target)
+
+            if _is_lp_run:
+                from nas_server.lp_colour import stretch_sky_receipt
+                _delivered_lp_gate = stretch_sky_receipt(_stretch_input_path, current_path, support=_lp_support,ordinary=_lp_controls.get(winner_name))
+                step_records.append({"step":"stretch", "type":"lp_linked_evidence",
+                                     "variant":winner_name, **_delivered_lp_gate})
+                if not _delivered_lp_gate["qualified"]:
+                    _set_status(target, phase="error", error="LP delivered stretch support cast")
+                    _publication.refuse("lp_delivered_stretch_cast")
+                    (run_dir/"lp_stretch_failure.json").write_text(json.dumps({"error":"LP delivered support cast", "step_records":step_records},indent=2,default=str))
+                    return _refused_run("lp_delivered_stretch_cast", {"error": "LP delivered stretch support cast"})
 
             # Switch to non-linear preview rendering for all subsequent steps
             # (set here before any telegram calls so it's guaranteed even if telegram throws)
@@ -4905,6 +5245,7 @@ def _auto_process_impl(
                     f"  p99: {_p99:.3f}{_p99_note}"
                 )
             # Compute luminance mask params from the post-stretch image for non-linear steps
+            _nl_masks = {}
             try:
                 from nas_server.image_analyzer import analyze as _analyze_nl
                 from nas_server.tool_params import compute_lum_masks as _compute_lm
@@ -4989,13 +5330,14 @@ def _auto_process_impl(
                     _pwx2(_wcs_src_prev, stars_out)
                 except Exception:
                     pass
+                _publication.star_split = True
                 aux_paths["stars"] = stars_out
                 # Galaxies (workflow 1.7.0): cap residual post-SPCC green excess in the
                 # starless GALAXY SIGNAL before the stretch amplifies it into a lime
                 # cast. Runs on the starless layer so star colors keep SPCC calibration;
                 # sky-subtracted + masked so the SPCC-neutral sky is untouched (safe
                 # despite the SPCC-success SCNR skip below). Self-gates on measured G/R.
-                if "galaxy" in (object_type or ""):
+                if not _is_lp_run and "galaxy" in (object_type or ""):
                     _gcm = getattr(seti_astro, "green_cap_masked", None)
                     if _gcm is not None:
                         _gc = _gcm(starless_out, starless_out, amount=0.7)
@@ -5036,6 +5378,8 @@ def _auto_process_impl(
         if step_type == "star_process":
             stars_in = aux_paths.get("stars")
             if stars_in is None or not stars_in.exists():
+                if _publication.star_split:
+                    _publication.refuse("star_stretch_failed")
                 log.info(f"[autoprocess] {target}: {step_name} — no stars layer, skipping")
                 continue
             if dry_run:
@@ -5043,6 +5387,7 @@ def _auto_process_impl(
                 continue
             fn_ss = getattr(seti_astro, "star_stretch", None)
             if fn_ss is None:
+                _publication.refuse("star_stretch_failed")
                 log.warning("[autoprocess] star_stretch not found — skipping")
                 continue
             params = {k: v["default"] for k, v in step_def_early.get("parameters", {}).items()
@@ -5050,6 +5395,9 @@ def _auto_process_impl(
             # Match SCNR treatment to what was applied to the starless image
             if "scnr_amount" in step_context:
                 params["scnr_amount"] = step_context["scnr_amount"]
+
+            if _is_lp_run:
+                params["do_scnr"] = False
 
             # ── Data-driven stretch_factor ─────────────────────────────────
             # The stretch formula is:  out = x * f / (x*f + 1)  where f = 3^factor.
@@ -5098,7 +5446,7 @@ def _auto_process_impl(
 
             stars_stretched = run_dir / "auto_stars_stretched.fit"
             log.info(f"[autoprocess] {target}: {step_name} params={params}")
-            res = fn_ss(stars_in, stars_stretched, **{k: v for k, v in params.items()
+            res = _required_layer_call("star_stretch", fn_ss, stars_in, stars_stretched, **{k: v for k, v in params.items()
                         if k in set(inspect.signature(fn_ss).parameters)})
             # Star-layer grain gate (workflow 1.22.0, batch eval 07-13 P4+P5): the
             # combine step DOUBLES final bg_noise when the stretched star layer
@@ -5130,7 +5478,7 @@ def _auto_process_impl(
                                     f"(σ {_sl_sig:.4f} > 2× starless {_nl_sig:.4f})"
                                     f" — re-stretching at factor {_f_retry}")
                         _p2 = dict(params); _p2["stretch_factor"] = _f_retry
-                        _r2 = fn_ss(stars_in, stars_stretched,
+                        _r2 = _required_layer_call("star_stretch", fn_ss, stars_in, stars_stretched,
                                     **{k: v for k, v in _p2.items()
                                        if k in set(inspect.signature(fn_ss).parameters)})
                         if _r2.get("ok"):
@@ -5201,6 +5549,8 @@ def _auto_process_impl(
         if step_type == "star_combine":
             stars_src = aux_paths.get("stars_stretched") or aux_paths.get("stars")
             if stars_src is None or not stars_src.exists():
+                if _publication.star_split:
+                    _publication.refuse("star_combine_failed")
                 log.info(f"[autoprocess] {target}: {step_name} — no stars layer to combine, skipping")
                 continue
             if dry_run:
@@ -5208,11 +5558,17 @@ def _auto_process_impl(
                 continue
             fn_comb = getattr(seti_astro, "combine_stars_screen", None)
             if fn_comb is None:
+                _publication.refuse("star_combine_failed")
                 log.warning("[autoprocess] combine_stars_screen not found — skipping")
                 continue
             combined_out = run_dir / "auto_combined.fit"
             log.info(f"[autoprocess] {target}: {step_name} — screen blend recombine")
-            res = fn_comb(current_path, stars_src, combined_out)
+            if not native and _publication.star_split and not _publication.stars_processed:
+                _publication.refuse("star_stretch_failed")
+                continue
+            res = _required_layer_call("star_combine",
+                lambda inp, out: fn_comb(inp, stars_src, out), current_path, combined_out,
+                _required_aux=stars_src)
             if res.get("ok"):
                 _wcs_src_prev = current_path  # audit F2
                 current_path = combined_out
@@ -5225,7 +5581,12 @@ def _auto_process_impl(
                 # fixed-input finishing controller for every object type (#970).
                 if "nebula" in (object_type or ""):
                     _rec = _recover_contrast_nebula(combined_out, object_type, target,
-                                                    depth=_run_depth)
+                                                    depth=_run_depth,
+                                                    preserve_positive=_lp_default)
+                    if _lp_default:
+                        step_records.append({"step": "contrast_recovery", "type": "lp_policy",
+                                             "policy": "retain_input_on_new_channel_zeros",
+                                             "applied": bool(_rec)})
                     if _rec:
                         steps_applied.append("contrast_recovery")
                         step_records.append({"step": "contrast_recovery",
@@ -5292,7 +5653,7 @@ def _auto_process_impl(
         # because this dispatches real paid GPU calls from the unattended
         # nominal pipeline — see issue #694 and the ml-tools spend/circuit-
         # breaker gap (issue #800), which must close first.
-        if (settings.get("target_prior_engine_inherit_enabled", False)
+        if (not native and settings.get("target_prior_engine_inherit_enabled", False)
                 and step_name == "deconvolution" and not experiment_mode
                 and not _baseline_run and step_name not in force_variants):
             try:
@@ -5343,7 +5704,7 @@ def _auto_process_impl(
         # comparison and manual-review entirely (M51, 2026-09-12).
         forced_variant_id = force_variants.get(step_name)
         if (forced_variant_id and step_def.get("experiment_variants") and not dry_run
-                and not experiment_mode):
+                and not experiment_mode and not (_is_lp_run and step_name == "color_calibration")):
             fv = next((v for v in step_def["experiment_variants"] if v["id"] == forced_variant_id), None)
             if fv:
                 # Apply adaptive param nudges from Phase 1 linear plan (physics-bounded).
@@ -5422,7 +5783,25 @@ def _auto_process_impl(
                 # not to the (possibly damaged) forced-variant output.
                 _fv_input_path = current_path
                 fv_out = run_dir / f"auto_{step_name}_forced.fit"
+                fv = dict(fv)
+                _fv_key = "curves_pi" if fv.get("fn") == "pi_curves" else fv.get("fn")
+                if _fv_key in _nl_masks:
+                    fv["lum_mask"] = _nl_masks[_fv_key]
+                # Preserve the established forced saturation Python-blend path.
+                if step_name in ("color_boost", "color_sat"):
+                    fv["python_mask_blend"] = True
+                    try:
+                        from nas_server.tool_params import compute_lum_masks
+                        fv["lum_mask"] = compute_lum_masks(_fv_stats_before, object_type).get(_fv_key)
+                    except Exception:
+                        fv["lum_mask"] = None
                 fv_res = _run_variant(fv, _fv_input_path, fv_out)
+                if _is_lp_run and step_name == "background_neutralize":
+                    from nas_server.lp_colour import qualify_background_result
+                    fv_res = qualify_background_result(fv_res, _fv_input_path, fv_out)
+                    step_records.append({"step":step_name, "type":"lp_background_clip_gate", **fv_res.get("lp_clip_gate", {})})
+                step_records.append({"step": step_name, "type": "mask",
+                                     "mask": fv_res.get("treatment_observations", {}).get("mask", {"status": "unavailable" if fv_res.get("error") else "not_required", "reason": fv_res.get("error")})})
                 # Core-rolloff inversion guard (workflow 1.22.0, batch eval 07-07 P4):
                 # pi_globular_core_rolloff BRIGHTENED the core (p99 +0.022/+0.025)
                 # while darkening midtones in both v1.14.x globular runs — the exact
@@ -5451,22 +5830,6 @@ def _auto_process_impl(
                 if fv_res.get("ok") and fv_out.exists():
                     current_path = fv_out
                     steps_applied.append(f"{step_name}[{forced_variant_id}]")
-                    # Aesthetic saturation steps amplify background chroma noise into
-                    # speckle. The standard step path masks these to galaxy midtones;
-                    # the forced-variant path must do the same so a force-variant'd
-                    # color_boost isn't saturating the dark, noisy background.
-                    if step_name in ("color_boost", "color_sat") and _fv_stats_before:
-                        try:
-                            from nas_server.tool_params import compute_lum_masks as _fv_clm
-                            from nas_server.experiments import _lum_mask_blend as _fv_lmb
-                            _fv_mask = _fv_clm(_fv_stats_before, object_type).get(step_name)
-                            if _fv_mask:
-                                _fv_lmb(_fv_input_path, current_path, _fv_mask)
-                                log.info(f"[autoprocess] {target}: {step_name} — midtone lum "
-                                         f"mask applied (forced path): {_fv_mask}")
-                        except Exception as _fvme:
-                            log.warning(f"[autoprocess] {target}: {step_name} forced-path "
-                                        f"lum mask failed: {_fvme}")
                     # ── POST-STATS + objective check ──────────────────────────
                     _fv_obj: dict = {"ok": True, "reason": "no stats",
                                      "should_try_harder": False, "improved": True}
@@ -5529,7 +5892,17 @@ def _auto_process_impl(
                             _fb_out = run_dir / f"auto_{step_name}_fb_{_fb_v['id']}.fit"
                             try:
                                 # ← Fixed: apply to _fv_input_path, not the failed output
+                                _fb_v = dict(_fb_v)
+                                _fb_key = "curves_pi" if _fb_v.get("fn") == "pi_curves" else _fb_v.get("fn")
+                                if _fb_key in _nl_masks:
+                                    _fb_v["lum_mask"] = _nl_masks[_fb_key]
                                 _fb_res = _run_variant(_fb_v, _fv_input_path, _fb_out)
+                                if _is_lp_run and step_name == "background_neutralize":
+                                    from nas_server.lp_colour import qualify_background_result
+                                    _fb_res = qualify_background_result(_fb_res, _fv_input_path, _fb_out)
+                                    step_records.append({"step":step_name, "type":"lp_background_clip_gate", **_fb_res.get("lp_clip_gate", {})})
+                                step_records.append({"step": step_name, "type": "mask",
+                                    "mask": _fb_res.get("treatment_observations", {}).get("mask", {"status": "unavailable" if _fb_res.get("error") else "not_required", "reason": _fb_res.get("error")})})
                                 if not (_fb_res.get("ok") and _fb_out.exists()):
                                     continue
                                 _fv_stats_fb = _fv_analyze(str(_fb_out))
@@ -5563,6 +5936,21 @@ def _auto_process_impl(
                         _pw(_fv_input_path, current_path)
                     except Exception:
                         pass
+                    if step_name == "background_extraction":
+                        from nas_server.graxpert_evidence import receipt_path, validate_retained
+                        if (receipt_path(current_path).exists()
+                                or (current_path == fv_out and fv.get("fn") == "background_extract")):
+                            try:
+                                _fv_evidence = validate_retained(current_path)
+                                step_records.append({"step": step_name, "type": "evidence",
+                                                     "graxpert_evidence": _fv_evidence})
+                            except Exception as evidence_error:
+                                current_path = _fv_input_path
+                                if steps_applied and steps_applied[-1].startswith(step_name + "["):
+                                    steps_applied.pop()
+                                step_records.append({"step": step_name, "type": "evidence_failure",
+                                                     "skipped": True, "error": str(evidence_error)})
+                                continue
                     log.info(f"[autoprocess] {target}: {step_name} force_variant done")
                     # ── Video frame: after forced-variant step ────────────
                     if _video:
@@ -5621,7 +6009,8 @@ def _auto_process_impl(
         # ── experiment mode: run all variants, let Claude pick winner ──
         # Must run BEFORE seti_astro_fn check — PI-only steps (e.g. color_calibration)
         # have seti_astro_fn=null but still have experiment_variants.
-        if experiment_mode and step_def.get("experiment_variants"):
+        if (experiment_mode and step_def.get("experiment_variants")
+                and not (_is_lp_run and step_name == "color_calibration")):
             if dry_run:
                 steps_applied.append(f"{step_name}[experiment:?]")
                 continue
@@ -5644,6 +6033,7 @@ def _auto_process_impl(
                     _processing_experiment_run_id = exp_result.get("experiment_run_id")
                     break
                 except ProcessingAbortedError:
+                    _set_status(target, phase="aborted", error="aborted")
                     log.warning(f"[autoprocess] {target}: processing aborted by user review")
                     telegram.send(f"⛔ Processing aborted by user: <code>{target}</code>")
                     return {"ok": False, "error": "aborted", "target": target}
@@ -5658,6 +6048,13 @@ def _auto_process_impl(
             if exp_result.get("ok") and exp_result.get("output_path"):
                 winner_path = Path(exp_result["output_path"])
                 if winner_path.exists():
+                    if _is_lp_run and step_name == "background_neutralize":
+                        from nas_server.lp_colour import qualify_background_result
+                        _experiment_gate = qualify_background_result({"ok":True}, current_path, winner_path)
+                        step_records.append({"step":step_name, "type":"lp_background_clip_gate",
+                                             **_experiment_gate.get("lp_clip_gate", {})})
+                        if not _experiment_gate["ok"]:
+                            continue
                     current_path = winner_path
 
                     # ── Fine-tune experiment winner through its declared engine ──
@@ -5794,6 +6191,8 @@ def _auto_process_impl(
                             "preview": f"{_exp_dir_rel}/{vr['id']}_preview.jpg",
                             "winner": vr["id"] == exp_result["winner"],
                             "params": vr.get("params") or {},
+                            "graxpert_evidence": vr.get("treatment_observations", {}).get("graxpert_evidence"),
+                            "mask": vr.get("treatment_observations", {}).get("mask"),
                         }
                         for vr in exp_result.get("variants", [])
                     ]
@@ -5906,6 +6305,11 @@ def _auto_process_impl(
                      f"not forced this run; skipping")
             continue
 
+        if native and step_name == "crop":
+            from nas_server.native_stacks import native_crop
+            fn = native_crop
+            force_apply = True
+
         # ── Crop: saved-crop reuse, or first-process manual review ──
         # The crop is critical and hard to fully automate, so the user reviews it
         # once (first process) and the choice is remembered forever. On later runs
@@ -5914,8 +6318,10 @@ def _auto_process_impl(
         # saved crop from the target page) forces a fresh review. The Claude veto
         # is gone. Both branches override `fn`; the generic loop below then runs the
         # override as the single crop attempt (force_apply skips the geometry gate).
+        _crop_reselection_eligible = False
+        _cov_p = ""
         if (step_name == "crop" and fn_name == "crop_multi"
-                and not dry_run and not _baseline_run and not experiment_mode):
+                and not dry_run and not _baseline_run and not experiment_mode and not native):
             from nas_server import target_crop as _tcrop
             _re_crop = bool((extra_params or {}).get("re_crop")
                             or (extra_params or {}).get("recrop"))
@@ -5927,6 +6333,7 @@ def _auto_process_impl(
                 _cov_p = ""
 
             if _saved_crop and not _re_crop:
+                _crop_reselection_eligible = _tcrop.crop_review_allowed_here()
                 force_apply = True
                 log.info(f"[autoprocess] {target}: crop — reusing saved crop "
                          f"(source={_saved_crop.get('source')})")
@@ -5974,6 +6381,7 @@ def _auto_process_impl(
                             coverage_path=_cov_p)
                         break
                     except ProcessingAbortedError:
+                        _set_status(target, phase="aborted", error="aborted")
                         log.warning(f"[autoprocess] {target}: crop review aborted by user")
                         telegram.send(f"⛔ Crop review aborted: <code>{target}</code>")
                         return {"ok": False, "error": "aborted", "target": target}
@@ -6166,7 +6574,7 @@ def _auto_process_impl(
         prior_decision = None
         try:
             params, prior_decision = _apply_configured_target_prior(
-                params, enabled=settings.get("target_priors_enabled", False),
+                params, enabled=not native and settings.get("target_priors_enabled", False),
                 step_name=step_name, dry_run=dry_run, experiment_mode=experiment_mode,
                 baseline_run=_baseline_run, target=target, object_type=object_type,
                 parameter_specs=step_def.get("parameters", {}),
@@ -6206,11 +6614,17 @@ def _auto_process_impl(
             # catalog position (1.24.4 ladder was silently hintless without this)
             params["target"] = target
             params["spcc_lp_filter"] = _is_lp_run
+            if _is_lp_run:
+                params["lp_frozen_support"] = step_context.get("lp_post_bge_support")
+                if params["lp_frozen_support"] is None:
+                    _set_status(target, phase="error", error="LP post-BGE support missing")
+                    _publication.refuse("lp_post_bge_support_missing")
+                    return _refused_run("lp_post_bge_support_missing", {"error": "LP post-BGE support missing"})
             # Workflow 2.1.0 / #951: the 2026-10-02 12-target comparison found
             # systematic green excess and suppressed blue in broadband SSSC.
-            # Restore PI SPCC for broadband; retain the existing SSSC LP path.
-            # Explicit per-run diagnostics may override either default.
-            params["allow_sssc"] = (extra_params or {}).get("allow_sssc", _is_lp_run)
+            # Keep broadband PI SPCC and its explicit diagnostic override.
+            # LP always uses validated diagonal calibration, never SSSC.
+            params["allow_sssc"] = False if _is_lp_run else (extra_params or {}).get("allow_sssc", False)
             log.info(f"[autoprocess] {target}: LP filter detected={params['spcc_lp_filter']}"
                      f" allow_sssc={params['allow_sssc']}")
             # Hue-selective ColorSaturation preset: pass object-type aware preset to PI
@@ -6313,7 +6727,7 @@ def _auto_process_impl(
         # the folio angular size. Gated: only when NO saved/reviewed crop exists
         # (a user's manual framing is authoritative — [[feedback-never-veto-crop]])
         # and the target is < 11' (25% of the 43' short axis).
-        if step_name == "crop" and not dry_run:
+        if step_name == "crop" and not dry_run and not native:
             _stc_arcmin = None
             try:
                 from nas_server.planner import _folio_info as _stc_fi
@@ -6409,15 +6823,47 @@ def _auto_process_impl(
         _plateau_tracker = type('_PT', (), {'best_delta': 0})()  # mutable namespace for plateau
 
         _last_hard_veto: dict | None = None   # last artifact-class veto, for run.log
+        _mask_record = {"status": "not_required"}
         for attempt in range(step_max_iters):
             out_path = run_dir / f"auto_{step_name}_a{attempt}.fit"
             try:
                 result = fn(current_path, out_path, **valid_params)
+                if _is_lp_run and fn_name == "background_neutralize":
+                    from nas_server.lp_colour import qualify_background_result
+                    result = qualify_background_result(result, current_path, out_path)
+                    step_records.append({"step":step_name, "type":"lp_background_clip_gate",
+                                         **result.get("lp_clip_gate", {})})
             except Exception as e:
+                if native and step_name == "crop":
+                    raise
                 log.warning(f"[autoprocess] {target}: {step_name} a{attempt} exception: {e}")
-                break
+                if step_name == "color_calibration" and _is_lp_run:
+                    # Wrapper/import/IO exceptions use the same durable failure path
+                    # as returned engine errors; they are never scientific refusals.
+                    result = {"ok": False, "outcome": "failed", "error": str(e)}
+                else:
+                    break
+            if step_name == "color_calibration" and _is_lp_run:
+                step_records.append({"step":step_name,"type":"lp_calibration_qualification", **result})
+                from nas_server.studio_queue import calibration_outcome
+                _calibration_state = calibration_outcome(result.get("permitted_methods", [result]))
+                if _calibration_state == "refused":
+                    return _refused_run("lp_color_calibration_unavailable", result)
+                if _calibration_state == "failed":
+                    # Infrastructure/method errors are failures, never Studio refusals.
+                    _method_error = "LP calibration method failed: " + str(result.get("error"))
+                    _set_status(target, phase="error", status="failed", error=_method_error)
+                    if not dry_run:
+                        (run_dir/"run.log").write_text(json.dumps({
+                            "target":target, "workflow":workflow, "status":"failed",
+                            "error":_method_error, "step_records":step_records,
+                            "initial_scores":initial_scores}, indent=2, default=str))
+                    return {"ok":False, "target":target, "status":"failed", "error":_method_error}
             if not result.get("ok") or not out_path.exists():
                 log.warning(f"[autoprocess] {target}: {step_name} a{attempt} tool failed")
+                if fn_name == "background_extract":
+                    step_records.append({"step": step_name, "type": "evidence_failure",
+                                         "skipped": True, "error": result.get("error")})
                 break
 
             if step_name == "crop":
@@ -6426,6 +6872,85 @@ def _auto_process_impl(
                 _crop_provenance["chosen"] = result.get("chosen", result.get("method", fn_name))
                 _crop_provenance["method"] = result.get("method", fn_name)
                 log.info("[autoprocess] %s: crop provenance %s", target, _crop_provenance)
+                if _crop_provenance["unsupported_fraction"] > 0 and not native:
+                    from nas_server.crop_edge_support import trim_processing_crop
+                    try:
+                        _edge_trim = trim_processing_crop(out_path)
+                        _crop_provenance = crop_coverage_provenance(str(out_path))
+                        _crop_provenance["edge_trim"] = _edge_trim
+                        _crop_provenance["chosen"] = result.get("chosen", result.get("method", fn_name))
+                        _crop_provenance["method"] = result.get("method", fn_name)
+                        log.warning("[autoprocess] %s: processing-copy crop adjusted %s; saved choice unchanged",
+                                    target, _edge_trim)
+                        telegram.send(f"✂️ {target}: processing crop edge trimmed "
+                                      f"{_edge_trim['trimmed_area_fraction']:.2%}; centre retained, saved choice unchanged")
+                    except Exception as _edge_error:
+                        _crop_provenance["edge_trim_refused"] = str(_edge_error)
+                if (_crop_provenance["unsupported_fraction"] > 0
+                        and _crop_reselection_eligible):
+                    from nas_server.crop_review import run_crop_review
+                    from nas_server.exceptions import (
+                        ProcessingAbortedError, ProcessingRetryError)
+                    import shutil as _sh
+
+                    _before = _crop_provenance["unsupported_fraction"]
+                    _reason = (f"Saved crop extends {_before:.1%} outside this stack's data. "
+                               "Pick a crop inside the data.")
+                    _reselection = {"reason": _reason,
+                                    "unsupported_fraction_before": _before,
+                                    "picks": [], "final_provenance": _crop_provenance}
+                    _reselection_record = {"step": "crop", "crop_reselection": _reselection}
+                    step_records.append(_reselection_record)
+                    for _pick_number in range(1, 3):
+                        _pick_record = {"chosen": None, "unsupported_fraction_after": None}
+                        _reselection["picks"].append(_pick_record)
+                        try:
+                            _pick = run_crop_review(
+                                target=target, run_id=run_stamp,
+                                input_fits=str(current_path),
+                                out_fits=str(run_dir / f"auto_crop_reselected_{_pick_number}.fit"),
+                                run_dir=run_dir, object_type=object_type,
+                                coverage_path=_cov_p, reason=_reason)
+                        except ProcessingAbortedError:
+                            _pick_record["outcome"] = "aborted"
+                            _set_status(target, phase="aborted", error="aborted")
+                            telegram.send(f"⛔ Crop review aborted: <code>{target}</code>")
+                            (run_dir / "run.log").write_text(json.dumps({
+                                "target": target, "workflow": workflow, "status": "aborted",
+                                "crop_reselection": _reselection, "step_records": step_records,
+                            }, indent=2, default=str), encoding="utf-8")
+                            return {"ok": False, "error": "aborted", "target": target}
+                        except ProcessingRetryError:
+                            _pick_record["outcome"] = "retry"
+                            continue
+                        if not _pick or not _pick.get("ok"):
+                            _pick_record["outcome"] = "no_output"
+                            break
+                        _sh.copy2(_pick["output_path"], str(out_path))
+                        result = _pick
+                        _crop_provenance = crop_coverage_provenance(str(out_path))
+                        _crop_provenance["chosen"] = _pick.get("chosen")
+                        _crop_provenance["method"] = fn_name
+                        if _crop_provenance["unsupported_fraction"] > 0:
+                            try:
+                                _edge_trim = trim_processing_crop(out_path)
+                                _crop_provenance = crop_coverage_provenance(str(out_path))
+                                _crop_provenance.update(edge_trim=_edge_trim,
+                                                        chosen=_pick.get("chosen"), method=fn_name)
+                                telegram.send(f"✂️ {target}: processing crop edge trimmed "
+                                              f"{_edge_trim['trimmed_area_fraction']:.2%}; "
+                                              "centre retained, saved choice unchanged")
+                            except Exception as _edge_error:
+                                _crop_provenance["edge_trim_refused"] = str(_edge_error)
+                        _pick_record["chosen"] = _pick.get("chosen")
+                        _pick_record["unsupported_fraction_after"] = _crop_provenance["unsupported_fraction"]
+                        _reselection["final_provenance"] = _crop_provenance
+                        if _crop_provenance["unsupported_fraction"] == 0:
+                            break
+                        _reason = (f"That pick extends {_crop_provenance['unsupported_fraction']:.1%} "
+                                   "outside this stack's data. Pick a crop inside the data. "
+                                   "This is the final attempt.")
+                    log.info("[autoprocess] %s: crop reselection %s", target, _reselection)
                 if _crop_provenance["unsupported_fraction"] > 0:
                     # Keep Henry's framing and saved choice, but never feed NaNs
                     # into engines that cannot carry a validity mask safely.
@@ -6433,10 +6958,13 @@ def _auto_process_impl(
                     log.warning("[autoprocess] %s: %s", target, _err)
                     from nas_server.workflow_version import workflow_version
                     (run_dir / "run.log").write_text(json.dumps({
+                        "input_provenance": native_receipt if native else None,
                         "target": target, "workflow": workflow,
                         "workflow_version": workflow_version(),
                         "status": "unsupported_crop", "error": _err,
                         "crop_provenance": _crop_provenance,
+                        **({"crop_reselection": _reselection}
+                           if _crop_reselection_eligible else {}),
                         "step_records": step_records,
                     }, indent=2, default=str), encoding="utf-8")
                     _set_status(target, phase="error", error=_err)
@@ -6458,22 +6986,31 @@ def _auto_process_impl(
 
             last_good_output = out_path
 
-            # Apply luminance mask blend if this step has computed mask params.
-            # Exception: the nbn color_boost preset runs UNMASKED — the pathfound
-            # vibrant SHO look (IC 1805 / Rosette trials 2026-06-08) needs the
-            # saturation restore in the brightest cores too, which the midtone
-            # mask (upper≈0.85) would exclude. Galaxy/nebula presets keep the mask.
-            _skip_lum_mask = (fn_name == "color_boost"
-                              and valid_params.get("preset") == "nbn")
-            if fn_name in _nl_masks and not _skip_lum_mask:
+            from nas_server.mask_provenance import apply_required
+            try:
+                _mask_record = apply_required(current_path, out_path, fn_name, valid_params, _nl_masks)
+                log.info("[autoprocess] %s: %s mask: %s", target, step_name, _mask_record)
+            except Exception as mask_error:
+                _mask_record = {"status": "unavailable", "reason": str(mask_error)}
+                last_good_output = None
+                best_path = current_path
+                _last_hard_veto = {"reason": "required mask: " + str(mask_error), "metrics": {"mask": _mask_record}}
+                log.warning("[autoprocess] %s: %s mask failure, keeping input: %s", target, step_name, mask_error)
+                telegram.send(f"⚠️ <b>{step_name}</b>: required mask unavailable; input kept: <code>{target}</code>")
+                break
+
+            if fn_name == "background_extract":
                 try:
-                    from nas_server.experiments import _lum_mask_blend
-                    _lum_mask_blend(current_path, out_path, _nl_masks[fn_name])
-                    log.info(f"[autoprocess] {target}: {step_name} — lum mask blend applied")
-                except Exception as _me:
-                    log.warning(f"[autoprocess] {target}: {step_name} lum mask blend failed: {_me}")
-            elif _skip_lum_mask and fn_name in _nl_masks:
-                log.info(f"[autoprocess] {target}: {step_name} — lum mask skipped (nbn preset, unmasked by design)")
+                    from nas_server.graxpert_evidence import validate_retained
+                    result["graxpert_evidence"] = validate_retained(out_path)
+                    log.info("[autoprocess] %s: GraXpert evidence %s",
+                             target, result["graxpert_evidence"])
+                except Exception as evidence_error:
+                    log.warning("[autoprocess] GraXpert evidence veto: %s", evidence_error)
+                    last_good_output = None
+                    step_records.append({"step": step_name, "type": "evidence_failure",
+                                         "skipped": True, "error": str(evidence_error)})
+                    break
 
             # Targeted mini-assess: only score the dimensions this step affects
             mini_jpg = run_dir / f"auto_preview_{step_name}_a{attempt}.jpg"
@@ -6593,7 +7130,8 @@ def _auto_process_impl(
                 log.info(f"[autoprocess] {target}: {step_name} applied "
                          f"(aesthetic — catastrophic stats-veto only)")
             elif (step_name == "color_calibration"
-                  and isinstance(result, dict) and result.get("method") == "sssc"):
+                  and isinstance(result, dict) and (result.get("method") == "sssc"
+                       or (_is_lp_run and result.get("method") in {"spcc_narrowband"}))):
                 # SSSC is a solved spectrophotometric calibration: per-channel gains
                 # (k_R can exceed 2x on LP dual-band data) legitimately shift the
                 # whole-frame SNR metric, so the SNR×0.90 objective gate would veto
@@ -6601,7 +7139,7 @@ def _auto_process_impl(
                 # (applied-stage RMS < 2.0) — accept, like the crop exemption.
                 best_path = last_good_output
                 log.info(f"[autoprocess] {target}: {step_name} applied "
-                         f"(SSSC — solver RMS-gated, whole-frame SNR check bypassed)")
+                         f"(validated calibration {result.get('method')} — whole-frame SNR check bypassed)")
             elif _stats_before:
                 try:
                     _fa_stats = _img_analyze(str(last_good_output))
@@ -6634,14 +7172,6 @@ def _auto_process_impl(
         if best_path != current_path and _stats_before and step_name != "crop":
             try:
                 _sv_stats = _img_analyze(str(best_path))
-                _snr_b = _stats_before.get("noise", {}).get("snr", 0)
-                _snr_a = _sv_stats.get("noise", {}).get("snr", 0)
-                # Sky-only gradient when available — the all-cells metric is object-
-                # dominated and vetoed GraXpert results that flattened the sky perfectly.
-                _bg_b = _stats_before.get("background", {})
-                _bg_a = _sv_stats.get("background", {})
-                _grad_b = _bg_b.get("gradient_severity_sky", _bg_b.get("gradient_severity", 1))
-                _grad_a = _bg_a.get("gradient_severity_sky", _bg_a.get("gradient_severity", 1))
                 # Aesthetic colour steps (color_boost/color_sat) intentionally raise chroma,
                 # which the SNR metric misreads as noise — and on nonlinear starless images
                 # the metric is unreliable anyway. Per the aesthetic-steps rule these must NOT
@@ -6653,16 +7183,17 @@ def _auto_process_impl(
                 _snr_veto_lenient = (step_name in ("color_boost", "color_sat")
                                      or (step_name == "color_calibration"
                                          and isinstance(result, dict)
-                                         and result.get("method") == "sssc"))
-                _snr_veto_floor = 0.50 if _snr_veto_lenient else 0.85
-                if _snr_b > 0 and _snr_a < _snr_b * _snr_veto_floor:
+                                         and (result.get("method") == "sssc" or (_is_lp_run and result.get("method") in {"spcc_narrowband"}))))
+                _veto = _stats_veto_reason(step_name, _stats_before, _sv_stats, _snr_veto_lenient)
+                if _veto and _veto[0] == "snr":
+                    _snr_b, _snr_a = _veto[1], _veto[2]
                     log.warning(f"[autoprocess] {target}: {step_name} STATS VETO — "
                                 f"SNR {_snr_b:.1f}→{_snr_a:.1f} (>15% drop), reverting")
                     telegram.send(f"⚠️ <b>{step_name}</b>: stats veto — SNR dropped "
                                   f"{_snr_b:.1f}→{_snr_a:.1f} (>15%), result discarded")
                     best_path = current_path
-                elif _grad_b > 0 and _grad_a > _grad_b * 1.20 and step_name in (
-                        "background_extraction", "background_neutralize", "denoise_linear"):
+                elif _veto and _veto[0] == "gradient":
+                    _grad_b, _grad_a = _veto[1], _veto[2]
                     log.warning(f"[autoprocess] {target}: {step_name} STATS VETO — "
                                 f"gradient {_grad_b:.3f}→{_grad_a:.3f} (>20% worse), reverting")
                     telegram.send(f"⚠️ <b>{step_name}</b>: stats veto — gradient worsened "
@@ -6696,6 +7227,8 @@ def _auto_process_impl(
                 "preview_before": f"auto_preview_pre_{step_name}.jpg",
                 "preview_after": f"auto_preview_{step_name}_a0.jpg",
             }
+            if fn_name == "background_extract":
+                _std_rec["graxpert_evidence"] = result.get("graxpert_evidence")
             if step_name == "crop":
                 _std_rec["crop_provenance"] = _crop_provenance
             if prior_decision is not None:
@@ -6707,7 +7240,15 @@ def _auto_process_impl(
                     k: result.get(k) for k in (
                         "method", "spcc_fell_back", "stage", "n_stars", "bv_span",
                         "residual_rms", "stage_rms", "applied_rms", "session_id",
-                        "prior_seeded", "lp") if k in result}
+                        "prior_seeded", "lp", "gains", "spcc_gains", "physics_gains", "position_hint", "support", "bg_relative_error", "fallback_reason",
+                        "tier", "publication_eligible", "confirmation", "spcc_factors", "extraction_relative_error", "ratio_relative_errors",
+                        "white_reference", "orientation_trials", "row_flip_used", "output_grid", "input_sha256",
+                        "common_scale", "background", "camera_model", "astrometry", "xp_diagonal_fit") if k in result}
+                if _is_lp_run and result.get("support"):
+                    step_context["lp_calibration_support"] = result["support"]
+                _std_rec.update({k:result.get(k) for k in
+                    ("method", "gains", "spcc_gains", "n_stars", "tier", "publication_eligible", "confirmation", "fallback_reason")})
+            _std_rec["mask"] = _mask_record
             step_records.append(_std_rec)
             delta_parts = [
                 f"{d}: {scores_before.get(d,'?')}→{best_dim_scores.get(d,'?')}"
@@ -6776,8 +7317,12 @@ def _auto_process_impl(
             if _last_hard_veto:
                 _skip_rec["hard_veto"] = True
                 _skip_rec["veto_metrics"] = _last_hard_veto.get("metrics") or {}
+            _skip_rec["mask"] = _mask_record
             step_records.append(_skip_rec)
             telegram.send(f"➖ <b>{step_name}</b>: <code>{target}</code> — no improvement, skipped")
+
+    if not native and _is_lp_run and not _publication.eligible:
+        return _refused_run(_publication.snapshot()["reasons"][0])
 
     # ── finalise ────────────────────────────────────────────────────────
     elapsed = time.time() - start_ts
@@ -6791,7 +7336,7 @@ def _auto_process_impl(
     # protect a good image from later steps without ever truncating mandatory
     # tail steps. Margin avoids churn on noise-level score wobble.
     _final_delivery_override = None
-    if not dry_run and _best_pub.get("path") and Path(_best_pub["path"]).exists():
+    if not dry_run and (native or _publication.eligible) and _best_pub.get("path") and Path(_best_pub["path"]).exists():
         _cur_overall = _to_float(current_scores.get("overall", 0))
         if _best_pub["score"] > _cur_overall + 0.3:
             log.info(f"[autoprocess] {target}: non-degradation — final "
@@ -6811,7 +7356,7 @@ def _auto_process_impl(
 
     output_path = str(current_path)
     final_jpg_path = None
-    if not dry_run and current_path != source_fits:
+    if not dry_run and (native or _publication.eligible) and current_path != source_fits:
         # Belt-and-suspenders: catch any downstream step (combine/curves) that left a
         # channel black-clipped to a coloured near-black pedestal, re-neutralising the
         # sky before we publish. No-op unless the crush signature is present.
@@ -6864,6 +7409,8 @@ def _auto_process_impl(
         # Passive grading-evidence observer only: this result has no read-back
         # path into final_scores, notifications, retry behavior, or run success.
         try:
+            if native:
+                raise ValueError("Native run excluded from pooled quality evidence")
             from nas_server.quality_synthesis import record_synthesis_shadow_evidence
             record_synthesis_shadow_evidence(final_fits, context={
                 "object_type": object_type,
@@ -6873,6 +7420,36 @@ def _auto_process_impl(
         except Exception as _synthesis_err:
             log.warning(f"[autoprocess] {target}: shadow quality synthesis failed: "
                         f"{_synthesis_err}")
+
+    # Observe the actual delivered file after checkpoint override, channel-crush
+    # mutation and final copy. This record is never fed into scores or learning.
+    try:
+        _delivered_colour = _colour_recorder.observe("delivered_final", output_path)
+        log.info(f"[autoprocess] delivered colour {_delivered_colour}")
+    except Exception as _ce:
+        _delivered_colour = {"status": "unavailable", "reason": type(_ce).__name__}
+
+    # Reporting observer runs AFTER all pixel selection/guards/final-file writes.
+    # It never changes current_scores, abort/retry/rollback or learning inputs.
+    if not dry_run:
+        from nas_server.report_grade import observe as _observe_report, build as _empty_report, artifact_hash as _report_hash
+        try:
+            if not _nonlinear:
+                report_grade = _empty_report(_report_hash(output_path), reason="linear output; nonlinear report grade not applicable")
+            else:
+                from nas_server.image_analyzer import analyze as _report_analyze
+                report_grade = _observe_report(output_path,
+                    stretch_reader=lambda path: _compute_stretch_stats(path, object_type, _run_depth,
+                        frame_fill=frame_fill_info.get("frame_fill", False)),
+                    analyzer=_report_analyze, visual=_final_visual_evidence)
+        except Exception as _report_error:
+            report_grade = _empty_report(None, reason="delivered artifact measurement unavailable")
+            log.warning(f"[autoprocess] {target}: report grade unavailable: {_report_error}")
+
+    # A separate persistence/report snapshot: current_scores still feeds the
+    # existing adaptive/hero bookkeeping unchanged. Never average the removed
+    # inherited dimensions into a new final overall.
+    final_scores = _final_score_snapshot(current_scores)
 
     log.info(f"[autoprocess] {target}: done in {elapsed:.0f}s — steps: {steps_applied}")
 
@@ -6885,7 +7462,8 @@ def _auto_process_impl(
                 workflow=workflow,
                 object_type=object_type,
                 initial_scores=initial_scores,
-                final_scores=current_scores,
+                final_scores=final_scores,
+                report_grade=report_grade,
                 steps_applied=steps_applied,
                 step_records=step_records,
                 final_jpeg=final_jpg_path,
@@ -6899,7 +7477,7 @@ def _auto_process_impl(
             log.warning(f"[autoprocess] {target}: critical eval failed: {e}")
 
         # ── Hook 3: Backfill adaptive decision outcomes ──────────────────
-        if _aesthetic_forced:
+        if _aesthetic_forced or native:
             log.info(f"[autoprocess] {target}: skipping adaptive outcome backfill "
                      f"(aesthetic-forced run — score reflects look, not decisions)")
         elif _adaptive_run_id and (initial_scores or current_scores):
@@ -6921,8 +7499,7 @@ def _auto_process_impl(
                 _folio_common = (folio or {}).get("common_name", "") if folio else ""
                 _total_hours = round((latest.get("total_integration") or 0) / 3600, 2)
                 _frame_count = latest.get("frame_count") or 0
-                _final_sc_v = _to_float(current_scores.get("overall", 5.0))
-                _init_sc_v = _to_float(initial_scores.get("overall", 5.0))
+                _final_sc_v = report_grade.get("overall") if report_grade else None
                 _video.add_frame(
                     act="done", step_name="final_result",
                     image_path=_final_img,
@@ -6933,13 +7510,13 @@ def _auto_process_impl(
                         f"{_frame_count:,} frames · {_total_hours:.1f}h"
                     ),
                     stats={
-                        "Score":   f"{_final_sc_v:.1f}/10",
+                        "Report grade": (f"{_final_sc_v:.1f}/10" if _final_sc_v is not None else "insufficient evidence"),
                         "Steps":   str(len(steps_applied)),
                         "Time":    f"{elapsed:.0f}s",
-                        "Δ":  f"{_final_sc_v - _init_sc_v:+.1f}",
+                        "Coverage": f"{(report_grade or {}).get('coverage', 0):.0%}",
                     },
                     score=_final_sc_v,
-                    score_delta=_final_sc_v - _init_sc_v,
+                    score_delta=None,
                     duration_s=5.0,
                 )
                 # Compile in a background daemon thread so the pipeline returns immediately
@@ -6971,14 +7548,43 @@ def _auto_process_impl(
         # Measure the actual delivery after later steps/override on the same
         # pre-stretch population; finishing success alone is not final success.
         from nas_server.sky_finishing import delivery_evidence
+        _delivery_options = {} if native else {"frame_fill": frame_fill_info.get("frame_fill", False)}
         _sky_delivery = delivery_evidence(
-            current_path, step_context.get("pre_stretch_fits"), object_type)
+            output_path, step_context.get("pre_stretch_fits"), object_type, **_delivery_options)
+        # Native processing is quarantined and never enters default publication.
+        # Its success/result must not depend on a production-publication metric.
+        if not native:
+            if _is_lp_run:
+                _lp_receipts = [r for r in step_records if r.get("type") == "lp_calibration_qualification"]
+                if ("color_calibration" not in steps_applied or not _lp_receipts
+                        or _lp_receipts[-1].get("publication_eligible") is not True):
+                    _publication.refuse("lp_color_calibration_unavailable")
+            if _is_lp_run:
+                from nas_server.lp_colour import display_receipt
+                try:
+                    _lp_final_display = display_receipt(step_context["lp_display_input"],output_path,
+                        support=step_context["lp_display_support"],stage="final")
+                except Exception as exc:
+                    _lp_final_display={"qualified":False,"stage":"final","error":str(exc)}
+                step_records.append({"step":"delivery","type":"lp_final_display",**_lp_final_display})
+                if not _lp_final_display["qualified"]:
+                    _publication.refuse("lp_final_display_refused")
+            _publication.delivered_sky(_sky_delivery, frame_fill=frame_fill_info.get("frame_fill", False))
+            final_scores[_eligibility_key] = _publication.snapshot()
+            if _is_lp_run and not _publication.eligible:
+                return _refused_run(_publication.snapshot()["reasons"][0],
+                                    {"delivered_sky": _sky_delivery})
         log.info(f"[autoprocess] {target}: delivered sky {_sky_delivery}")
+
+        if native:
+            for record in step_records:
+                record["input_provenance"] = native_receipt
 
         # Write run.log JSON into the run directory
         try:
             from nas_server.workflow_version import workflow_version
             run_log = {
+                "input_provenance": native_receipt if native else None,
                 "target": target, "workflow": workflow,
                 "workflow_version": workflow_version(),
                 "object_type": object_type,
@@ -6988,14 +7594,22 @@ def _auto_process_impl(
                 "started_at": started_at, "elapsed_s": round(elapsed, 1),
                 "steps_applied": steps_applied,
                 "initial_scores": initial_scores,
-                "final_scores": current_scores,
+                "final_scores": final_scores,
+                "report_grade": report_grade,
                 "step_records": step_records,
                 "numeric_ranges": _range_records,
+                "colour_observer": {"schema": "colour-observer/1",
+                                    "support_policy": "frozen-reference",
+                                    "rows": _colour_recorder.rows},
+                "delivered_colour_ratio": _delivered_colour,
+                "delivered_path": str(output_path),
                 "delivered_numeric_range": fits_numeric_range(current_path),
                 "delivered_sky": _sky_delivery,
+                "publication_eligibility": None if native else _publication.snapshot(),
                 "final_delivery_override": _final_delivery_override,
                 "frame_fill": frame_fill_info,
                 "api_diagnostics": api_diag,
+                "critical_eval": critical_eval,
                 "data_integrity_flags": integrity_flags,
                 "run_dir": str(run_dir),
             }
@@ -7008,17 +7622,18 @@ def _auto_process_impl(
         _number_run_files_best_effort(run_dir)
         from nas_server.library_publication import acceptance_proof, materialize, WORKER_PUBLICATION
         _proof = (acceptance_proof(output_path, final_jpg_path, _output_suffix or '')
-                  if output_path and final_jpg_path else None)
+                  if not native and _publication.eligible and output_path and final_jpg_path else None)
         # Save the full run record for the report page
         try:
-            _run_id = save_processing_run(
+            _run_id = None if native else save_processing_run(
                 target=target,
                 workflow=workflow,
                 started_at=started_at,
                 elapsed_s=round(elapsed, 1),
                 steps=step_records,
                 initial_scores=initial_scores,
-                final_scores=current_scores,
+                final_scores=final_scores,
+                report_grade=report_grade,
                 critical_eval=critical_eval,
                 output_path=output_path,
                 dry_run=dry_run,
@@ -7033,7 +7648,7 @@ def _auto_process_impl(
             )
             if not dry_run and _proof and not _processing_experiment_run_id and not WORKER_PUBLICATION.get():
                 materialize(_run_id, proc_dir)
-            if not dry_run:
+            if not dry_run and not native and _publication.eligible:
                 try:
                     from nas_server.folio_generator import maybe_update_hero
                     _ov = current_scores.get("overall") if isinstance(current_scores, dict) else None
@@ -7054,20 +7669,22 @@ def _auto_process_impl(
             )
 
         before = _score_line(initial_scores) if initial_scores else "  (no initial scores)"
-        after = _score_line(current_scores) if current_scores else "  (no final scores)"
+        from nas_server.report_grade import text as _report_text
+        after = _report_text({"report_grade": report_grade, "final_scores": final_scores})
         telegram.send(
             f"🤖 <b>AutoProcess complete</b>: <code>{target}</code>\n"
-            f"Workflow: {workflow} | {elapsed:.0f}s\n"
+            + ("From Seestar on-device stack (isolated native run)\n" if native else "")
+            + f"Workflow: {workflow} | {elapsed:.0f}s\n"
             f"Steps applied: {', '.join(steps_applied) or 'none'}\n"
             f"Before:\n{before}\n"
             f"After:\n{after}"
         )
-        if final_jpg_path and Path(final_jpg_path).exists():
+        if (native or _publication.eligible) and final_jpg_path and Path(final_jpg_path).exists():
             telegram.send_photo(final_jpg_path, caption=f"{target} — final result")
 
 
         # Auto-generate story narrative now that we have fresh scores and history
-        if settings.get("anthropic_api_key") and steps_applied and not physics_only:
+        if not native and settings.get("anthropic_api_key") and steps_applied and not physics_only:
             try:
                 from nas_server.database import get_story_data, get_conn
                 from nas_server.claude_client import write_story_entry, MODEL_EVAL
@@ -7094,20 +7711,25 @@ def _auto_process_impl(
 
     _set_status(
         target,
-        phase="done",
+        phase="done" if native or _publication.eligible else "error",
+        error=None if native else "; ".join(_publication.snapshot()["reasons"]) or None,
         elapsed=elapsed,
         steps_applied=steps_applied,
-        final_scores=current_scores,
+        final_scores=final_scores,
+        report_grade=report_grade,
     )
 
     return {
-        "ok": True,
+        "error": None if native else "; ".join(_publication.snapshot()["reasons"]) or None,
+        "publication_eligibility": None if native else _publication.snapshot(),
+        "ok": native or _publication.eligible,
         "target": target,
         "workflow": workflow,
         "object_type": object_type,
         "object_config": obj_cfg,
         "steps_applied": steps_applied,
-        "final_scores": current_scores,
+        "final_scores": final_scores,
+        "report_grade": report_grade,
         "output_path": output_path,
         "elapsed": elapsed,
         "dry_run": dry_run,
@@ -7121,7 +7743,7 @@ def auto_process(*args, **kwargs):
     from nas_server.library_publication import WORKER_PUBLICATION
     with pi_broker.generation_scope() as tokens:
         result = _auto_process_impl(*args, **kwargs)
-        if (WORKER_PUBLICATION.get() and result.get('output_path') and not result.get('dry_run')
+        if (WORKER_PUBLICATION.get() and result.get('ok') and result.get('output_path') and not result.get('dry_run')
                 and Path(result['output_path']).parent.parent.name == 'runs'):
             from nas_server.library_publication import export_run
             export_run(Path(result['output_path']).parent, tokens)

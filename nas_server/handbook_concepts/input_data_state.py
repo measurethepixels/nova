@@ -13,6 +13,7 @@ precondition every process page cites.
 from __future__ import annotations
 
 from nas_server.handbook_contract import (
+    CompanionVideo,
     SCHEMA_VERSION,
     Claim,
     ConceptArticle,
@@ -173,6 +174,14 @@ _UNRESOLVED_GATES = (
 
 CONCEPT_ARTICLE = ConceptArticle(
     concept_id="input-data-state",
+    videos=(CompanionVideo(
+        youtube_id="GH-e4L8SCzo",
+        title="M46 Siril walkthrough",
+        relation="example",
+        start_seconds=30,
+        label="Starting from the Seestar stack",
+        inline_section_id="native-stack-versus-pipeline-stack",
+    ),),
     schema_version=SCHEMA_VERSION,
     revision=1,
     title="Know Your Starting Point",

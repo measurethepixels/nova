@@ -6,6 +6,7 @@ import html
 from collections.abc import Callable, Iterable
 
 from nas_server.handbook_contract import (
+    CompanionVideo,
     ConceptArticle,
     HandbookArticle,
     ProcessFamily,
@@ -109,6 +110,7 @@ def render_handbook_index(
     articles: Iterable[HandbookArticle],
     *,
     concepts: Iterable[ConceptArticle] = (),
+    experiments=(),
     page_shell: PageShell | None = None,
     handbook_base_url: str = "",
 ) -> str:
@@ -165,12 +167,22 @@ def render_handbook_index(
         f'<div class="hb-grid">{foundation_cards}</div></section>'
         if foundation_cards else ""
     )
+    experiment_cards = "".join(
+        '<article class="hb-card">'
+        f'<h3><a href="{link_prefix}experiments/{html.escape(item.experiment_id)}.html">'
+        f'{html.escape(item.title)}</a></h3><p>{html.escape(item.question)}</p></article>'
+        for item in experiments
+    )
+    experiment_group = (
+        '<section><h2>Experiments</h2><p>Version-specific comparisons, protocols, results, and limits.</p>'
+        f'<div class="hb-grid">{experiment_cards}</div></section>' if experiment_cards else ''
+    )
     body = (
         '<header class="hb-head"><h1>NOVA Processing Handbook</h1>'
         f'<p>A growing process-first reference. {count} {method_word} published now, with '
         'explicit sources, equivalence, measurements, and validation history; additional '
         'chapters will appear when their evidence is ready.</p></header>'
-        f'{foundations}<section><h2>Processing methods</h2>'
+        f'{foundations}{experiment_group}<section><h2>Processing methods</h2>'
         f'<div class="hb-phases">{phase_tiles}</div></section>'
     )
     return (page_shell or _default_shell)("NOVA Processing Handbook", body)
@@ -190,6 +202,11 @@ def render_concept_article(
         f'<section id="{html.escape(section.section_id, quote=True)}">'
         f'<h2>{html.escape(section.title)}</h2>'
         + "".join(f'<p>{html.escape(paragraph)}</p>' for paragraph in section.body)
+        + "".join(
+            _video_watch_link(video, f"Watch {html.escape(video.title)}: ")
+            for video in article.videos
+            if video.inline_section_id == section.section_id
+        )
         + "</section>"
         for section in article.sections
     )
@@ -209,7 +226,48 @@ def render_concept_article(
         f'revision {article.revision}</span></header><p>{html.escape(article.summary)}</p>'
         f'{sections}<section><h2>Auditable claims</h2><ol>{claims}</ol></section>'
     )
-    return (page_shell or _default_shell)(f"{article.title} — NOVA Handbook", body)
+    return (page_shell or _default_shell)(f"{article.title} — NOVA Handbook", body + companion_videos_html(article.videos))
+
+
+def _video_watch_link(video: CompanionVideo, prefix: str) -> str:
+    url = f"https://www.youtube.com/watch?v={video.youtube_id}"
+    label = html.escape(video.label if video.label is not None else video.title)
+    if video.start_seconds is not None:
+        minutes, seconds = divmod(video.start_seconds, 60)
+        label += f" ({minutes}:{seconds:02d})"
+        url += f"&t={video.start_seconds}s"
+    return f'<p><a href="{html.escape(url)}">{prefix}{label}</a></p>'
+
+
+def companion_videos_html(videos: tuple[CompanionVideo, ...]) -> str:
+    """Render validated companion videos using the site's existing player style."""
+    if not videos:
+        return ""
+    # CompanionVideo has no trusted description, thumbnail or upload date.
+    # Omit VideoObject until the content contract supplies complete metadata;
+    # neither a generated YouTube thumbnail nor an inferred date is evidence.
+    blocks = []
+    for video in videos:
+        title = html.escape(video.title)
+        relation = html.escape(video.relation)
+        heading = {
+            "walkthrough": "Watch this method walkthrough",
+            "alternative": "Watch an alternative-tool demonstration",
+            "example": "Watch a worked example",
+        }.get(video.relation, "Watch the episode")
+        embed_url = f"https://www.youtube-nocookie.com/embed/{video.youtube_id}"
+        if video.start_seconds is not None:
+            embed_url += f"?start={video.start_seconds}"
+        blocks.append(f'''<section class="companion-video">
+<h2>{heading}</h2>
+<p>{relation}: {title}</p>
+<div class="video-embed"><iframe src="{html.escape(embed_url)}"
+title="{title}" loading="lazy"
+allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+allowfullscreen></iframe></div>
+{_video_watch_link(video, "Watch on YouTube: ")}
+</section>''')
+    return "".join(blocks)
 
 
 def render_handbook_article(
@@ -249,7 +307,11 @@ def render_handbook_article(
         active = " active" if i == 0 else ""
         tabs.append(f'<button class="ttab{active}" data-t="{pane_id}">{html.escape(label)}</button>')
 
-        variant_parts = []
+        variant_parts = [
+            _video_watch_link(video, f"Watch {html.escape(video.title)}: ")
+            for video in article.videos
+            if video.inline_tool_id == tool_id and video.inline_host is None
+        ]
         for item in items:
             controls = (
                 '<dl class="hb-controls">'
@@ -261,10 +323,16 @@ def render_handbook_article(
                 if item.controls_and_starting_ranges
                 else '<p class="empty">No fixed starting range is claimed.</p>'
             )
+            chapter_links = "".join(
+                _video_watch_link(video, f"Watch {html.escape(video.title)}: ")
+                for video in article.videos
+                if video.inline_tool_id == tool_id and video.inline_host == item.host
+            )
             variant_parts.append(
                 '<div class="hb-variant">'
                 f'<h3>{html.escape(item.host)} <small>{html.escape(item.tool_version)}</small></h3>'
                 f'<ol>{"".join(f"<li>{html.escape(step)}</li>" for step in item.instructions)}</ol>'
+                f"{chapter_links}"
                 f'<h4>Controls and starting ranges</h4>{controls}'
                 f'<p><b>Mask behavior:</b> {html.escape(item.mask_support)}</p>'
                 f'<h4>Failure modes</h4>{_list(item.failure_modes)}'
@@ -361,7 +429,7 @@ def render_handbook_article(
 exports are available. Until then, this article remains explicitly unvalidated.</p></section>
 <script>{TAB_JS}{COMPARISON_SLIDER_JS}</script>
 """
-    return (page_shell or _default_shell)(f"{title} — NOVA Handbook", body)
+    return (page_shell or _default_shell)(f"{title} — NOVA Handbook", body + companion_videos_html(article.videos))
 
 
 HANDBOOK_CSS = """

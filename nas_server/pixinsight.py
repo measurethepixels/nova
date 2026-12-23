@@ -267,6 +267,9 @@ def run_postprocess(
     gaia_db_path: str | None = None,  # Override GAIA DR3 SP catalog dir (remote workers)
     # ── Misc ─────────────────────────────────────────────────────────────────
     timeout: int = 900,
+    spcc_report_dir: str | None = None,
+    spcc_white_spectrum: str | None = None,
+    pi_caller: str = "production",
 ) -> dict:
     """
     Run the PI post-processing pipeline on a FITS file.
@@ -330,6 +333,8 @@ def run_postprocess(
         "bgn":                bgn,
         "spcc":               spcc,
         "spcc_lp_filter":     spcc_lp_filter,
+        "spcc_report_dir":    spcc_report_dir,
+        "spcc_white_spectrum": spcc_white_spectrum,
         "gaia_db_path":       gaia_db_path,   # None on VM (uses PI prefs); set on laptop worker
         "nbn":                nbn,
         "nbn_method":         nbn_method,
@@ -402,8 +407,18 @@ def run_postprocess(
                if isinstance(v, bool) and v and k not in ("bxt_auto_psf", "bxt_adjust_halos")]
     log.info(f"[pi] {target}: enabled={enabled} → {output_path}")
 
+    broker_outputs = {"output": "file", "starxt_stars_output": "file"}
+    if spcc_report_dir:
+        broker_outputs["spcc_report_dir"] = "dir"
     ok, log_text = _run_pi(PI_JS, job_path, timeout=timeout,
-                           outputs={"output": "file", "starxt_stars_output": "file"})
+                           outputs=broker_outputs, caller=pi_caller)
+
+    # A nominal process success cannot override a failed required mask.
+    # Benign LumMask information is allowed; explicit failure tokens are not.
+    import re
+    if re.search(r"LumMask:[^\n]*(?:failed|failure|threw|unavailable|not found|error)|lum mask setup threw",
+                 log_text, re.IGNORECASE):
+        ok = False
 
     # Re-read job file (PI writes per-step status back)
     result_job = job.copy()
@@ -488,6 +503,7 @@ def run_postprocess(
         "ok":               success,
         "output_path":      output_path if output_exists else None,
         "steps":            steps,
+        "lum_mask_receipts": result_job.get("lum_mask_receipts", []),
         "elapsed":          round(elapsed, 1),
         "log":              log_text[-4000:],
         "adbe_applied":     adbe_applied,
@@ -497,6 +513,7 @@ def run_postprocess(
         "cc_failed":        _fail("cc_failed"),
         "bgn_failed":       _fail("bgn_failed"),
         "spcc_failed":      _fail("spcc_failed"),
+        "spcc_factors":     result_job.get("spcc_factors"),
         "nbn_failed":       _fail("nbn_failed"),
         "mlt_failed":       _fail("mlt_failed"),
         "tgv_failed":       _fail("tgv_failed"),

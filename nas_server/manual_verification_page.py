@@ -133,9 +133,11 @@ def render_manual_verification_page(
     target_slug = _filename_slug(str(target))
     workflow = run.get("workflow") or "unknown"
     version = run.get("workflow_version") or "unknown"
-    score = (run.get("final_scores") or {}).get("overall", "—")
+    from nas_server.report_grade import display_scores, packet as grade_packet, render as render_grade
+    score = display_scores(run).get("overall")
+    score = (str(score) if score is not None else "insufficient evidence") + (" report grade" if grade_packet(run) else " legacy grade")
     run_id = run_dir.name
-    cards = "".join(
+    cards = render_grade(run) + "".join(
         _step_card(index, value, params.get(_parse_applied(value)[0]))
         for index, value in enumerate(applied, 1)
     )

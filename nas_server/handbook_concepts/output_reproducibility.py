@@ -11,6 +11,7 @@ renderer, or database change is implied by this page.
 from __future__ import annotations
 
 from nas_server.handbook_contract import (
+    CompanionVideo,
     SCHEMA_VERSION,
     Claim,
     ConceptArticle,
@@ -258,6 +259,14 @@ _UNRESOLVED_GATES = (
 
 CONCEPT_ARTICLE = ConceptArticle(
     concept_id="output-export-reproducibility",
+    videos=(CompanionVideo(
+        youtube_id="GH-e4L8SCzo",
+        title="M46 Siril walkthrough",
+        relation="example",
+        start_seconds=547,
+        label="Siril save / savetif / savejpg",
+        inline_section_id="master-vs-export",
+    ),),
     schema_version=SCHEMA_VERSION,
     revision=1,
     title="Saving the Result Without Losing the Experiment",

@@ -128,6 +128,9 @@ def stack_base(path):
 
 def stack_eligible(path, *, ignore_pending=False):
     p = Path(path)
+    from nas_server.native_stacks import quarantined
+    if quarantined(p):
+        return False
     if not p.is_file() or p.with_suffix('.retired').exists():
         return False
     if not ignore_pending and any(p.parent.glob('.nova-pi-txn-*.pending')):
@@ -247,6 +250,9 @@ def acceptance_proof(output_path, preview_path, suffix=''):
 
 
 def verify_proof(proof, *, for_read=False):
+    from nas_server.native_stacks import quarantined
+    if any(quarantined(proof[k]['path']) for k in ('fits', 'preview')):
+        raise CommitRefused('native runs cannot participate in default publication')
     check = _matches_for_read if for_read else matches
     if not all(check(proof[k]['path'], proof[k]) for k in ('fits', 'preview')):
         raise CommitRefused('accepted immutable source content changed')
@@ -258,6 +264,9 @@ def accepted_record(run_id, *, for_read=False):
         row = c.execute('SELECT * FROM processing_runs WHERE id=? AND dry_run=0', (run_id,)).fetchone()
     if not row or not row['acceptance_json']:
         raise CommitRefused('no durable content-bound VM acceptance')
+    from nas_server.publication_eligibility import scores_allow_publication
+    if not scores_allow_publication(row['final_scores']):
+        raise CommitRefused('run is explicitly unpublishable')
     proof = json.loads(row['acceptance_json'])
     if row['output_path'] != proof['fits']['path']:
         raise CommitRefused('acceptance output path changed')
@@ -291,6 +300,9 @@ def materialize(run_id, proc_dir):
         if not matches(path, member, renamed=True):
             raise CommitRefused('materialized accepted pair changed')
 
+    from nas_server.studio_queue import resolve_for_final
+    resolve_for_final(row['target'], row['started_at'], f'accepted-run:{run_id}')
+
 
 def read_final_pair(target, proc_dir, suffix=''):
     """Return the newest accepted pair, refusing corruption instead of downgrading.
@@ -303,6 +315,9 @@ def read_final_pair(target, proc_dir, suffix=''):
     """
     from nas_server.database import get_conn
     proc_dir = Path(proc_dir)
+    from nas_server.native_stacks import quarantined
+    if quarantined(proc_dir):
+        return None
     stem = 'auto_final' + ('_' + suffix if suffix else '')
     with get_conn() as c:
         rows = c.execute(
@@ -342,7 +357,8 @@ def read_final_pair(target, proc_dir, suffix=''):
     # but never reinterpret a publication-tagged root as an unaccepted legacy one.
     fits, preview = proc_dir / (stem + '.fit'), proc_dir / (stem + '_preview.jpg')
     if (not (proc_dir / (stem + '.manifest.json')).exists()
-            and fits.is_file() and preview.is_file()):
+            and fits.is_file() and preview.is_file()
+            and not quarantined(fits) and not quarantined(preview)):
         return fits, preview
     return None
 
@@ -356,6 +372,9 @@ def export_run(run_dir, tokens):
     if not row or not row['acceptance_json']:
         raise CommitRefused('worker has no completed run record')
     record = dict(row)
+    from nas_server.publication_eligibility import scores_allow_publication
+    if not scores_allow_publication(record['final_scores']):
+        raise CommitRefused('refused worker run cannot be exported')
     proof = json.loads(record['acceptance_json'])
     verify_proof(proof)
     manifest = {'files': [dict(content(p), name=str(p.relative_to(run_dir))) for p in sorted(run_dir.rglob('*'))
@@ -447,7 +466,7 @@ def _import_run_impl(staging, proc_dir):
     else:
         fields = {'target', 'workflow', 'started_at', 'elapsed_s', 'critical_eval', 'dry_run', 'workflow_version', 'object_type', 'classification_source', 'classification_strength', 'experiment_run_id'}
         kwargs = {k: record.get(k) for k in fields}
-        for dest_key, src_key in [('steps', 'steps_json'), ('initial_scores', 'initial_scores'), ('final_scores', 'final_scores'), ('api_diagnostics', 'api_diagnostics')]:
+        for dest_key, src_key in [('steps', 'steps_json'), ('initial_scores', 'initial_scores'), ('final_scores', 'final_scores'), ('api_diagnostics', 'api_diagnostics'), ('report_grade', 'report_grade')]:
             value = record.get(src_key)
             kwargs[dest_key] = rewrite(json.loads(value) if isinstance(value, str) else value)
         run_id = save_processing_run(**kwargs, output_path=str(fits), run_dir=str(dest), acceptance_json=proof)

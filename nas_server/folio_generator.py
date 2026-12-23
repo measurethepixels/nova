@@ -206,7 +206,12 @@ def merge_folios(existing: dict, new: dict) -> dict:
 
 def get_hero(target: str) -> dict | None:
     folio = load_folio(target)
-    return (folio or {}).get("hero")
+    hero = (folio or {}).get("hero")
+    if hero and hero.get("run_id"):
+        from nas_server.publication_eligibility import run_allows_publication
+        if not run_allows_publication(hero["run_id"], target=target, output_path=hero.get("output_path")):
+            return None
+    return hero
 
 
 def set_hero(target: str, run_id: int, output_path: str | None,
@@ -241,7 +246,8 @@ def maybe_update_hero(target: str, run_id: int, output_path: str | None,
     Only touches targets that already have a folio (avoids creating bare
     folios for non-researched targets). A user-chosen hero is never replaced.
     """
-    if overall_score is None:
+    from nas_server.publication_eligibility import run_allows_publication
+    if overall_score is None or not run_allows_publication(run_id, target=target, output_path=output_path):
         return None
     folio = load_folio(target)
     if folio is None:

@@ -122,10 +122,10 @@ Configure what exists; handle missing optional tools with explicit capability
 gates rather than crashes or deleted steps. Skipping an optional operation is
 not evidence that a scientifically required calibration has been satisfied.
 
-**Newer development, not included in this snapshot:** publication may be refused
-when required calibration evidence is unavailable. This note describes a newer
-policy; it does not claim that policy is implemented by the October checkout or
-that the historical checkout has been newly validated.
+**Colour calibration can refuse:** for captures through the light-pollution filter,
+the pipeline stops and hands the evidence to manual review when no permitted
+calibration method qualifies. On such captures, a refusal is an expected result,
+not an installation failure.
 
 **Siril version requirement:** use Siril **1.4.3 or newer** and confirm with
 `siril-cli --version` before stacking. Siril 1.4.3 fixed the headless

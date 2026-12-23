@@ -1,4 +1,9 @@
-"""Messier Wall — all 110 Messier objects on a weighted bento grid.
+"""Messier Plate — all 110 Messier objects in catalogue order, with a sky chart (redesign 2026-11-02).
+
+The original weighted bento grid (notes below) used CSS `dense` packing, which back-filled holes with later
+tiles and broke the sequence (suggestion #110). The plate keeps sizes for the showpieces but places in order.
+
+Original notes: all 110 Messier objects on a weighted bento grid.
 
 Tile area is proportional to the object's apparent size (log-scaled major axis)
 with a boost for the classic showpieces, in the spirit of the y-kim
@@ -13,7 +18,6 @@ the same worklist query + preview-thumb resolution the Worklist page uses.
 """
 from __future__ import annotations
 
-import urllib.parse as _uparse
 
 # num, common name ('' if none), type code, major axis arcmin, visual mag
 # type codes: GX galaxy, GC globular, OC open cluster, PN planetary nebula,
@@ -142,34 +146,35 @@ _TYPE_LABEL = {
     "SN": "Supernova remnant", "DS": "Double star", "AS": "Asterism",
     "SC": "Star cloud",
 }
-_TYPE_GLYPH = {
-    "GX": "&#127756;", "GC": "&#10057;", "OC": "&#10023;", "PN": "&#9678;",
-    "EN": "&#9729;", "RN": "&#9729;", "SN": "&#10040;", "DS": "&#10023;",
-    "AS": "&#10023;", "SC": "&#10023;",
-}
 
 
-def _span(size_arcmin: float, num: int) -> int:
-    """Tile span (1..6 grid cells per side) from log apparent size + showpiece boost."""
-    if size_arcmin < 3:
-        s = 1
-    elif size_arcmin < 8:
-        s = 2
-    elif size_arcmin < 20:
-        s = 3
-    elif size_arcmin < 45:
-        s = 4
-    elif size_arcmin < 100:
-        s = 5
-    else:
-        s = 6
-    if num in _SHOWPIECES:
-        s += 1
-    return max(1, min(s, 6))
 
 
-def messier_page() -> str:
-    from nas_server.story import _page_shell
+_ASSETS = __import__("pathlib").Path(__file__).with_name("messier_plate")
+_FONTS = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600'
+          '&family=IBM+Plex+Sans+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap">')
+
+
+def _coords() -> dict[int, tuple[float, float]]:
+    """Planner-cached SIMBAD positions (targets table); a missing row just leaves the object off the sky chart."""
+    from nas_server.database import get_conn
+    out = {}
+    with get_conn() as conn:
+        for row in conn.execute("SELECT target, ra, dec FROM targets WHERE target LIKE 'M %' AND ra IS NOT NULL"):
+            try:
+                num = int(row["target"].split()[1])
+            except (IndexError, ValueError):
+                continue
+            out[num] = (float(row["ra"]), float(row["dec"]))
+    return out
+
+
+def plate_objects() -> list[dict]:
+    """One record per Messier object: catalogue facts, sky position, processing status and image URL.
+
+    Status follows the old wall exactly: a WCS-centred wall tile (own image or harvested from a host field),
+    else the best run's final preview; a worklist row without a preview is "stacked"; otherwise "none".
+    """
     from nas_server.database import get_worklist
     from nas_server.web import _worklist_thumb_url
 
@@ -179,115 +184,41 @@ def messier_page() -> str:
         wall_tiles = get_tiles()
     except Exception:
         wall_tiles = {}
-
-    tiles = []
-    captured = 0
+    coords = _coords()
+    objs = []
     for num, name, tcode, size, mag in _CATALOG:
         target = f"M {num}"
         row = rows.get(target)
-        thumb = None
-        score = None
-        if row:
-            thumb = _worklist_thumb_url(target, row.get("best_output_path") or "")
-            score = row.get("best_overall")
-        span = _span(size, num)
-        qt = _uparse.quote(target, safe="")
-        label_name = f'<span class="mname">{name}</span>' if (name and span >= 3) else ""
-        title = f"M {num}" + (f" — {name}" if name else "") + \
-                f" | {_TYPE_LABEL.get(tcode, tcode)} | {size:g}&#8242; | mag {mag:g}"
+        o = {"n": num, "name": name, "type": tcode, "typeLabel": _TYPE_LABEL.get(tcode, tcode), "size": size,
+             "mag": mag, "show": num in _SHOWPIECES, "status": "none"}
+        if num in coords:
+            o["ra"], o["dec"] = coords[num]
         wt = wall_tiles.get(str(num))
+        thumb = _worklist_thumb_url(target, row.get("best_output_path") or "") if row else None
         if wt:
-            # WCS-centered tile (own image, or harvested from a host field that
-            # contains this object — e.g. M 32 from an M 31 final)
-            host = wt.get("host_target", "")
-            guest = wt.get("guest")
-            hq = _uparse.quote(host, safe="")
-            wscore = wt.get("score")
-            captured += 1
-            score_chip = (f'<span class="mscore">{wscore:.1f}</span>'
-                          if isinstance(wscore, (int, float)) and not guest else "")
-            via = (f'<span class="mvia">via {host}</span>' if guest else "")
-            tiles.append(
-                f'<a class="mtile s{span}" href="/folio/{hq if guest else qt}" '
-                f'title="{title}" '
-                f'style="background-image:url(\'/messier-tile/m{num}.jpg\')">'
-                f'{score_chip}{via}<span class="mlabel">M{num}{label_name}</span></a>')
+            o["status"], o["img"] = "processed", f"/messier-tile/m{num}.jpg"
+            if wt.get("guest"):
+                o["via"] = wt.get("host_target", "")
+            elif isinstance(wt.get("score"), (int, float)):
+                o["score"] = round(float(wt["score"]), 1)
         elif thumb:
-            captured += 1
-            score_chip = (f'<span class="mscore">{score:.1f}</span>'
-                          if isinstance(score, (int, float)) else "")
-            tiles.append(
-                f'<a class="mtile s{span}" href="/folio/{qt}" title="{title}" '
-                f'style="background-image:url(\'{thumb}\')">'
-                f'{score_chip}<span class="mlabel">M{num}{label_name}</span></a>')
-        elif row:  # data exists (stack) but no processed preview yet
-            tiles.append(
-                f'<a class="mtile s{span} mstacked" href="/folio/{qt}" title="{title} — stacked, not processed">'
-                f'<span class="mglyph">{_TYPE_GLYPH.get(tcode, "&#10023;")}</span>'
-                f'<span class="mlabel">M{num}{label_name}</span></a>')
-        else:
-            tiles.append(
-                f'<div class="mtile s{span} mempty" title="{title} — not captured">'
-                f'<span class="mglyph">{_TYPE_GLYPH.get(tcode, "&#10023;")}</span>'
-                f'<span class="mlabel">M{num}{label_name}</span></div>')
+            o["status"], o["img"] = "processed", thumb
+            if isinstance(row.get("best_overall"), (int, float)):
+                o["score"] = round(float(row["best_overall"]), 1)
+        elif row:
+            o["status"], o["folio"] = "stacked", True
+        objs.append(o)
+    return objs
 
-    css = """
-  .mwrap { padding: 1rem; max-width: 1500px; margin: 0 auto; }
-  .mgrid { display: grid; gap: 6px;
-           grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-           grid-auto-rows: 56px; grid-auto-flow: dense; }
-  @media (min-width: 900px) {
-    .mgrid { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
-             grid-auto-rows: 68px; }
-  }
-  .mtile { position: relative; display: block; border-radius: 8px; overflow: hidden;
-           background-color: var(--bg2); background-size: cover;
-           background-position: center; border: 1px solid var(--border);
-           transition: transform .12s ease, border-color .12s ease; }
-  .mtile:hover { transform: scale(1.02); border-color: var(--accent);
-                 text-decoration: none; z-index: 2; }
-  .s1 { grid-column: span 1; grid-row: span 1; }
-  .s2 { grid-column: span 2; grid-row: span 2; }
-  .s3 { grid-column: span 3; grid-row: span 3; }
-  .s4 { grid-column: span 4; grid-row: span 4; }
-  .s5 { grid-column: span 5; grid-row: span 5; }
-  .s6 { grid-column: span 6; grid-row: span 6; }
-  /* phones: ~5-6 columns exist, a 5/6-span tile would overflow the grid */
-  @media (max-width: 640px) {
-    .s5, .s6 { grid-column: span 4; grid-row: span 4; }
-  }
-  .mlabel { position: absolute; left: 6px; bottom: 4px; color: #fff;
-            font-weight: 700; font-size: .78rem; line-height: 1.15;
-            text-shadow: 0 1px 3px rgba(0,0,0,.9); }
-  .mname { display: block; font-weight: 400; font-size: .68rem;
-           color: rgba(255,255,255,.85); }
-  .mscore { position: absolute; top: 4px; right: 5px; background: rgba(13,17,23,.72);
-            color: var(--green); border-radius: 4px; padding: 0 5px;
-            font-size: .7rem; font-weight: 700; }
-  .mvia { position: absolute; top: 4px; left: 5px; background: rgba(13,17,23,.72);
-          color: var(--text2); border-radius: 4px; padding: 0 5px;
-          font-size: .62rem; }
-  .mempty, .mstacked { border-style: dashed; }
-  .mempty .mlabel, .mstacked .mlabel { color: var(--text2); text-shadow: none; }
-  .mglyph { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -55%);
-            color: var(--bg3); font-size: 1.6rem; }
-  .mstacked .mglyph { color: #3a4149; }
-  .mstacked { background-color: #141a22; }
-  .mkey { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: baseline;
-          color: var(--text2); font-size: .82rem; margin: .5rem 0 1rem; }
-  .mkey b { color: var(--text); }
-"""
-    body = f"""
-<div class="mwrap">
-  <h2 style="margin:.4rem 0">Messier Wall</h2>
-  <div class="mkey">
-    <span><b>{captured}</b> / 110 processed</span>
-    <span>tile size &#8776; log apparent size + showpiece boost</span>
-    <span style="border:1px dashed var(--border);border-radius:4px;padding:0 6px">dashed = not processed yet</span>
-  </div>
-  <div class="mgrid">
-    {''.join(tiles)}
-  </div>
-</div>
-"""
-    return _page_shell("Messier Wall", body, css)
+
+def messier_page() -> str:
+    """The Messier Plate: M 1-M 110 in strict catalogue order (suggestion #110), showpieces doubled by an
+    in-order packer, plus a true-position sky chart and one detail panel."""
+    import json
+    from nas_server.story import _page_shell
+
+    data = json.dumps(plate_objects(), separators=(",", ":")).replace("</", "<\\/")
+    body = (f'{_FONTS}<div class="mp">{(_ASSETS / "plate.html").read_text()}</div>'
+            f'<script id="data" type="application/json">{data}</script>'
+            f'<script>{(_ASSETS / "plate.js").read_text()}</script>')
+    return _page_shell("Messier Plate", body, (_ASSETS / "plate.css").read_text())

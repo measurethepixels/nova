@@ -12,6 +12,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 from nas_server.config import settings
 from nas_server import database
+from nas_server.library_discovery import walk_library_inputs
 from nas_server.db_error_reporting import report_sqlite_error
 
 log = logging.getLogger(__name__)
@@ -21,6 +22,21 @@ _scan_skip: set[str] = set()
 
 
 def hourly_scan():
+    """Register a scan and check durable inhibition under one shared file lock."""
+    from pathlib import Path
+    from nas_server.library_scan_guard import guard, ScanInhibited
+    library = settings['seestar_library_path']
+    if not Path(library).is_dir():
+        log.warning('Library path not found: %s', library)
+        return
+    try:
+        with guard(library):
+            return _hourly_scan()
+    except ScanInhibited:
+        log.info('Hourly library scan inhibited by recovery')
+
+
+def _hourly_scan():
     """Re-scan the library directory for any FITS files not yet in the DB."""
     import os
     from astropy.io import fits as afits
@@ -30,17 +46,31 @@ def hourly_scan():
         log.warning(f"Library path not found: {library}")
         return
 
+    try:
+        known_lights, known_stacked = database.get_library_scan_snapshot()
+    except Exception:
+        log.exception("Hourly scan aborted: known-path snapshot lookup failed")
+        return
+
     log.info("Running hourly library scan")
     for target_name in os.listdir(library):
         target_path = os.path.join(library, target_name)
         if not os.path.isdir(target_path):
             continue
-        for root, _, files in os.walk(target_path):
+        for root, _, files in walk_library_inputs(target_path, library, include_capture_sidecars=True):
+            filenames = set(files)
             for fname in files:
                 if not (fname.lower().endswith(".fit") or fname.lower().endswith(".fits")):
                     continue
                 fpath = os.path.join(root, fname)
                 try:
+                    if fpath in known_lights:
+                        if not known_lights[fpath] and fname + ".capture.json" in filenames:
+                            if database.attach_light_capture_proof(fpath):
+                                known_lights[fpath] = True
+                        continue
+                    if fpath in known_stacked:
+                        continue
                     with afits.open(fpath) as hdul:
                         h = hdul[0].header
                         obj = h.get("OBJECT", target_name)
@@ -506,8 +536,8 @@ def _morning_plan():
     except Exception as e:
         log.warning(f"[morning_plan] calibration master stacking failed: {e}")
     try:
-        lat  = float(settings.get("observer_lat", 33.18))
-        lon  = float(settings.get("observer_lon", -111.57))
+        lat  = float(settings.get("observer_lat", 0.0))
+        lon  = float(settings.get("observer_lon", 0.0))
         elev = float(settings.get("observer_elevation_m", 350))
         horizon = _load_horizon()
 
@@ -569,6 +599,11 @@ def nightly_plan():
     from datetime import datetime
     from nas_server.planner import compute_plan, compute_schedule, get_narrative
     from nas_server import telegram
+    from nas_server.studio_queue import send_daily_summary
+    try:
+        send_daily_summary(telegram.send)
+    except Exception:
+        log.exception("Studio daily summary failed; continuing nightly plan")
     from nas_server.database import record_nightly_observing_decision, save_planner_run
 
     def record_decision(decision, reason, summary, scheduled_targets=None):
@@ -594,8 +629,8 @@ def nightly_plan():
         if learn_digest:
             telegram.send(f"📊 {learn_digest}")
 
-        lat  = float(settings.get("observer_lat", 33.18))
-        lon  = float(settings.get("observer_lon", -111.57))
+        lat  = float(settings.get("observer_lat", 0.0))
+        lon  = float(settings.get("observer_lon", 0.0))
         elev = float(settings.get("observer_elevation_m", 350))
         horizon = _load_horizon()
 

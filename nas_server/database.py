@@ -1,4 +1,6 @@
+from nas_server.stack_config import STACK_CONFIG_DEFAULTS, LEGACY_STACK_CONFIG_DEFAULTS, validate_bottom_pct
 import re
+import logging
 import json
 import sqlite3
 import os
@@ -46,6 +48,8 @@ def init_database():
         from nas_server.grading_pairwise_page import migrate as migrate_grading_pairwise
         from nas_server.promotion_governance import migrate as migrate_promotion_governance
         # Nullable proofs distinguish legacy rows; never hash old paths to bless them.
+        from nas_server.alpaca_calibration import migrate as migrate_capture_proofs
+        migrate_capture_proofs(conn)
         migrate_environment(conn)
         migrate_experiment_evidence(conn)
         migrate_grading_evidence(conn)
@@ -202,6 +206,7 @@ def init_database():
             steps_json   TEXT DEFAULT '[]',
             initial_scores TEXT DEFAULT '{}',
             final_scores   TEXT DEFAULT '{}',
+            report_grade TEXT,
             critical_eval  TEXT,
             output_path  TEXT,
             dry_run      INTEGER DEFAULT 0,
@@ -249,6 +254,16 @@ def init_database():
             manual_review   INTEGER DEFAULT 0,
             extra_params    TEXT,
             created_at      TEXT DEFAULT (datetime('now'))
+        );
+
+        CREATE TABLE IF NOT EXISTS native_queue_status (
+            job_id INTEGER PRIMARY KEY,
+            target TEXT NOT NULL,
+            payload TEXT NOT NULL,
+            state TEXT NOT NULL,
+            error TEXT,
+            run_path TEXT,
+            updated_at TEXT DEFAULT (datetime('now'))
         );
 
         CREATE TABLE IF NOT EXISTS capture_queue_decisions (
@@ -658,6 +673,7 @@ def init_database():
             "ALTER TABLE processing_runs ADD COLUMN classification_strength REAL",
             "ALTER TABLE processing_runs ADD COLUMN experiment_run_id TEXT",
             "ALTER TABLE processing_runs ADD COLUMN run_dir TEXT",
+            "ALTER TABLE processing_runs ADD COLUMN report_grade TEXT",
             "ALTER TABLE experiment_results ADD COLUMN analytically_failed INTEGER DEFAULT 0",
         ]:
             try:
@@ -1237,15 +1253,158 @@ def upsert_stacked_file(target, file_name, file_path, exposure_time, date,
         """, (target,))
 
 
-def upsert_light_file(target, date, exposure_time, file_name, file_path, ra, dec, filter_type):
+def get_library_scan_snapshot() -> tuple[dict[str, bool], set[str]]:
+    """One streaming query; retain only paths and proof presence, never FITS/JSON.
+
+    Memory is proportional to the registered path inventory (one entry per row),
+    not file contents; cursor iteration avoids a second fetchall-sized copy.
+    One SELECT keeps the light/proof/stacked snapshot consistent. SQL errors
+    propagate so the caller can abort rather than silently skip unknown files.
+    """
+    lights, stacked = {}, set()
     with get_conn() as conn:
-        conn.execute("""
+        for path, kind, has_proof in conn.execute("""
+            SELECT l.file_path, 'light', p.file_path IS NOT NULL
+            FROM light_files l LEFT JOIN capture_proofs p ON p.file_path=l.file_path
+            UNION ALL
+            SELECT file_path, 'stacked', 0 FROM stacked_files
+        """):
+            if kind == "light":
+                lights[path] = bool(has_proof)
+            else:
+                stacked.add(path)
+    return lights, stacked
+
+
+def _read_capture_sidecar(file_path):
+    from nas_server.alpaca_calibration import canonical, validate_proof
+    logger = logging.getLogger(__name__)
+    sidecar = Path(str(file_path) + ".capture.json")
+    try:
+        text = sidecar.read_text()
+    except FileNotFoundError:
+        # A dangling published symlink exists but is invalid, not absent.
+        if sidecar.is_symlink():
+            logger.warning("Capture sidecar invalid; candidate refused: %s", sidecar)
+        else:
+            logger.debug("Capture sidecar missing: %s", sidecar)
+        return None
+    except (OSError, UnicodeError):
+        logger.warning("Capture sidecar invalid; candidate refused: %s", sidecar)
+        return None
+    try:
+        candidate = json.loads(text)
+        if not isinstance(candidate, dict) or not isinstance(candidate.get("settings"), dict):
+            raise ValueError("Invalid capture proof shape")
+        if any(not isinstance(candidate["settings"].get(k), str)
+               for k in ("observed_at", "timezone")):
+            raise ValueError("Invalid capture time shape")
+        validate_proof(candidate, file_path)
+        canonical(candidate)  # reject non-JSON values before registration, as in #1409
+        return candidate
+    except (OSError, UnicodeError, ValueError, TypeError, KeyError, OverflowError):
+        # Includes a missing/replaced FITS behind an existing sidecar. That is
+        # invalid evidence, never the ordinary missing-sidecar case.
+        logger.warning("Capture sidecar invalid; candidate refused: %s", sidecar)
+    return None
+
+
+def _attach_capture_proof(conn, file_path, proof, *, audit_ids=False):
+    """Shared #1409 validation/CAS path; caller must hold the write lock."""
+    from nas_server.alpaca_calibration import CalibrationRefused, apply_manifest, canonical
+    logger = logging.getLogger(__name__)
+    candidate_json = canonical(proof)
+    # apply_manifest uses resolved paths. Do not silently migrate or attach
+    # evidence to a different historical row for a noncanonical ingest path.
+    if str(file_path) != str(Path(file_path).resolve()):
+        logger.warning("Capture proof refused for noncanonical path: %s", file_path)
+        return False
+    current = conn.execute("SELECT source FROM light_files WHERE file_path=?", (file_path,)).fetchone()
+    if current is None:
+        logger.warning("Capture proof refused for unregistered path: %s", file_path)
+        return False
+    previous = conn.execute("SELECT proof_json FROM capture_proofs WHERE file_path=?", (file_path,)).fetchone()
+    if previous is not None:
+        # Formatting is not provenance. The candidate was checked against
+        # current FITS bytes even when an identical proof is already stored.
+        if canonical(json.loads(previous[0])) != candidate_json or current[0] != proof["source"]:
+            logger.warning("Conflicting capture proof refused: %s", file_path)
+            return False
+        return [] if audit_ids else True
+    if current[0] != "seestar_app":
+        logger.warning("Capture proof refused for ineligible source: %s", file_path)
+        return False
+    try:
+        created = apply_manifest(conn, [{"file_path": file_path, "previous_source": "seestar_app",
+                               "previous_proof": None, "proof": proof}])
+    except CalibrationRefused:
+        # Includes a FITS replacement after the initial validation. Manifest
+        # validation/CAS finishes before any provenance writes are performed.
+        logger.warning("Capture proof changed or conflicted before attachment: %s", file_path)
+        return False
+    return created if audit_ids else True
+
+
+def attach_light_capture_proof(file_path) -> bool:
+    """Attach late evidence to an existing light without header reads or upsert.
+
+    Only the existing validator's byte/hash reads touch the FITS. A fresh write
+    transaction serializes eligibility checks against concurrent ingest; neither
+    a stale snapshot nor a deleted row may cause registration or provenance loss.
+    """
+    from nas_server.library_scan_guard import registration
+    with registration(file_path, settings['seestar_library_path']):
+        proof = _read_capture_sidecar(file_path)
+        if proof is None:
+            return False
+        with get_conn() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            return _attach_capture_proof(conn, file_path, proof)
+
+
+def upsert_light_file(target, date, exposure_time, file_name, file_path, ra, dec, filter_type, *, conn=None):
+    """Central ingest; caller-owned connection never commits or closes here.
+
+    Legacy callers retain their own connection/commit and None return. Explicit
+    transaction callers receive only newly-created capture audit IDs.
+    """
+    from nas_server.library_scan_guard import registration
+    def write(connection):
+        proof = _read_capture_sidecar(file_path)
+        connection.execute("""
             INSERT INTO light_files
                 (target, date, exposure_time, file_name, file_path, ra, dec, filter)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(file_path) DO NOTHING
         """, (target, date, exposure_time, file_name, file_path, ra, dec, filter_type))
-        conn.execute("INSERT OR IGNORE INTO targets (target) VALUES (?)", (target,))
+        connection.execute("INSERT OR IGNORE INTO targets (target) VALUES (?)", (target,))
+        created = _attach_capture_proof(connection, file_path, proof, audit_ids=True) if proof is not None else []
+        return created if isinstance(created, list) else []
+    with registration(file_path, settings['seestar_library_path']):
+        if conn is not None:
+            if not conn.in_transaction:
+                raise ValueError('Caller-owned ingest requires an active transaction')
+            return write(conn)
+        with get_conn() as connection:
+            write(connection)
+
+
+def delete_ingest_light_rows(conn, paths):
+    """Delete exactly the explicit recovered rows; caller owns the transaction.
+
+    Proof rollback must have removed capture_proofs first. No wildcard or target
+    deletion, no implicit commit and no silently missing row.
+    """
+    if not conn.in_transaction or not paths or len(paths) != len(set(paths)):
+        raise ValueError('Recovery deletion requires a transaction and unique paths')
+    for path in paths:
+        if conn.execute('SELECT 1 FROM capture_proofs WHERE file_path=?', (path,)).fetchone():
+            raise ValueError('Rollback capture proof before deleting recovered row')
+        count = conn.execute('SELECT COUNT(*) FROM light_files WHERE file_path=?', (path,)).fetchone()[0]
+        if count != 1:
+            raise ValueError('Recovery requires exactly one light row')
+    for path in paths:
+        conn.execute('DELETE FROM light_files WHERE file_path=?', (path,))
 
 
 def get_scored_frame_count(target: str) -> tuple[int, int]:
@@ -1487,7 +1646,7 @@ def clear_exclude_flags(target: str | None = None):
             conn.execute("UPDATE light_files SET exclude=0")
 
 
-def get_frames_for_stack(target: str, bottom_pct: float = 0.10,
+def get_frames_for_stack(target: str, bottom_pct: float = STACK_CONFIG_DEFAULTS["bottom_pct"],
                          min_stars: int = 20,
                          ecc_threshold: float = 0.66,
                          sky_level_factor: float = 3.0,
@@ -1510,6 +1669,7 @@ def get_frames_for_stack(target: str, bottom_pct: float = 0.10,
     """
     from statistics import median
 
+    validate_bottom_pct(bottom_pct)
     with get_conn() as conn:
         # Collect canonical target + any associated targets (confirmed via /associations page)
         row = conn.execute(
@@ -1711,6 +1871,9 @@ def upsert_processed_file(target: str, file_path: str, filename: str,
                            total_integration: float = None, frame_count: int = None,
                            sensor_temp: float = None, obs_date: str = None,
                            flags: str = '{}', notes: str = None, is_auto: int = 0):
+    from nas_server.native_stacks import quarantined
+    if quarantined(file_path):
+        raise ValueError('Native runs cannot register processed_files')
     with get_conn() as conn:
         conn.execute(
             """INSERT INTO processed_files
@@ -1750,7 +1913,8 @@ def get_processed_files(target: str, include_stack_params: bool = False) -> list
                 ORDER BY created_at DESC, id DESC""",
                 (target,)).fetchall()
         from nas_server.library_publication import stack_eligible
-        return [dict(r) for r in rows if not r['retired_at'] and
+        from nas_server.native_stacks import quarantined
+        return [dict(r) for r in rows if not quarantined(r['file_path']) and not r['retired_at'] and
                 (not is_raw_stack(r['filename'], r['step']) or
                  stack_eligible(r['file_path'], ignore_pending=True))]
 
@@ -1837,6 +2001,28 @@ def get_processing_history(target: str) -> list[dict]:
 
 
 # --- Story queries ---
+
+def get_integration_by_target(limit: int = 10) -> list[dict]:
+    """Home-chart projection only; no artifact, score or eligibility lookups.
+
+    Keep get_story_data's target membership, exclude=0 join and initial date
+    order. Round in Python before the stable descending sort/limit, exactly as
+    the original chart did (SQLite ROUND has different halfway semantics).
+    """
+    with get_conn() as conn:
+        rows = conn.execute("""
+            SELECT t.target, COALESCE(SUM(l.exposure_time), 0) AS total_seconds
+            FROM targets t
+            LEFT JOIN light_files l ON l.target = t.target AND l.exclude = 0
+            GROUP BY t.target
+            ORDER BY MIN(l.date) ASC NULLS LAST
+        """).fetchall()
+    projection = [{"target": row["target"],
+                   "total_hours": round((row["total_seconds"] or 0) / 3600, 2)}
+                  for row in rows]
+    return sorted((row for row in projection if row["total_hours"]),
+                  key=lambda row: row["total_hours"], reverse=True)[:limit]
+
 
 def get_story_data(target: str | None = None) -> list[dict]:
     """
@@ -2291,12 +2477,16 @@ def save_processing_run(
     experiment_run_id: str | None = None,
     run_dir: str | None = None,
     acceptance_json: dict | None = None,
+    report_grade: dict | None = None,
 ) -> int:
     """Save a completed auto-process run and return its ID."""
     import json as _json
     from nas_server.pi_broker import acceptance_fence
     with acceptance_fence(), get_conn() as conn:
         if acceptance_json:
+            from nas_server.publication_eligibility import scores_allow_publication
+            if not scores_allow_publication(final_scores):
+                raise ValueError("Refused run cannot receive acceptance proof")
             from nas_server.library_publication import verify_proof
             verify_proof(acceptance_json)
             if output_path != acceptance_json['fits']['path']:
@@ -2307,8 +2497,8 @@ def save_processing_run(
                 initial_scores, final_scores, critical_eval, output_path, dry_run,
                 api_diagnostics, workflow_version, object_type,
                 classification_source, classification_strength,
-                experiment_run_id, run_dir, acceptance_json)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                experiment_run_id, run_dir, acceptance_json, report_grade)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 target, workflow, started_at, elapsed_s,
                 _json.dumps(steps),
@@ -2321,6 +2511,7 @@ def save_processing_run(
                 workflow_version, object_type, classification_source,
                 classification_strength, experiment_run_id, run_dir,
                 _json.dumps(acceptance_json) if acceptance_json else None,
+                _json.dumps(report_grade, allow_nan=False) if report_grade else None,
             ),
         )
         return cur.lastrowid
@@ -2345,11 +2536,21 @@ def get_processing_runs(target: str | None = None, limit: int = 50) -> list[dict
         d = dict(r)
         for field in ("steps_json", "initial_scores", "final_scores"):
             try:
-                d[field] = _json.loads(d[field] or "[]" if field == "steps_json" else "{}")
+                d[field] = _json.loads(d[field] or ("[]" if field == "steps_json" else "{}"))
             except Exception:
                 d[field] = [] if field == "steps_json" else {}
+        from nas_server.report_grade import packet
+        d["report_grade"] = packet(d)
         result.append(d)
     return result
+
+
+def get_processing_report_grade(run_id: int):
+    """Read report evidence for an explicit chosen run; never select/rank a run."""
+    from nas_server.report_grade import packet
+    with get_conn() as conn:
+        row = conn.execute("SELECT report_grade FROM processing_runs WHERE id=?", (run_id,)).fetchone()
+    return packet(dict(row)) if row else None
 
 
 def get_worklist(rework_threshold: float = 7.0) -> list[dict]:
@@ -2379,7 +2580,7 @@ def get_worklist(rework_threshold: float = 7.0) -> list[dict]:
         device_latest = {r["target"]: r["latest"] for r in conn.execute(
             "SELECT target, MAX(date) AS latest FROM stacked_files GROUP BY target")}
         runs = conn.execute(
-            "SELECT target, id, finished_at, output_path, final_scores "
+            "SELECT target, id, finished_at, output_path, final_scores, report_grade "
             "FROM processing_runs WHERE (dry_run IS NULL OR dry_run=0)").fetchall()
         meta = {r["target"]: dict(r) for r in conn.execute(
             "SELECT target, type, priority, inactive FROM targets")}
@@ -2391,6 +2592,9 @@ def get_worklist(rework_threshold: float = 7.0) -> list[dict]:
         fin = r["finished_at"] or ""
         if fin > latest_run.get(t, ""):
             latest_run[t] = fin
+        from nas_server.publication_eligibility import scores_allow_publication
+        if not scores_allow_publication(r["final_scores"] or "{}"):
+            continue
         try:
             ov = _json.loads(r["final_scores"] or "{}").get("overall")
         except Exception:
@@ -2399,7 +2603,8 @@ def get_worklist(rework_threshold: float = 7.0) -> list[dict]:
         cur = best.get(t)
         if ov is not None and (cur is None or ov > cur["overall"]):
             best[t] = {"overall": ov, "run_id": r["id"],
-                       "output_path": r["output_path"] or "", "finished_at": fin}
+                       "output_path": r["output_path"] or "", "finished_at": fin,
+                       "report_grade": r["report_grade"]}
 
     rows = []
     for t in set(stacks) | set(latest_run):
@@ -2425,6 +2630,7 @@ def get_worklist(rework_threshold: float = 7.0) -> list[dict]:
             "priority": m.get("priority") or 0,
             "bucket": bucket,
             "best_overall": b["overall"] if b else None,
+            "report_grade": b.get("report_grade") if b else None,
             "best_run_id": b["run_id"] if b else None,
             "best_output_path": b["output_path"] if b else "",
             "best_finished_at": b["finished_at"] if b else "",
@@ -2936,6 +3142,8 @@ def link_association(target_a: str, target_b: str) -> None:
 def queue_insert(item: dict) -> int:
     import json as _json
     _ep = item.get("extra_params")
+    if item.get("job_type") == "stack":
+        item = {**item, "bottom_pct": validate_bottom_pct(item.get("bottom_pct", STACK_CONFIG_DEFAULTS["bottom_pct"]))}
     with get_conn() as conn:
         cur = conn.execute(
             """INSERT INTO queue_jobs
@@ -2953,7 +3161,7 @@ def queue_insert(item: dict) -> int:
                 item.get("source_file"),
                 item.get("engine"),
                 1 if item.get("cull", True) else 0,
-                item.get("bottom_pct", 0.10),
+                item.get("bottom_pct", LEGACY_STACK_CONFIG_DEFAULTS["bottom_pct"]),
                 item.get("min_stars", 20),
                 1 if item.get("fast") else 0,
                 item.get("framing", "min"),
@@ -2967,7 +3175,38 @@ def queue_insert(item: dict) -> int:
                 _json.dumps(_ep) if _ep else None,
             ),
         )
-        return cur.lastrowid
+        row_id = cur.lastrowid
+        if item.get("job_type") == "native_process":
+            from nas_server.native_stacks import validate_payload
+            payload = validate_payload(item)
+            conn.execute("INSERT INTO native_queue_status (job_id, target, payload, state) VALUES (?, ?, ?, 'queued')",
+                         (row_id, item['target'], _json.dumps(payload)))
+        return row_id
+
+
+def native_queue_update(job_id, state, *, error=None, run_path=None, pop=False):
+    """Lifecycle evidence is mandatory; pop and running state commit together."""
+    with get_conn() as conn:
+        cur = conn.execute("""UPDATE native_queue_status SET state=?, error=?,
+            run_path=COALESCE(?, run_path), updated_at=datetime('now') WHERE job_id=?""",
+            (state, error, str(run_path) if run_path else None, job_id))
+        if cur.rowcount != 1:
+            raise ValueError('Missing native queue status record')
+        if pop:
+            conn.execute('DELETE FROM queue_jobs WHERE id=?', (job_id,))
+
+
+def native_queue_recover():
+    """Never replay engine work after restart; pending rows alone are runnable."""
+    with get_conn() as conn:
+        conn.execute("""UPDATE native_queue_status SET state='interrupted',
+            error='Service restarted during native run; retry manually', updated_at=datetime('now')
+            WHERE state IN ('running', 'parked')""")
+
+
+def native_queue_history():
+    with get_conn() as conn:
+        return [dict(r) for r in conn.execute('SELECT * FROM native_queue_status ORDER BY job_id DESC')]
 
 
 def queue_delete(row_id: int):

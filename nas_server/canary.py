@@ -52,7 +52,7 @@ _TARGET_BANDS = {
     "reflection_nebula": (0.06, 0.11), "planetary_nebula": (0.05, 0.09),
     "supernova_remnant": (0.05, 0.13), "globular_cluster": (0.04, 0.08),
     "open_cluster": (0.04, 0.08), "asterism": (0.04, 0.08),
-    "double_star": (0.04, 0.08), "nebula": (0.06, 0.14),
+    "double_star": (0.04, 0.08), "star": (0.04, 0.08), "nebula": (0.06, 0.14),
 }
 _PCTS = [50, 80, 95, 99, 99.9]
 _PLABELS = ["p50", "p80", "p95", "p99", "p99.9"]

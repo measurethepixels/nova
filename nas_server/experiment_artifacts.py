@@ -196,9 +196,14 @@ def finalize_artifact(artifact_id: str) -> str:
             f"cannot finalize artifact from {row['finalization_status']} state")
     final.parent.mkdir(parents=True, exist_ok=True)
     if staged.exists():
+        from nas_server.graxpert_evidence import prepare_projection
+        prepare_projection(staged, final)
         os.replace(staged, final)
     if not final.exists():
         raise FileNotFoundError("neither staged nor final artifact exists")
+    from nas_server.graxpert_evidence import receipt_path, validate_retained
+    if receipt_path(final).exists():
+        validate_retained(final)
     digest = hash_artifact(final)
     with get_conn() as conn:
         conn.execute("PRAGMA foreign_keys=ON")

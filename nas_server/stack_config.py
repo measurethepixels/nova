@@ -13,17 +13,13 @@ import json
 import logging
 import shutil
 from pathlib import Path
+from types import MappingProxyType
 
 logger = logging.getLogger(__name__)
 
-# Canonical stack-config defaults. Single source of truth for "what counts as
-# default" — used by both the filename config-tokens and the queue dedup
-# fingerprint, so a duplicate-config job is definitionally a same-filename job.
-# NOTE: reconciles the pre-existing ecc_threshold default mismatch between
-# queue_manager.add_stack_job (0.6) and main.py's /stack + stacker.stack_target
-# (0.66) — 0.66 is treated as canonical since it's what stack_target and the
-# HTTP endpoint both already use.
-STACK_CONFIG_DEFAULTS = {
+# New-request policy is separate from the immutable historical filename baseline.
+# Never use the live defaults to reinterpret persisted work or old output names.
+LEGACY_STACK_CONFIG_DEFAULTS = MappingProxyType({
     "cull": True,
     "bottom_pct": 0.10,
     "min_stars": 20,
@@ -37,7 +33,23 @@ STACK_CONFIG_DEFAULTS = {
     "ecc_threshold": 0.66,
     "sky_level_factor": 3.0,
     "gradient_threshold": 0.5,
-}
+})
+
+
+STACK_CONFIG_DEFAULTS = {**LEGACY_STACK_CONFIG_DEFAULTS, "bottom_pct": 0.0}
+
+
+def validate_bottom_pct(value):
+    """A concrete executed fraction; None is unknown, never a default or zero."""
+    import math
+    if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1:
+        raise ValueError("bottom_pct must be a finite fraction between 0 and 1")
+    return value
+
+
+def persisted_bottom_pct(item):
+    """Pre-policy omitted queue fields mean legacy 10%; explicit NULL refuses."""
+    return validate_bottom_pct(item.get("bottom_pct", LEGACY_STACK_CONFIG_DEFAULTS["bottom_pct"]))
 
 
 def _round_field(value):
@@ -97,9 +109,9 @@ def resolve_effective_framing(target_name: str, framing: str, *, strict: bool = 
 
 
 def _stack_config_tokens(cfg: dict) -> str:
-    """Build the filename config segment from fields that diverge from default.
+    """Build filename tokens against the frozen pre-2.18 legacy baseline.
 
-    Returns "" for an all-default config (byte-identical filenames to the
+    Returns "" for an all-legacy-default config (byte-identical filenames to the
     pre-existing scheme, preserving lookup/backward-compat for ~thousands of
     existing stack files). Headline shape flags become short readable tokens;
     the remaining numeric/selection gates collapse into one short hash token
@@ -133,8 +145,8 @@ def _stack_config_tokens(cfg: dict) -> str:
     # queue_manager._stack_fingerprint's dedup rounding (same fields, same
     # precision) — two jobs the dedup layer treats as identical must always
     # land on the same filename token, never a different one.
-    normalized = {f: _round_field(cfg.get(f, STACK_CONFIG_DEFAULTS[f])) for f in hash_fields}
-    default_normalized = {f: _round_field(STACK_CONFIG_DEFAULTS[f]) for f in hash_fields}
+    normalized = {f: _round_field(cfg.get(f, LEGACY_STACK_CONFIG_DEFAULTS[f])) for f in hash_fields}
+    default_normalized = {f: _round_field(LEGACY_STACK_CONFIG_DEFAULTS[f]) for f in hash_fields}
     if normalized != default_normalized:
         # 8 hex chars (32 bits) — a 4-char/16-bit token was demonstrated to
         # collide organically (ecc_threshold 0.660103 vs 0.660529 both hashed
@@ -199,7 +211,7 @@ def resolve_feather_policy(override, settings, *, overlap_norm=None, feather=Non
     threshold = 0 if override is None else override
     if type(threshold) is not int or threshold < 0:
         raise ValueError("feather_max_subs must be a non-negative integer")
-    width = settings.get("max_framing_feather_px", 100)
+    width = settings.get("max_framing_feather_px", 25)
     if type(width) is not int or not 1 <= width <= 10000:
         raise ValueError("max-framing feather must be 1..10000 pixels")
     # Siril 1.4.3 itself clamps larger widths. Persist both values honestly.

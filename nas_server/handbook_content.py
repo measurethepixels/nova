@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from .handbook_contract import (
     SCHEMA_VERSION,
+    CompanionVideo,
     EquivalenceClass,
     EvidenceReference,
     HandbookArticle,
@@ -703,6 +704,19 @@ COSMETIC_CORRECTION = HandbookArticle(
 
 BACKGROUND_EXTRACTION = HandbookArticle(
     article_id="background-extraction",
+    videos=(CompanionVideo(
+        youtube_id="2pdmgFE-tWY",
+        title="GraXpert on Seestar S50: Fix the Gradient (and When Not To)",
+        relation="episode",
+    ), CompanionVideo(
+        youtube_id="GH-e4L8SCzo",
+        title="M46 Siril walkthrough",
+        relation="walkthrough",
+        start_seconds=151,
+        label="Siril + GraXpert-AI script",
+        inline_tool_id="siril",
+        inline_host="GraXpert AI via Siril's Python integration",
+    )),
     schema_version=SCHEMA_VERSION,
     revision=4,
     process_family=ProcessFamily.BACKGROUND_EXTRACTION,
@@ -1090,6 +1104,15 @@ BACKGROUND_EXTRACTION = HandbookArticle(
 
 COLOR_CALIBRATION = HandbookArticle(
     article_id="color-calibration",
+    videos=(CompanionVideo(
+        youtube_id="GH-e4L8SCzo",
+        title="M46 Siril walkthrough",
+        relation="walkthrough",
+        start_seconds=212,
+        label="Siril SPCC",
+        inline_tool_id="siril",
+        inline_host="Siril SPCC",
+    ),),
     schema_version=SCHEMA_VERSION,
     revision=2,
     process_family=ProcessFamily.COLOR_CALIBRATION,
@@ -1470,6 +1493,14 @@ DECONVOLUTION = HandbookArticle(
 
 DENOISE = HandbookArticle(
     article_id="denoise",
+    videos=(CompanionVideo(
+        youtube_id="GH-e4L8SCzo",
+        title="M46 Siril walkthrough",
+        relation="walkthrough",
+        start_seconds=317,
+        label="GraXpert-AI denoise in Siril",
+        inline_tool_id="siril",
+    ),),
     schema_version=SCHEMA_VERSION,
     revision=2,
     process_family=ProcessFamily.DENOISE,
@@ -1880,6 +1911,15 @@ STAR_CORRECTION = HandbookArticle(
 
 STRETCH = HandbookArticle(
     article_id="stretch",
+    videos=(CompanionVideo(
+        youtube_id="GH-e4L8SCzo",
+        title="M46 Siril walkthrough",
+        relation="walkthrough",
+        start_seconds=471,
+        label="Statistical Stretch",
+        inline_tool_id="siril",
+        inline_host="Seti Astro Statistical Stretch via Siril's Python integration",
+    ),),
     schema_version=SCHEMA_VERSION,
     revision=4,
     process_family=ProcessFamily.STRETCH,

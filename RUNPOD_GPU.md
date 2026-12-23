@@ -13,7 +13,7 @@ instead visit [runpod.io](https://runpod.io/) directly; the technical setup is
 the same.
 
 Never commit RunPod API or S3 credentials. Put them only in the gitignored
-private settings file described by `docs/REPLICATE.md`.
+private settings file described by `REPLICATE.md`.
 
 ## Current evidence
 

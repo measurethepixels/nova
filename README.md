@@ -6,9 +6,9 @@ processes, grades, and plans astrophotography captures on its own — every step
 measured from pixel statistics, guarded against artifacts, and versioned like the
 software it is.
 
-This preliminary source snapshot was last refreshed on **2026-10-21**. Development
+This preliminary source snapshot was last refreshed on **2026-12-23**. Development
 continues separately; newer features shown in project episodes may not be included
-here. This documentation update does not refresh the code snapshot.
+here.
 
 > [!IMPORTANT]
 > **Preliminary public preview.** NOVA is under active development, and the public
@@ -37,16 +37,17 @@ Every one of those tools is a separate, independently licensed project doing
 the actual pixel-level work — see [ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md) for
 real credit and license details.
 
-### Development news — not included in this snapshot
+### Reading this snapshot
 
-Current development can stop with an explicit scientific refusal and retain
-evidence for a Studio manual-review handoff; completion, grading and acceptance
-are separate states. In the First Light development story, Jeff sets up the S50
-while NOVA tests attended control and measured autofocus. Acquisition remains
-experimental. Recent work also strengthens background-model evidence retention
-and bounded handling of transient network-storage reads. These updates describe
-newer development, not capabilities bundled in this source snapshot, and do not
-establish universal unattended operation or a newly validated public release.
+- A run can stop with an explicit scientific refusal and hand its evidence to manual
+  review. Completing, grading and accepting an image are separate states.
+- Our direct telescope control (pointing, focusing, exposures) is not included. The
+  NINA client here can start and stop a NINA sequence. The calibration and
+  polar-alignment modules work on files only.
+- Including a module does not mean it has been validated on your equipment. See
+  [WORKFLOW_CHANGELOG.md](WORKFLOW_CHANGELOG.md) for what changed and what is still
+  unproven.
+- `experiments/` holds the published evidence behind individual comparisons.
 
 Support boundary: shared as-is alongside the channel; issues/PRs welcome, responses
 not guaranteed — hobby project, fixed time budget.

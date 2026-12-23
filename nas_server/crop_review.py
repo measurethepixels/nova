@@ -88,7 +88,8 @@ def _await_decision(review_id: int, target: str, ev) -> None:
 
 
 def run_crop_review(target: str, run_id, input_fits: str, out_fits: str,
-                    run_dir, object_type: str = "", coverage_path: str = "") -> dict:
+                    run_dir, object_type: str = "", coverage_path: str = "",
+                    reason: str = "") -> dict:
     """Generate crop candidates, review with the user, write the chosen crop to
     out_fits, and persist it for reuse. Returns {"ok", "output_path", "chosen"}.
 
@@ -131,7 +132,7 @@ def run_crop_review(target: str, run_id, input_fits: str, out_fits: str,
         ordered_labels.append({"label": label, "variant_id": name})
 
     if not variants_json:
-        if res.get("ok") and default_out.exists():
+        if not reason and res.get("ok") and default_out.exists():
             shutil.copy2(str(default_out), str(out_fits))
             return {"ok": True, "output_path": str(out_fits), "chosen": default_choice}
         return {"ok": False, "error": "no crop candidates"}
@@ -146,7 +147,7 @@ def run_crop_review(target: str, run_id, input_fits: str, out_fits: str,
         input_fits_path=str(input_fits),
         ordered_labels=ordered_labels, variants=variants_json,
         claude_winner_label=default_label,
-        claude_reasoning=f"Auto-default crop = {default_label}",
+        claude_reasoning=(f"{reason}\n" if reason else "") + f"Auto-default crop = {default_label}",
         expires_at=expires_at,
     )
     ev = review_events.register(review_id)
@@ -155,7 +156,8 @@ def run_crop_review(target: str, run_id, input_fits: str, out_fits: str,
     review_url = f"{server_host}/review/{review_id}"
     try:
         telegram.send(
-            f"✂ <b>Crop review: {target}</b>\n"
+            (f"{reason}\n" if reason else "")
+            + f"✂ <b>Crop review: {target}</b>\n"
             f"Pick a crop or draw your own — remembered for future runs.\n{review_url}"
         )
     except Exception:
@@ -175,6 +177,8 @@ def run_crop_review(target: str, run_id, input_fits: str, out_fits: str,
         if not winner.exists():
             logger.warning(f"[crop_review] {target}: manual winner.fit missing — "
                            f"using default '{default_choice}'")
+            if reason:
+                return {"ok": False, "error": "manual crop FITS missing"}
             final = default_choice
         else:
             shutil.copy2(str(winner), str(out_fits))
@@ -185,6 +189,8 @@ def run_crop_review(target: str, run_id, input_fits: str, out_fits: str,
 
     cpath = (cands.get(final) or {}).get("path")
     if not cpath or not Path(cpath).exists():
+        if reason:
+            return {"ok": False, "error": "chosen crop FITS missing"}
         cpath = (cands.get(default_choice) or {}).get("path")
         final = default_choice
     if not cpath or not Path(cpath).exists():

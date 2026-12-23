@@ -69,6 +69,9 @@ CREATE TABLE IF NOT EXISTS gate_decisions (
 # this table can describe.
 RESOLUTIONS = frozenset(
     {
+        # Closed issue starts are terminal, never approval for new work.
+        "approved_issue_closed",
+        "rejected_issue_closed",
         # approve + merged at the approved head: the outcome Henry authorised
         # arrived by another route. Nothing is wrong.
         "approved_merge_completed",

@@ -15,7 +15,7 @@ SKY_BANDS = {
     'reflection_nebula': (.06, .11), 'planetary_nebula': (.05, .09),
     'supernova_remnant': (.05, .13), 'globular_cluster': (.04, .08),
     'open_cluster': (.04, .08), 'asterism': (.04, .08),
-    'double_star': (.04, .08), 'nebula': (.06, .14),
+    'double_star': (.04, .08), 'star': (.04, .08), 'nebula': (.06, .14),
 }
 
 
@@ -65,7 +65,7 @@ def measure(data, masks):
     nearby = masks['nearby_sky']
     noise = max(float(np.std(fine[nearby])), DISPLAY_NOISE_FLOOR)
     channels = data[:, sky] if data.ndim == 3 else data[sky][None]
-    return {'per_channel_clipped_sky_fraction': np.mean(channels <= 0, axis=1).tolist(),
+    return {'sky_pixels': int(sky.sum()), 'per_channel_clipped_sky_fraction': np.mean(channels <= 0, axis=1).tolist(),
             'sky_level': float(np.median(lum[sky])),
             'sky_sigma': float(np.std(fine[sky])),
             'clipped_sky_fraction': float(np.mean(lum[sky] <= 0)),
@@ -210,16 +210,62 @@ def mute(data, masks, object_type='galaxy', target=None):
     return out, info
 
 
-def delivery_evidence(path, stretch_input, object_type='galaxy'):
+def delivery_evidence(path, stretch_input, object_type='galaxy', *, frame_fill=False):
     """Read-only final measurement; explicit errors never suppress run.log."""
     try:
         from nas_server.seti_astro import _load_fits
         if stretch_input is None:
             raise ValueError('pre-stretch starless input required')
         data, _ = _load_fits(path)
+        if frame_fill:
+            return dark_support_evidence(data, stretch_input)
         stats = measure(data, masks_from_input(stretch_input))
         low, high = sky_band(object_type)
         return {'estimator_version': ESTIMATOR_VERSION, **stats,
                 'band': [low, high], 'in_band': low <= stats['sky_level'] <= high}
     except Exception as exc:
         return {'estimator_version': ESTIMATOR_VERSION, 'error': str(exc)}
+
+
+def dark_support_evidence(data, reference):
+    """Fixed darkest 10% of the linear input; not a blank-sky measurement.
+
+    No final-dependent support selection, resampling, photometry or image edits.
+    A reference with no resolved dynamic range cannot qualify this evidence.
+    """
+    import hashlib
+    import numpy as np
+    from scipy.ndimage import gaussian_filter
+    from nas_server.seti_astro import _load_fits
+    source, _ = _load_fits(reference)
+    pre = luminance(source)
+    post = luminance(data)
+    if pre.shape != post.shape or not np.isfinite(source).all():
+        raise ValueError('dark-support reference grid/coverage unavailable')
+    if not np.isfinite(data).all() or data.min() < -1e-6 or data.max() > 1+1e-6:
+        raise ValueError('invalid delivered range/coverage')
+    smooth = gaussian_filter(pre, 6)
+    valid = np.isfinite(smooth) & (smooth > 0)
+    values = smooth[valid]
+    if values.size < 5000 or np.percentile(values, 90)-np.percentile(values, 10) <= 1e-9:
+        raise ValueError('insufficient or constant dark-support reference')
+    # Stable flattened ordering makes ties deterministic and freezes exactly10%.
+    ids = np.flatnonzero(valid)
+    ids = ids[np.argsort(smooth.ravel()[ids], kind='stable')[:len(ids)//10]]
+    mask = np.zeros(pre.shape, dtype=bool); mask.ravel()[ids] = True
+    channels = data[:, mask] if data.ndim == 3 else data[mask][None]
+    h = hashlib.sha256()
+    with open(reference, 'rb') as stream:
+        for chunk in iter(lambda: stream.read(1024*1024), b''):
+            h.update(chunk)
+    level = float(np.median(post[mask]))
+    return {'estimator_version': 'input-dark10-gaussian6-v1',
+            'support_kind': 'frame_fill_dark_reference',
+            'reference_sha256': h.hexdigest(),
+            'support_sha256': hashlib.sha256(str(mask.shape).encode()+np.packbits(mask).tobytes()).hexdigest(),
+            'sky_pixels': int(mask.sum()), 'sky_level': level,
+            'near_black_sky_fraction': float(np.mean(post[mask] < .01)),
+            'per_channel_clipped_dark_fraction': np.mean(channels <= 0, axis=1).tolist(),
+            'per_channel_white_dark_fraction': np.mean(channels >= .999, axis=1).tolist(),
+            'band': [.01, 1.0], 'in_band': .01 <= level <= 1.0,
+            'sky_check_applicable': False}

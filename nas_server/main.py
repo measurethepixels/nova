@@ -7,6 +7,7 @@ Run on the Ubuntu NAS VM:
 Or use the systemd service file in nas_server/deploy/.
 """
 
+from nas_server.stack_config import STACK_CONFIG_DEFAULTS
 from nas_server.library_publication import accepted_stack_files
 import collections
 import logging
@@ -259,6 +260,8 @@ from nas_server.grading_adjudication_page import install_routes as _install_grad
 _install_grading_adjudication_routes(app)
 from nas_server.grading_pairwise_page import install_routes as _install_grading_pairwise_routes
 _install_grading_pairwise_routes(app)
+from nas_server.sky import install_routes as _install_sky_routes
+_install_sky_routes(app)
 
 
 # ---------------------------------------------------------------------------
@@ -524,11 +527,12 @@ class StackRequest(BaseModel):
 
 @app.post("/stack/{target}")
 def stack_target_endpoint(target: str, engine: str = "siril",
-                          cull: bool = True, bottom_pct: float = 0.10,
+                          cull: bool = True, bottom_pct: float = STACK_CONFIG_DEFAULTS["bottom_pct"],
                           min_stars: int = 20, fast: bool = False, framing: str = "min",
                           hero: bool = False, drizzle: bool = False,
                           exptime: int = None, eq_only: bool = True,
                           filter: str = "auto",
+                          population: str | None = None,
                           feather_max_subs: str | None = None,
                           overlap_norm: bool | None = None, feather: bool | None = None,
                           mosaic_max_subs: str | None = None,
@@ -547,6 +551,8 @@ def stack_target_endpoint(target: str, engine: str = "siril",
     exptime: if set, only stack frames whose exposure_time rounds to this value (seconds).
     eq_only: if True, exclude frames captured in alt-az mode (EQMODE!=1 in FITS header).
              Prevents diagonal banding artifacts when mixing old alt-az and new EQ sessions.
+    population: optional legacy_app | legacy_nina | raw | firmware; absent chooses
+                maximum eligible integration per filter, ties by population name.
     mosaic_max_subs: explicit per-filter Siril/max cap; 0 unlimited, blank manual unlimited.
     feather_max_subs: blank or 0 always feathers; positive explicit legacy threshold.
                      Above the threshold max-framing Siril keeps all eligible subs unfeathered.
@@ -561,6 +567,8 @@ def stack_target_endpoint(target: str, engine: str = "siril",
     from nas_server.queue_manager import add_stack_job
     from nas_server.stack_config import parse_feather_override
     try:
+        from nas_server.stack_populations import validate_population
+        validate_population(population)
         feather_override = parse_feather_override(feather_max_subs)
         from nas_server.mosaic_selection import parse_cap_override
         mosaic_override = parse_cap_override(mosaic_max_subs)
@@ -569,7 +577,7 @@ def stack_target_endpoint(target: str, engine: str = "siril",
     item = add_stack_job(target, engine=engine, cull=cull,
                          bottom_pct=bottom_pct, min_stars=min_stars, fast=fast, framing=framing,
                          hero=hero, drizzle=drizzle, exptime=exptime, eq_only=eq_only,
-                         filter_name=filter, feather_max_subs=feather_override,
+                         filter_name=filter, population=population, feather_max_subs=feather_override,
                          overlap_norm=overlap_norm, feather=feather,
                          mosaic_max_subs=mosaic_override,
                          ecc_threshold=ecc_threshold,
@@ -814,7 +822,8 @@ def background_extract(target: str, correction: str = "Subtraction",
     )
     if not fits_path.exists():
         return {"error": f"FITS not found: {fits_path}"}
-    out_path = fits_path.parent / (fits_path.stem + "_bgextracted" + fits_path.suffix)
+    from nas_server.graxpert_evidence import manual_output
+    out_path = manual_output(fits_path)
     try:
         from nas_server.seti_astro import background_extract as _bgextract
         result = _bgextract(fits_path, out_path, correction=correction,
@@ -826,6 +835,36 @@ def background_extract(target: str, correction: str = "Subtraction",
 
 # --- Auto-process (Phase 5 ontology-driven pipeline) ---
 
+@app.get("/native-run/{target}/{run_id}/{artifact}")
+def native_run_artifact(target: str, run_id: str, artifact: str):
+    import re
+    if not re.fullmatch(r"[0-9]{8}T[0-9]{6}Z_[0-9a-f]{8}", run_id):
+        raise HTTPException(404)
+    if artifact not in {"final.fit", "final_preview.jpg", "receipt.json", "run.log"}:
+        raise HTTPException(404)
+    library = Path(settings["seestar_library_path"]).resolve()
+    if Path(target).name != target or target in {".", ".."}:
+        raise HTTPException(404)
+    root = library / target / "_native_runs" / run_id
+    path = root / "input" / artifact if artifact == "receipt.json" else root / artifact
+    if not path.resolve().is_relative_to(library) or not path.is_file() or any(p.is_symlink() for p in [library / target, root.parent, root, path.parent, path]):
+        raise HTTPException(404)
+    return FileResponse(path)
+
+
+@app.post("/autoprocess-native/{storage_target}", status_code=202)
+def autoprocess_native(storage_target: str, file: str, queue: bool = False,
+                       remote: bool = False, source_kind: str = "seestar_stack"):
+    """Validate and durably enqueue isolated, local-only native processing."""
+    from nas_server import queue_manager as qm
+    if remote or source_kind != "seestar_stack":
+        raise HTTPException(422, "Native remote dispatch and source overrides are unsupported")
+    try:
+        return qm.add_native_job(storage_target, file)
+    except (ValueError, OSError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
 @app.post("/autoprocess/{target}")
 def autoprocess_target(
     target: str,
@@ -834,6 +873,7 @@ def autoprocess_target(
     experiment_mode: bool = False,
     source_file: str | None = None,
     force: bool = False,
+    source_kind: str | None = None,
 ):
     """
     Kick off the automated processing pipeline for a target.
@@ -844,6 +884,8 @@ def autoprocess_target(
     force: if True, start even if this target already has a queued or active
            autoprocess job (default False — rejects the duplicate with 409).
     """
+    if source_kind is not None:
+        raise HTTPException(422, "source_kind is unsupported here; use the native endpoint")
     from nas_server.auto_process import auto_process
     from nas_server import auto_process as _ap_mod
     from nas_server import queue_manager as _qm
@@ -857,6 +899,8 @@ def autoprocess_target(
     # 2, finding 1).
     conflict = _qm.reserve_process_target(target, force=force)
     if conflict:
+        if conflict['where'].startswith('native_'):
+            raise HTTPException(409, "Native job owns this target; wait for it to finish")
         raise HTTPException(
             status_code=409,
             detail=f"Process job already {conflict['where']} for '{target}'. "
@@ -907,7 +951,7 @@ def queue_add(target: str, workflow: str = "seestar_broadband",
               force_nbn: bool = False, force_nb_palette: bool = False,
               force_hoo: bool = False,
               physics_only: bool = False,
-              re_crop: bool = False):
+              re_crop: bool = False, source_kind: str | None = None):
     """Add a target to the processing queue.
 
     force_nbn: force the narrowband_normalization step to run even if Claude
@@ -922,6 +966,8 @@ def queue_add(target: str, workflow: str = "seestar_broadband",
     re_crop: force a fresh manual crop review even if a saved crop exists for
     this target (otherwise the saved crop is reused without review).
     """
+    if source_kind is not None:
+        raise HTTPException(422, "Native queue/remote dispatch is unsupported")
     from nas_server.queue_manager import add_job
     extra_params: dict | None = None
     if force_nbn:
@@ -1581,8 +1627,10 @@ def report_list(target: str):
         ts = (r.get("finished_at") or "")[:16].replace("T", " ")
         wf = r.get("workflow", "")
         elapsed = r.get("elapsed_s", 0)
-        fs = r.get("final_scores") or {}
-        overall = fs.get("overall", "—")
+        from nas_server.report_grade import display_scores, packet as grade_packet
+        fs = display_scores(r)
+        overall = fs.get("overall")
+        overall = (str(overall) if overall is not None else "insufficient evidence") + (" report grade" if grade_packet(r) else " legacy grade")
         dry = " (dry run)" if r.get("dry_run") else ""
         if r.get("dry_run"):
             hero_cell = '<span style="color:#8b949e">—</span>'
@@ -1665,7 +1713,7 @@ def devlog_add(title: str, body: str, category: str = "decision",
 # --- Frame scoring (Phase 3 sub-frame selection) ---
 
 @app.get("/score/{target}")
-def score_frames(target: str, bottom_pct: float = 0.10):
+def score_frames(target: str, bottom_pct: float = STACK_CONFIG_DEFAULTS["bottom_pct"]):
     """Score all raw FITS frames for a target using SEP quality metrics."""
     from pathlib import Path
     from nas_server.database import get_conn
@@ -1783,9 +1831,19 @@ def fits_viewer_default(target: str):
 # ---------------------------------------------------------------------------
 
 from nas_server import web as _web
+from nas_server.observatory import router as observatory_router
+
+app.include_router(observatory_router)
 
 
 @app.get("/", response_class=HTMLResponse)
+def root():
+    """Jeff 2026-12-19: the Observatory is the front page; the previous home page lives at /home."""
+    from nas_server.observatory import today
+    return today()
+
+
+@app.get("/home", response_class=HTMLResponse)
 def home():
     return _web.home_page()
 
@@ -2618,8 +2676,8 @@ async def planner_compute(body: dict):
     from starlette.concurrency import run_in_threadpool
     date_from = body.get("date_from", "")
     date_to   = body.get("date_to") or date_from
-    lat  = float(body.get("lat",  settings.get("observer_lat", 33.18)))
-    lon  = float(body.get("lon",  settings.get("observer_lon", -111.57)))
+    lat  = float(body.get("lat",  settings.get("observer_lat", 0.0)))
+    lon  = float(body.get("lon",  settings.get("observer_lon", 0.0)))
     elev = float(body.get("elevation", settings.get("observer_elevation_m", 350)))
     horizon_raw = body.get("horizon")  # [[az, alt], ...] or null
     horizon = [(float(p[0]), float(p[1])) for p in horizon_raw] if horizon_raw else None

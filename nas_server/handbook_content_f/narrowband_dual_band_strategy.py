@@ -53,7 +53,7 @@ IC1805_FLUX_RATIO_EVIDENCE = EvidenceReference(
     reference_id="nova-ic1805-flux-ratio-evidence",
     title="IC 1805 real-run flux-ratio ~157 motivating the 20:1 nb_palette gate",
     locator=(
-        "critiques/WORKFLOW_CHANGELOG.md, 1.9.0 -- 2026-06-12 entry, "
+        "WORKFLOW_CHANGELOG.md, 1.9.0 -- 2026-06-12 entry, "
         "\"Extreme-flux-ratio fallback (NB_PALETTE_MAX_FLUX_RATIO = 20)\" "
         "(measured IC 1805 ratio 157, OIII contrast 0.89 vs Ha 3.06, no morphology)"
     ),

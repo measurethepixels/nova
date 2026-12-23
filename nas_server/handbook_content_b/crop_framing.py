@@ -18,6 +18,7 @@ implemented or fixed by this content, and is tracked as a separate issue.
 from __future__ import annotations
 
 from nas_server.handbook_contract import (
+    CompanionVideo,
     SCHEMA_VERSION,
     EquivalenceClass,
     EvidenceReference,
@@ -88,6 +89,15 @@ SIRIL_FRAMING_DOCUMENTATION = EvidenceReference(
 
 CROP_FRAMING = HandbookArticle(
     article_id="crop-and-framing",
+    videos=(CompanionVideo(
+        youtube_id="GH-e4L8SCzo",
+        title="M46 Siril walkthrough",
+        relation="walkthrough",
+        start_seconds=42,
+        label="Siril crop + AutoStretch",
+        inline_tool_id="siril",
+        inline_host="Siril sequence framing",
+    ),),
     schema_version=SCHEMA_VERSION,
     revision=1,
     process_family=ProcessFamily.CROP_FRAMING,

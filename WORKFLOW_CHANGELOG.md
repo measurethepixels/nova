@@ -15,6 +15,321 @@ pipeline version that produced them.
 `versions`), mirror it here, and record which critiques drove the change. Code reads the
 latest version automatically — no other edit needed.
 
+## 2.24.1 — 2026-12-14 (patch; #1506)
+
+Declare `star` with exactly the existing `double_star` processing policy, repairing
+ontology coverage for Muscida while preserving its accurate classification.
+Include cluster-family tool parameters, auto workflow routing and forced variants,
+and all four background-band consumers, including process-critique `fits_stats.py`.
+Characterization covers varied statistics and unchanged existing-type outputs.
+Muscida and the folio coverage test remain unchanged. No separate single-star
+policy or scoring change; existing good-run policies are unchanged.
+Implementation only; independent exact-head review, required CI and Henry's merge
+and deployment gates remain required. No production run or image-quality validation.
+
+## 2.24.0 — 2026-11-26 (minor; #1448)
+
+The generic post-acceptance stats veto no longer reverts `background_neutralize` on a
+>20% sky-gradient rise. Neutralization is a colour step whose own objective gate already
+judges sky cast and SNR collapse; after its per-channel rescale the sky-gradient metric
+is ill-conditioned (several reverts jumped to the 1.000 cap). Since 2026-10-01 the veto
+discarded 13 of 50 working neutralizations, leaving green/blue sky casts in the final
+(M 35 and M 37: sky G/R ~1.25, overall 6.6). The standard 0.85 SNR-collapse veto still
+applies, and `background_extraction` / `denoise_linear` keep the gradient veto. The veto
+decision moved unchanged into `_stats_veto_reason()` so it is tested directly.
+Implementation only; Codex check, Henry's merge/deploy gates and the M 35/M 37 rerun
+with saved crops remain required.
+
+## 2.23.1 — 2026-11-26 (patch; #1443)
+
+Saved crops that remain unsupported after the existing edge trim open interactive
+crop review on eligible local normal runs. The prompt and Telegram explain the
+unsupported percentage. Only Henry's pick replaces the crop, through the review's
+normal save path; each pick is checked again, with at most two attempts before
+refusal. Abort/retry semantics and excluded execution modes retain their guards.
+Run step records include reselection attempts and final coverage provenance.
+Coverage thresholds and edge-trim limits are unchanged. Supported runs are unchanged.
+Implementation only; independent review, Henry's merge/deploy gates and live
+acceptance on M 35/M 36/M 37/NGC 281 remain required.
+
+## 2.23.0 — 2026-11-25 (minor; #1268)
+
+New stack and score requests default to a 0% rank cut. Culling stays enabled:
+minimum stars, eccentricity 0.66, gradient and session-sky gates are unchanged.
+Explicit 10% remains available. The complete legacy naming baseline stays frozen
+at 10%, so old filenames and explicit configurations retain their identities.
+Queued explicit fractions survive restarts; a historically omitted fraction means
+10%, while NULL/invalid fractions refuse execution and retain the row for review.
+No historical rows or completed outputs are rewritten or enqueued by this change.
+Zero-cut scoring flags no frames rather than incorrectly flagging at least one.
+
+This version is implementation state, not deployment or scientific acceptance.
+The paired held-out gate in `docs/reports/issue-1268-zero-rank-cull.md` must be
+ratified before any authorized run and satisfied before rollout. No live stack,
+merge, deployment or restart is included. No live tool inventory was read during this refresh; tool identities are UNKNOWN,
+not deployment evidence.
+
+
+## 2.22.0 — 2026-11-12
+
+- Stop LP colour calibration immediately when all permitted methods refuse;
+  transient engine errors fail rather than becoming calibration refusals.
+- Preserve post-BGE input/header, SPCC parameters, reports and qualification
+  receipts. Record terminal refusals as Studio suggestions, with attempt history,
+  daily new-item notifications, and resolution on a newer accepted/manual final.
+- No calibration thresholds or permitted methods change (#1335).
+
+## 2.21.0 — 2026-11-09 (minor; #1329)
+
+LP SPCC uses an explicit photon-flux G2V white, ≥100 fitted stars, diagonal
+extraction/clipping checks and ≤0.1% agreement with SPCC's own factors. A stable
+≥100-star XP fit must agree within 5% on both G/R and B/G. Brightness, x/y spatial
+and stellar-colour halves test XP systematics. Unqualified XP permits labelled
+`SPCC_ONLY` under `ALLOW_SPCC_ONLY_PUBLICATION=True` (Henry's choice at merge).
+Failed SPCC or disagreement with qualified XP refuses library publication.
+The photon-corrected camera model is diagnostic only; silent fallback is removed.
+Broadband calibration is unchanged. Real-field receipts and blind acceptance
+remain separate from code implementation and CI; this is not rollout authority.
+
+## 2.20.0 — 2026-11-04 (minor; #1284)
+
+Henry-ratified display contract (issue1284 comment6708462310/Relay4864):
+freeze eligible classifier, input/support/ROI and code identities before candidates.
+Frame-fill p10 RGB-minimum ceiling: support new/total<=10%, image new<=2% and
+total<=2.5%, outside new<=0.5%, faint ROI new<=0.1%, all per channel. Non-frame-fill
+p0.1: support/image new<=0.5%, total<=1%. Retain <=5% neutrality and BGN0.1%/1%.
+Every linked normal/forced/feedback/fallback/retry candidate has a matched ordinary
+control; fixed-ROI stretch contrast must retain50%. Final regional gates repeat,
+with contrast diagnostic and Henry full-resolution/blind acceptance outstanding.
+Unknown/ineligible classification refuses automatic branch selection; production
+default remains separately decided. No new family/target tuning. Pilot8 is a
+separate approved development run; held-out needs renewed Henry ratification.
+
+Henry6718245416 correction: the detector's matching finite small_target_arcmin
+(0<size<30) selects the unchanged non-frame-fill p0.1 contract without pixel
+metrics. Unsupported/missing/ambiguous results still refuse. Claude reviews and
+performs only the approved exact-source NGC7635 rerun; no merge/deploy authority.
+
+LP calibration bypasses SSSC regardless of override. Try SPCC narrowband only on
+a freshly ASTAP-solved scratch copy in CD WCS form; require real PI astrometric
+metadata, at least30 matched stars and <=10% B/G disagreement with the existing
+camera/native-LP G2V model. Otherwise apply the recorded model gains; unavailable
+model refuses instead of returning identity. Background subtraction is separate.
+A drizzled near-zero-match case may retry flipped rows, freshly re-solved; final
+pixels and celestial WCS are restored to the original grid. Gains and qualifying
+star counts are accepted atomically per trial; failed retries discard earlier
+low-star candidates.
+
+Henry's narrowed scope (PR1289 comment6638052944 / Relay4699) removes the new
+ratio stretch and restores tuned star/contrast/HDR/halo/boost/curves/background
+finishing. LP gains remain sky-relative with a neutral reference and receipt.
+Only existing linked statistical/STF candidates are offered for LP; unlinked or
+unknown forced pins refuse, existing linked STF is the recorded fallback.
+Chosen candidate sky values and hashes are recorded. SCNR/green corrections
+stay disabled for LP, including star SCNR; unqualified XP extraction remains off
+for the camera-colour default. Calibration summaries are both nested and directly
+on the step record. Missing calibration refuses publication. Broadband routing
+and candidate/finishing behavior remain unchanged. PI-recognized astrometry qualifies existing WCS even after FITS keywords are
+consumed. LP scratch ASTAP gets a finite target-catalog position seed and still
+requires a fresh solve; rejected SPCC gains are retained for gate review.
+LP trials retain engine outcome/report inventory and per-scale ASTAP failure
+diagnostics, so missing receipts do not hide engine failure. No calibration gain gate or retry-policy change. Revised B14/B10 draft follows Henry's neutral-darkest-region blind choice:
+one post-BGE support is reused for calibration, median offsets and output gates.
+Corrected Advisor4756 retires the k3 and mixed-sign admission vetoes; tile
+means/SD remain diagnostic. Admission is identity or >=8 usable support tiles
+and a <=1% reference-pedestal cap, with provenance and size checks. No optional
+gradient alarm, new curve or gain-gate change. These are display-policy rules,
+not physical-sky or statistical-significance claims. Real/held-out acceptance
+remains separately gated.
+Output/fallback neutrality and clipping both qualify; LP background corrections
+retain the prior clipping refusal. Broadband is unchanged. No scientific acceptance or
+rollout is implied; see docs/reports/issue-1284-lp-colour.md.
+
+## 2.19.0 — 2026-11-04 (minor; #1285)
+
+For processing copies only, unsupported crop-edge slivers up to0.2% may receive
+an exact-centre symmetric trim removing at most2% area and changing aspect by
+at most0.2% for integer pixels. No inpainting or saved-choice rewrite. The
+adjustment is logged, recorded and notified; remaining unsupported pixels stop.
+Native/quarantined processing retains its previous contract.
+
+Frame-filling delivery uses a distinct fixed darkest10% support from the
+Gaussian6 linear reference, with at least500 pixels and hashed source/support.
+It does not claim blank sky. Invalid/missing/constant references, grid mismatch,
+nonfinite/out-of-range delivery, >=99% per-channel black clipping or >1% white
+clipping on that support refuse. The existing near-black99% crush check applies
+with the declared0.01 display floor. Ordinary blank-sky semantics stay unchanged.
+
+These are proposed conservative acceptance bounds, requiring independent review
+and Henry's real-run/merge/deploy acceptance. No run or deployment is implied.
+Tool identities are frozen from the read-only inventory at authoring time.
+
+## 2.18.0 — 2026-11-03 (minor; #1272)
+
+Repair only the demonstrated malformed PI MOSPOL long-string card at FITS I/O
+boundaries, using verified atomic output writes. Preserve valid metadata and
+physical pixel values; other invalid metadata refuses instead of disappearing.
+
+Production publication now carries a durable, score-independent eligibility
+state. All-primary-stretch failure (including a MAS-only diagnostic), an incomplete
+required star chain, and crushed or unavailable qualified delivered-sky evidence
+refuse acceptance, best selection and automatic heroes. Existing valid heroes and
+historical run semantics remain unchanged. Diagnostic runs remain available.
+
+No deployment, queue resume, hero reset or reprocessing is implied. See
+`docs/reports/issue-1272-fits-publication.md` for the conservative support policy,
+consumer inventory and validation limits. Tool identities are frozen from the
+read-only environment inventory at authoring time; UNKNOWN remains unknown.
+
+## 2.17.0 — 2026-11-01 (minor; #1237 PR A)
+
+XP loading now uses the shared FITS intensity contract, preserving valid unit-float
+samples and their pedestal instead of globally min/max-normalizing them. Unsupported
+units and nonfinite images fail explicitly. Existing layout/WCS conventions remain.
+This affects SSSC photometry/application and XP/NNLS consumers, including explicit
+broadband uses.
+
+All three automatic race candidates and explicit comparison variants bypass SSSC
+session-prior reads and writes. Direct calibration retains caching in a versioned
+pixel-contract session namespace, leaving old rows intact. Candidate range/grid/hash,
+fit-vector and cache-mode receipts are retained. The existing three-way selection,
+thresholds, RMS/stage and PI fallback policies are unchanged. Delivered scale and
+candidate results can change, so this is a minor bump; scoring definitions do not.
+
+Local regression tests use pinned #304/#305 samples, temporary FITS and fake vendor/
+cache engines. Independent review, controlled remeasurement (#304/#305/#411 where
+available), LP/broadband/M42 visual acceptance, merge and deployment remain pending.
+No production solve, prior-cache mutation or service restart is implied by this entry.
+
+## 2.16.1 — 2026-10-31 (patch; #1241)
+
+Archive numbering leaves generated `.mask.fit` weights and `.mask.png` previews
+under their recorded names for every masked step. Curves science outputs still
+receive their `16_` prefix; mask receipt paths remain literal and stable. Other
+step-record paths retain the existing numeric-prefix alias convention. Historical
+runs are unchanged. No science pixel or scoring changes. Local archive regression
+is required; live production acceptance remains pending deployment and a real run.
+
+## 2.16.0 — 2026-10-30 (minor; #1227)
+
+PI luminance masks now use native CIELab L extraction and the actual fresh
+RangeSelection output, with lowRange/highRange mapped from the job parameters.
+The intended 0.08–0.85 range was never applied historically: the old names were
+ignored, and the helper kept the unshaped luminance window. Mask construction
+and setup remain required and fail closed.
+
+A recorded in-place bound handles only excursions within four float32 epsilons;
+larger excursions fail. The exact bounded weights are exported and strictly
+validated; source/grid, native range parameters and roundoff counts are recorded.
+This changes delivered pixels compared with previously skipped masked PI steps,
+so it is a minor bump. M51 scratch curves/USM/ColorSat dispatcher proofs passed;
+merge/deploy and live workflow/visual acceptance remain pending.
+
+## 2.15.0 — 2026-10-29 (minor; #1103 option B)
+
+Max-framing Siril stacks now default to a 25-pixel feather instead of 100, still with
+overlap normalization. Experiment 2 (five walking mosaics, same subs): 12–20% lower
+2–4 px noise, panel offsets 0.03–0.06σ vs the previous default, same wall time. An
+explicit `max_framing_feather_px` in settings still wins. Stack output changes; scoring does not.
+
+## 2.14.3 — 2026-10-28 (patch; #1218 Slice 1, implementation only)
+
+Required-mask compute or application failure keeps the input. Record actual weights,
+coverage, source identity and explicit NBN unmasked policy; preview status is separate.
+Python blend math is unchanged and output promotion is atomic. PI range-mask failures
+reject the variant. Parity/unification is excluded. Review/deployment pending.
+
+## 2.14.2 — 2026-10-26 (patch; #1180 Slice 1, merged + deployed (2026-10-26 restart); validation pending)
+
+Add passive broadband RGB colour records on a frozen sampled calibration grid.
+Object/sky/star-exclusion masks and finite unsaturated support freeze once;
+paired spatial-block diagnostics include sky and red-denominator uncertainty.
+Unverified lineage/orientation and newly invalid/clipped support are unavailable.
+The delivered artifact is observed after checkpoint overrides and pixel guards.
+Child-process time/address-space limits contain observer failures. No pixels,
+scores, selection, learning, retries or success decisions change. No cast tolerance
+or enforcement is introduced. Merged and deployed at the 2026-10-26 restart;
+production validation remains pending.
+
+## 2.14.1 — 2026-10-24 (patch; #1157, merged + deployed (2026-10-26 restart); validation pending)
+
+Native Seestar requests now always enter the persistent FIFO as local-only
+`native_process` jobs. Validation hashes the same stable read it decodes; execution
+binds the snapshot's original digest to admission. Stable job IDs deduplicate queued,
+running and review-parked work. Separate native status records retain errors and
+interrupted runs, which require manual retry and are never automatically replayed.
+Pending inputs survive reload; malformed payloads fail closed. The queue shows
+native source filenames and states. All #1155 isolation boundaries remain in force.
+Merged and deployed at the 2026-10-26 restart; the live busy-button/dedup
+acceptance remains pending.
+
+## 2.14.0 — 2026-10-24 (minor; #1155, merged + deployed (2026-10-26 restart); validation pending)
+
+Add manual local processing of the documented unsigned-16 RGB Seestar S50 native
+stack family. Inputs are stable, hashed float32 snapshots; original files stay
+untouched. Native runs use `_native_runs`, an isolated crop and per-run receipts,
+logs, diagnostics and finals. They cannot promote a default final/preview/hero,
+contribute to shared learning or completion history, or enter queue/remote paths.
+The viewer offers an explicit action and the target page labels native history.
+Existing pipeline-stack processing remains unchanged. Merged and deployed at the
+2026-10-26 restart; real engine acceptance remains pending. Tool versions are the authoring-time
+read-only environment inventory snapshot, not new engine validation.
+
+## 2.13.2 — 2026-10-23 (patch; #1147, merged + deployed (2026-10-26 restart); validation pending)
+
+Supernova remnants now use normalized nebula placement routing in the picker and
+stretch statistics. Their existing p99 threshold stays 0.70 at full depth.
+Candidates must have finite nonnegative grain and finite p99 at least half their
+existing depth-relaxed per-type threshold before any branch guards or ranking.
+Degenerate candidates retain telemetry but cannot set the broadband grain cap or
+win; an empty eligible pool returns `None` with `no_eligible_candidate` telemetry,
+leaving the caller's configured fallback explicitly outside the physics pick.
+The grain cap, branch ranking and tie order otherwise remain unchanged.
+
+Driven by #1147's four-engine M1 lane-3 metrics and frozen Advisor/design packet.
+Historical workflow entries and run rows are unchanged. Merged and deployed at the
+2026-10-26 restart; Claude's actual-input four-stack replay remains pending.
+
+## 2.13.1 — 2026-10-23 (patch; #1118, merged + deployed (2026-10-23); validation pending)
+
+New delivered-image `final_scores` snapshots omit `dynamic_range` and
+`detail_level`, which could be saturated inherited step constants. The evaluator's
+`overall` is preserved; it is never recomputed by averaging these step dimensions.
+The DB row, run.log, returned/status payload and final critique receive the same
+filtered snapshot. Step grades/history, internal control and learning scores,
+pixel selection and the separate delivered `report_grade` stay unchanged.
+
+No historical rows are rewritten. Pre-fix `final_scores.dynamic_range` and
+`final_scores.detail_level` are legacy step evidence, not delivered-image
+measurements. This patch changes reporting fields, not the control scoring model.
+Merged and deployed October 23; a Claude-validated real run remains pending. The ≥10-final replacement-metric spread requirement stays open.
+
+## 2.13.0 — 2026-10-21 (minor; #1118, merged + deployed 2026-10-21 via #1120; production validation pending)
+
+Add a separate delivered-artifact `report_grade` packet. Legacy DR/detail values
+could be saturated, inherited constants rather than measurements of the final.
+They are unavailable in the new report; the sky-band pseudo-gradient is a
+`sky_placement` diagnostic, not a gradient contributor. Hash-bound fresh physics
+contributors use fixed weights with explicit coverage/minimum evidence; visual
+scores remain separate and require the same artifact hash. Missing evidence is
+never imputed. Legacy records render with a legacy label; no historical backfill.
+All existing control scores, overall, selection, retry, abort, plateau, rollback
+and learning inputs remain unchanged. This reports a separate scale and does not
+recalibrate the control model. Merged as #1120 and deployed 2026-10-21 (service restarted 17:12 MST); the first real production run that persists, displays and binds the grade is still owed under #1118.
+
+## 2.12.0 — 2026-10-21 (minor; #1104, merged + deployed 2026-10-21 on Henry's OK)
+
+Retain GraXpert's native full-resolution float32 background and identity receipts.
+Validate per-channel subtraction without fitted gain and exact retained pixels;
+reject stale/missing/mismatched evidence, preserve the prior image on failure, and
+carry receipts through experiment promotion and run records. Division's additive
+invariant is explicitly not covered. Remote background-extraction candidates refuse
+before dispatch until their worker can return the evidence set. No quality/default
+parameter, scoring algorithm, deploy or fresh production validation is implied.
+2.11.0 was reserved for the separate #984 proposal, which did not merge first; it
+stays unused and #984 takes the next free version if it merges. Historical rescale
+causality remains unproven; real installed-GraXpert validation follows deploy.
+
 ## 2.10.0 — 2026-10-20 (minor; issue1100 draft, not deployed)
 
 Per-stack Siril max-framing overlap normalization and feathering can be disabled

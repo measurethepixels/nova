@@ -8,6 +8,7 @@ comparison model established by A3 ("Experiment Mode", P01).
 from __future__ import annotations
 
 from nas_server.handbook_contract import (
+    CompanionVideo,
     SCHEMA_VERSION,
     Claim,
     ConceptArticle,
@@ -181,6 +182,14 @@ _UNRESOLVED_GATES = (
 
 CONCEPT_ARTICLE = ConceptArticle(
     concept_id="measurement-framework",
+    videos=(CompanionVideo(
+        youtube_id="GH-e4L8SCzo",
+        title="M46 Siril walkthrough",
+        relation="example",
+        start_seconds=108,
+        label="Siril box + Statistics measurement",
+        inline_section_id="background-and-noise",
+    ),),
     schema_version=SCHEMA_VERSION,
     revision=1,
     title="Measuring an Astrophoto",

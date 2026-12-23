@@ -114,6 +114,10 @@ def run_ml_tool_gpu(operation_id: str, input_path: str | Path | WorkspaceRef,
                     output_name: str | None = None,
                     local_source_path: str | Path | None = None) -> dict:
     """Execute one registered public ML operation remotely; never raises."""
+    from nas_server.native_stacks import quarantined
+    if ((not isinstance(input_path, WorkspaceRef) and quarantined(input_path))
+            or quarantined(output_path) or (local_source_path and quarantined(local_source_path))):
+        return {"ok": False, "error": "Native remote dispatch is unsupported", "elapsed_s": 0}
     result = _run_ml_tool_gpu(operation_id, input_path, output_path, params,
                               workspace=workspace, output_name=output_name,
                               local_source_path=local_source_path)
@@ -161,6 +165,9 @@ def _run_ml_tool_gpu(operation_id: str, input_path: str | Path,
     dispatch_attempted = False
     terminal = False
     reservation_token: str | None = None
+    if operation_id in {"graxpert_subtraction", "graxpert_division"}:
+        return {"ok": False, "elapsed_s": 0,
+                "error": "remote GraXpert evidence pair is not supported; candidate refused"}
     try:
         worker_operation = _worker_operation(operation_id)
         if worker_operation is None:

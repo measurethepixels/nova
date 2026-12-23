@@ -128,6 +128,7 @@ def scan_processed_folders(library_path: str, db_path: str) -> int:
 
     new_rows = []
     for root, dirs, files in os.walk(library_path):
+        dirs[:] = [d for d in dirs if d != "_native_runs"]
         # Only the top-level _processed/ dir holds manually-dropped files. Its
         # subdirs (runs/, experiments/, critiques/) are pipeline scratch space —
         # e.g. run_dir copies that ASTAP re-solves with `-update`, which writes

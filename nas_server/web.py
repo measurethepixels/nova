@@ -165,8 +165,10 @@ def worklist_page() -> str:
                     f'<a href="{turl}" style="display:flex;height:120px;align-items:center;'
                     f'justify-content:center;background:var(--bg);border-radius:6px 6px 0 0;'
                     f'color:var(--text2);font-size:.8rem">no preview</a>')
-        score = (_score_pill(r["best_overall"]) if r["best_overall"] is not None
-                 else '<span style="color:var(--text2)">—</span>')
+        from nas_server.report_grade import packet as grade_packet
+        report = grade_packet(r)
+        shown_score = report.get("overall") if report else r["best_overall"]
+        score = _score_pill(shown_score) + ((" report grade" if shown_score is not None else " report grade: insufficient evidence") if report else " legacy grade")
         newer = ('<span style="border:1px solid #e3b341;color:#e3b341;border-radius:3px;'
                  'padding:0 4px;font-size:.7rem;margin-left:.3rem">new subs</span>'
                  if r["newer_data"] else "")
@@ -686,7 +688,7 @@ async function unflagFinal(runId) {{
 def gallery_page() -> str:
     """Ranked gallery of best finals — auto-pipeline best runs plus Jeff's
     hand-processed manual finals (tagged 'manual')."""
-    from nas_server.database import get_worklist, list_manual_runs
+    from nas_server.database import get_worklist, list_manual_runs, get_processing_report_grade
     from nas_server.folio_generator import get_hero
 
     def _q(t: str) -> str:
@@ -708,7 +710,11 @@ def gallery_page() -> str:
             score = r["best_overall"]
             out_path = r["best_output_path"]
             user_pick = False
+        report_record = r
+        if user_pick:
+            report_record = {"report_grade": get_processing_report_grade(run_id)}
         items.append({
+            "report_grade": report_record.get("report_grade"),
             "target": t, "score": score, "type": r["type"], "user_pick": user_pick,
             "manual": False, "thumb": _worklist_thumb_url(t, out_path),
             "report_url": f"/report/{_q(t)}/{run_id}",
@@ -742,8 +748,10 @@ def gallery_page() -> str:
                     f'<a href="{report_url}" style="display:flex;height:160px;'
                     f'align-items:center;justify-content:center;background:var(--bg);'
                     f'border-radius:6px 6px 0 0;color:var(--text2);font-size:.8rem">no preview</a>')
-        score = (_score_pill(it["score"]) if it["score"] is not None
-                 else '<span style="color:var(--text2)">—</span>')
+        from nas_server.report_grade import packet as grade_packet
+        report = grade_packet(it)
+        shown_score = report.get("overall") if report else it["score"]
+        score = _score_pill(shown_score) + ((" report grade" if shown_score is not None else " report grade: insufficient evidence") if report else " legacy grade")
         if it["manual"]:
             tag = ('<span title="hand-processed by Jeff" style="margin-left:.3rem;color:#bc8cff;'
                    'font-size:.7rem;border:1px solid #bc8cff;border-radius:3px;padding:0 4px">manual</span>')
@@ -768,7 +776,7 @@ def gallery_page() -> str:
 <div style="max-width:1200px;margin:0 auto;padding:2rem 1.5rem">
   <h1 style="font-size:1.6rem;margin-bottom:.3rem">Best Finals Gallery</h1>
   <p style="color:var(--text2);margin-bottom:1.8rem;font-size:.88rem">
-    Best finals ranked by score — auto-pipeline results plus
+    Finals ordered by legacy control score; badges show the separate report grade when available. Includes auto-pipeline results plus
     <span style="color:#bc8cff">manual</span> hand-processed exports.
     ★ marks a hand-picked hero, set from any run's report page.</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem">
@@ -951,14 +959,10 @@ def _activity_heatmap_html(end_date: "_dt.date", days: int = 365) -> str:
 
 
 def _integration_by_target_html(limit: int = 10) -> str:
-    """Horizontal bar list of the top targets by integration hours, reusing
-    get_story_data() (already computes total_hours/session_count per target)."""
-    from nas_server.database import get_story_data
+    """Top targets by integration hours, without the unused story/artifact data."""
+    from nas_server.database import get_integration_by_target
 
-    rows = sorted(
-        (r for r in get_story_data() if r.get("total_hours")),
-        key=lambda r: r["total_hours"], reverse=True,
-    )[:limit]
+    rows = get_integration_by_target(limit)
     if not rows:
         return ""
     max_hours = max(r["total_hours"] for r in rows) or 1.0
@@ -1069,8 +1073,9 @@ def home_page() -> str:
         target = r.get("target", "")
         wf = r.get("workflow", "")
         elapsed = r.get("elapsed_s", 0)
-        fs = r.get("final_scores") or {}
-        score = _score_pill(fs.get("overall"))
+        from nas_server.report_grade import display_scores, packet as grade_packet
+        fs = display_scores(r)
+        score = _score_pill(fs.get("overall")) + ((" Report grade" if fs.get("overall") is not None else " Report grade: insufficient evidence") if grade_packet(r) else " Legacy grade")
         runs_rows += (f'<tr><td><a href="/target/{_uparse.quote(target, safe="")}">{target}</a></td>'
                       f'<td style="color:var(--text2)">{wf}</td>'
                       f'<td style="color:var(--text2)">{ts}</td>'
@@ -1217,8 +1222,28 @@ def _queue_table_rows() -> str:
         except Exception:
             return '<br><span>Stack duration unavailable</span>'
 
+    # Native lifecycle evidence is separate from ordinary completion/history.
+    from nas_server.database import native_queue_history
+    native_history = native_queue_history()
+    active_native = [job for job in native_history if job['state'] in {'running', 'parked'}]
+    native_targets = {job['target'] for job in active_native}
+    terminal_native = [job for job in native_history if job['state'] not in {'queued', 'running', 'parked'}]
+    # Show every live reservation even when many newer pending jobs exist.
+    for job in active_native + terminal_native[:20]:
+        try:
+            payload = _json.loads(job['payload'])
+        except (ValueError, TypeError):
+            payload = {}
+        label = _html.escape(str(payload.get('filename', 'Invalid native input')))
+        detail = _html.escape(job.get('error') or '')
+        rows += (f'<tr><td style="padding:.5rem .8rem">{_html.escape(job["target"])} '
+                 f'(job {job["job_id"]})</td><td>native: {label}</td>'
+                 f'<td>{_html.escape(job["state"])}</td><td>{detail}</td></tr>')
+
     # Active jobs first
     for s in get_all_autoprocess_statuses():
+        if s.get('target') in native_targets:
+            continue  # native running cancellation is outside this contract
         if s.get("phase") in ("done", "error", "aborted", None):
             continue
         _worker_label = f'🖥 {s["worker"]}' if s.get("worker") else "active"
@@ -1252,6 +1277,9 @@ def _queue_table_rows() -> str:
         target = item["target"]
         jtype = item.get("job_type", "process")
         wf = item.get("workflow") or item.get("engine", "")
+        if jtype == 'native_process':
+            jtype = 'native'
+            wf = _html.escape(item.get('source_file') or '') + f' (job {item["job_id"]})'
         exp = " +exp" if item.get("experiment_mode") else ""
         estimate = estimate_badges((item.get("extra_params") or {}).get("stack_forecasts") or {}) if jtype == "stack" else ""
         del_btn = (f'<button onclick="deleteJob({pos})" '
@@ -4437,6 +4465,23 @@ def fits_viewer_page(target: str, path: str) -> str:
             'style="cursor:pointer">&#9881; Add to Queue</button>'
         )
 
+    if selected and selected.provenance == "seestar_stack":
+        from nas_server.native_stacks import eligible, resolve_source
+        from nas_server.config import settings
+        source = Path(settings["seestar_library_path"]) / selected.storage_target / selected.relative_path
+        try:
+            resolve_source(settings["seestar_library_path"], selected.storage_target, selected.relative_path)
+            processable_native = eligible(source)
+        except (ValueError, OSError):
+            processable_native = False
+        if processable_native:
+            queue_button = (
+                '<button id="fv-native-btn" class="fv-nav-btn" style="cursor:pointer" '
+                f'onclick="processNative(\'{tgt_enc}\', \'{path_enc}\')" '
+                'title="Process locally; keeps a separate native run without promoting the final">'
+                'Process Seestar stack</button><span id="fv-native-status" role="status"></span>'
+            )
+
     body = f"""
 <div class="fv-layout">
 
@@ -4525,6 +4570,22 @@ function sliderChanged() {{
   _debounce = setTimeout(function() {{
     _loadSrc(_base + '?target_bg=' + bg + '&shadow_clip_k=' + sc);
   }}, 600);
+}}
+async function processNative(tgt, file) {{
+  const button = document.getElementById('fv-native-btn');
+  const status = document.getElementById('fv-native-status');
+  button.disabled = true; status.textContent = 'Validating native stack…';
+  try {{
+    const response = await fetch('/autoprocess-native/' + tgt + '?file=' + file, {{method:'POST'}});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || 'Could not start native processing');
+    const label = data.state === 'running' ? 'Running'
+      : data.state === 'parked' ? 'Waiting for review'
+      : data.duplicate ? 'Already queued' : 'Queued (position ' + data.position + ')';
+    button.textContent = label;
+    status.textContent = 'Job ' + data.job_id + ' — follow progress on the queue page.';
+    button.disabled = false;  // A second deliberate press returns the same live job.
+  }} catch (error) {{ status.textContent = error.message; button.disabled = false; }}
 }}
 function queueAutoProcess(tgtEnc, fileEnc) {{
   var btn = document.getElementById('fv-queue-btn');
@@ -4846,6 +4907,26 @@ def target_detail_page(target: str) -> str:
   <summary>Processed <span class="td-product-count">({len(processed_p)})</span></summary>
   {_grid_open}{pf_cards or '<p style="color:var(--text2)">No processed finals yet.</p>'}</div>
 </details>"""
+
+    from nas_server.native_stacks import list_runs
+    from html import escape as _escape_native
+    native_rows = []
+    for native_run in list_runs(settings["seestar_library_path"], target):
+        run_id = _uparse.quote(native_run['id'], safe='')
+        base = f'/native-run/{tgt_enc}/{run_id}/'
+        state = ('complete' if native_run['result'].get('ok') else
+                 native_run['result'].get('error', 'in progress'))
+        native_rows.append(
+            '<li>' + _escape_native(native_run['receipt']['storage_target']) + ' · ' +
+            _escape_native(native_run['id']) + ' · ' + _escape_native(str(state)) +
+            f' · <a href="{base}receipt.json">Input receipt</a>' +
+            (f' · <a href="{base}final_preview.jpg">Preview</a> · <a href="{base}final.fit">FITS</a>'
+             if native_run['result'].get('ok') else '') + '</li>')
+    proc_section += (
+        '<details class="td-product-group"><summary>Seestar native runs</summary>'
+        '<p>From Seestar on-device stacks. These runs keep separate history and finals.</p>'
+        + ('<ul>' + ''.join(native_rows) + '</ul>' if native_rows else '<p>No native runs yet.</p>')
+        + '</details>')
 
     # --- User comments section ---
     from nas_server.database import get_target_comments
@@ -6072,8 +6153,8 @@ def planner_page() -> str:
     import json as _json
     from nas_server.story import _page_shell
     from nas_server.config import settings
-    lat  = settings.get("observer_lat", 33.18)
-    lon  = settings.get("observer_lon", -111.57)
+    lat  = settings.get("observer_lat", 0.0)
+    lon  = settings.get("observer_lon", 0.0)
     elev = settings.get("observer_elevation_m", 350)
     horizon_json = _json.dumps(settings.get("observer_horizon", []))
 
@@ -6819,11 +6900,13 @@ def planner_page() -> str:
 # ── Suggestions page ─────────────────────────────────────────────────────────
 
 def suggestions_page() -> str:
+    from html import escape
     from nas_server.story import _page_shell
     from nas_server.database import get_agent_suggestions
     rows = get_agent_suggestions()
 
     _source_badge = {
+        "studio": '<span class="sug-badge">Studio review</span>',
         "planner": '<span class="sug-badge sug-badge-planner">📅 Planner</span>',
         "user":    '<span class="sug-badge sug-badge-user">👤 You</span>',
         "agent":   '<span class="sug-badge sug-badge-agent">🤖 Agent</span>',
@@ -6835,7 +6918,7 @@ def suggestions_page() -> str:
         cards = ""
         for r in rows:
             resolved = r["resolved"]
-            snippet = r.get("code_snippet", "")
+            snippet = escape(r.get("code_snippet", ""))
             snippet_html = (f'<pre style="background:var(--bg3);padding:.6rem .8rem;'
                             f'border-radius:4px;font-size:.78rem;overflow-x:auto;'
                             f'margin:.5rem 0 0">{snippet}</pre>') if snippet else ""
@@ -6847,9 +6930,9 @@ def suggestions_page() -> str:
     {badge}
     &nbsp;# {r['id']} &nbsp;·&nbsp; {_fmt_mst(r['created_at'])}
     {f'&nbsp;·&nbsp; <span style="color:#3fb950">resolved</span>' if resolved else ''}
-    {f'&nbsp;·&nbsp; <code style="color:var(--text2)">{r["file_hint"]}</code>' if r.get("file_hint") else ''}
+    {f'&nbsp;·&nbsp; <code style="color:var(--text2)">{escape(r["file_hint"])}</code>' if r.get("file_hint") else ''}
   </div>
-  <div class="sug-desc">{r['description']}</div>
+  <div class="sug-desc">{escape(r['description'])}</div>
   {snippet_html}
   {'<button class="sug-resolve-btn" data-id="' + str(r["id"]) + '">Mark resolved</button>' if not resolved else ''}
 </div>"""

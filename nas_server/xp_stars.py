@@ -24,6 +24,9 @@ import numpy as np
 
 logger = logging.getLogger("xp_stars")
 
+# Part of SSSC processing-session identity: never reuse extrema-normalized priors.
+PIXEL_CONTRACT = "fits-unit-range-v1"
+
 # Line windows (nm) — same constants NBExtract's dialog uses
 LINE_CENTERS_NM = {"Ha": 656.28, "OIII": 500.7, "SII": 671.64, "Hb": 486.13}
 DEFAULT_BW_NM = {"Ha": 7.0, "OIII": 6.5, "SII": 7.0, "Hb": 6.5}
@@ -82,7 +85,11 @@ def library_status() -> dict:
 
 def load_image(path: str | Path):
     """
-    Load a FITS stack → (img (H,W,3) float32 [0,1], header, WCS-or-None).
+    Load FITS science pixels → (float32 image, header, WCS-or-None).
+
+    Decode the declared FITS storage domain without extrema normalization or
+    silent non-finite filling. Unit floats retain their pedestal and scale
+    (including the shared helper's roundoff tolerance).
 
     WCS is returned only when the header carries a celestial solution
     (post-stack ImageSolver / seqplatesolve). Raw SeeStar headers from
@@ -92,19 +99,18 @@ def load_image(path: str | Path):
     from astropy.io import fits
     from astropy.wcs import WCS
 
-    with fits.open(str(path)) as hdul:
+    from nas_server.fits_range import unit_range
+    with fits.open(str(path), memmap=False) as hdul:
+        # Preserve BITPIX/BSCALE/BZERO before Astropy decodes physical data.
         hdr = hdul[0].header.copy()
-        data = hdul[0].data.astype(np.float32)
+        if hdul[0].data is None:
+            raise ValueError("FITS intensity contains no image")
+        data = unit_range(hdul[0].data, hdr)
 
     if data.ndim == 3 and data.shape[0] in (1, 3):
         data = np.moveaxis(data, 0, -1)            # (C,H,W) → (H,W,C)
     if data.ndim == 2:
         data = data[:, :, None]
-
-    lo, hi = float(np.nanmin(data)), float(np.nanmax(data))
-    if hi > lo:
-        data = (data - lo) / (hi - lo)
-    data = np.nan_to_num(data, nan=0.0)
 
     wcs = None
     try:

@@ -464,7 +464,10 @@ def render_recipe_body(run_dir: str | Path, *, comparison_base_url: str | None =
     step_records = j.get("step_records", [])
     params_by_step = {r.get("step"): r.get("params")
                       for r in step_records if r.get("step")}
-    final = (j.get("final_scores") or {}).get("overall")
+    from nas_server.report_grade import display_scores, render as render_grade, packet as grade_packet
+    final = display_scores(j).get("overall")
+    grade_html = render_grade(j)
+    grade_label = "report grade" if grade_packet(j) else "legacy grade"
 
     available_comparisons = set(recipe_comparison_sources(run_dir))
     cards = []
@@ -485,9 +488,9 @@ def render_recipe_body(run_dir: str | Path, *, comparison_base_url: str | None =
     banner_html = f'<p class="sub"><b>{html.escape(banner)}</b></p>' if banner else ""
     body = (
         f'<div class="prose"><h2>{html.escape(target)} — how NOVA processed it</h2>'
-        f'{banner_html}'
+        f'{banner_html}{grade_html}'
         f'<p class="sub">Workflow <code>{html.escape(str(j.get("workflow","")))}</code> '
-        f'v{html.escape(str(version))} · physics score '
+        f'v{html.escape(str(version))} · {grade_label} '
         f'<b>{final if final is not None else "—"}</b>. Every step below is what the AI '
         f'actually did, with the settings it chose — and how to reproduce it by hand in '
         f'PixInsight, Siril, or SASpro.</p>'
